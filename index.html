@@ -733,7 +733,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
 /* the roof */
 #terrace,#terraceglow{position:absolute;left:0;bottom:0;width:100%;pointer-events:none;opacity:0;transition:opacity 1.1s}
 #terraceglow{mix-blend-mode:screen}
-.ready :is(#terrace,#terraceglow),.lit_ :is(#terrace,#terraceglow){opacity:1}
+.ready :is(#terrace,#terraceglow),.lit_ :is(#terrace,#terraceglow),.there :is(#terrace,#terraceglow){opacity:1}
 .falling :is(#terrace,#terraceglow){transition:transform .5s cubic-bezier(.5,0,1,.6),opacity .42s;transform:translateY(-44%);opacity:0}
 #greet{background:none;padding-bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px))}
 #greet .big{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -1433,7 +1433,7 @@ function turnTower(ms){
 function click_(){const a=awake();if(!a)return;const t=a.currentTime,n=a.sampleRate*.09|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(Math.exp(-i/90)+.55*Math.exp(-Math.abs(i-n*.32)/60));const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();s.buffer=b;g.gain.value=.5;f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;s.connect(f).connect(g).connect(a.destination);s.start(t)}
 function meet(){ // the first screen
   hello.hidden=false;street.inert=true;body.classList.add('dusk');tape.preload=navigator.connection?.saveData?'metadata':'auto';if(!ready)put(0);chart(TRACKS[0].file);
-  sizeRoof();for(const k of['a','fa','b','fb',...NEAR,'cup'])roofPic(k);raise().then(t=>{setTimeout(moveIn,400);if(!t||stage||hello.hidden)return;stage='wait';hello.classList.add('ready');frames=0;if(calm.matches){tower.draw({...heart,t:1,beat:1,p:.5},{cols:tower.tall?7.4:15,x:0,y:3},{pat:'sleepy',col:'plain',amb:.2,snow:0},1);const w=()=>{drawRoof(performance.now(),{on:false,beat:0},[.05,.04,.03]);if(!still_)setTimeout(w,400)};w()}else tf=requestAnimationFrame(turnTower)});
+  sizeRoof();for(const k of['a','fa','b','fb',...NEAR,'cup'])roofPic(k);const early=()=>{if(stage||hello.hidden)return;const n=performance.now();drawRoof(n,{on:false,beat:n/1500},[.05,.04,.03]);if(still_)hello.classList.add('there');setTimeout(()=>requestAnimationFrame(early),70)};early();raise().then(t=>{setTimeout(moveIn,400);if(!t||stage||hello.hidden)return;stage='wait';hello.classList.add('ready');frames=0;if(calm.matches){tower.draw({...heart,t:1,beat:1,p:.5},{cols:tower.tall?7.4:15,x:0,y:3},{pat:'sleepy',col:'plain',amb:.2,snow:0},1);const w=()=>{drawRoof(performance.now(),{on:false,beat:0},[.05,.04,.03]);if(!still_)setTimeout(w,400)};w()}else tf=requestAnimationFrame(turnTower)});
 }
 async function flip(){
   if(hello.classList.contains('lit_'))return;hello.classList.add('lit_');knob.setAttribute('aria-pressed','true');click_();navigator.vibrate?.(12);
@@ -1451,12 +1451,12 @@ function leaveTower(now){
 }
 let perch=null;
 function lightshow(){ // the tower again, for whatever song is on
-  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused)tuneIn();raise().then(t=>{if(!t){perch.append($('player'));room.inert=false;hello.hidden=true;hello.className='';street.inert=!!open;const b=$('lights');b.disabled=true;b.querySelector('b').textContent='No lights on this device';return}unsettle();t.dark();stage='free';frames=0;run(false);upHere(true);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
+  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused)tuneIn();raise().then(t=>{if(!t){hello.classList.add('there');stage='free';run(false);upHere(true);const on_=()=>{if(stage!=='free')return;const n=performance.now();drawRoof(n,listen(n),[.06,.05,.04]);setTimeout(()=>requestAnimationFrame(on_),50)};on_();return}unsettle();t.dark();stage='free';frames=0;run(false);upHere(true);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
 }
 function endShow(){if(stage!=='free')return;caption(null);upHere(false);if(perch)perch.append($('player'));cancelAnimationFrame(tf);tf=0;stage=null;hello.classList.add('gone');room.inert=false;street.inert=!!open;if(!open)run(true);setTimeout(()=>{hello.hidden=true;hello.className='';settle()},420)}
 knob.addEventListener('click',flip);skip_.addEventListener('click',()=>{if(stage==='free')return endShow();if(!hello.classList.contains('lit_'))song.pause();arrive();leaveTower()});
 hello.addEventListener('pointermove',e=>{if(tower&&stage)finger=[...tower.at(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),1]});hello.addEventListener('pointerdown',e=>{if(tower&&stage)finger=[...tower.at(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),1]});for(const n of['pointerup','pointerleave','pointercancel'])hello.addEventListener(n,e=>{if(e.pointerType!=='mouse'||n==='pointerleave')finger=null});
-addEventListener('resize',()=>{if(tower&&!settled&&!hello.hidden)tower.size(sharp)});addEventListener('visibilitychange',()=>{if(!stage)return;if(document.hidden){cancelAnimationFrame(tf);tf=0}else if(!tf)tf=requestAnimationFrame(turnTower)});
+addEventListener('resize',()=>{if(tower&&!settled&&!hello.hidden)tower.size(sharp)});addEventListener('visibilitychange',()=>{if(!stage)return;if(document.hidden){cancelAnimationFrame(tf);tf=0}else if(!tf&&tower)tf=requestAnimationFrame(turnTower)});
 $('lights').addEventListener('click',lightshow);
 let settled=false; // the same tower, moved to its place behind the roofs
 const skyward=()=>tallScreen.matches||tilt.y>.01||tilt.to>.01;function settle(){if(settled||stage||!hello.hidden||!skyward()||calm.matches)return;raise().then(t=>{if(!t||stage||settled||!hello.hidden||!skyward())return;settled=true;$('far').append(tw);t.dark();t.size(Math.min(devicePixelRatio||1,1.6));roof()})}
