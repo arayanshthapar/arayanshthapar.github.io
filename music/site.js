@@ -26,6 +26,8 @@ function updateHeader() { header.classList.toggle('scrolled', scrollY > 40); }
 addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
 
+// the songs are his own files, some mp3 and some m4a
+const file = song => '../songs/' + song + (song === 'afterglow' || song === 'lapata' ? '.m4a' : '.mp3');
 const dialog = document.querySelector('#video-dialog');
 const frame = document.querySelector('#video-frame');
 let lastVideo;
@@ -66,12 +68,12 @@ document.querySelectorAll('[data-song]').forEach(link => link.addEventListener('
   let whole = '';
   const load = async () => { // where the host can't send part of a file, Safari needs the whole song first
     if (whole) return;
-    try { whole = URL.createObjectURL(await (await fetch('../' + queue[0] + '.mp3')).blob()); audio.src = whole; await audio.play(); } catch (error) { /* the controls are still there to try again */ }
+    try { whole = URL.createObjectURL(await (await fetch(file(queue[0]))).blob()); audio.src = whole; await audio.play(); } catch (error) { /* the controls are still there to try again */ }
   };
   const start = () => {
     whole = '';
     title.textContent = document.querySelector('[data-song="' + queue[0] + '"]').dataset.title;
-    audio.src = '../' + queue[0] + '.mp3';
+    audio.src = file(queue[0]);
     audio.play().catch(() => {});
   };
   audio.addEventListener('error', load);

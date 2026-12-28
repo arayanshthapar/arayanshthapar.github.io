@@ -762,13 +762,13 @@ const PLAYLISTS=[
 // My records, newest first, in the order they stand on the shelf.
 // Each track: [title, length, YouTube id, file]. A track with a file plays here; the others open on YouTube.
 const RECORDS=[ // only songs with a file of their own, so everyone hears them in full. The rest wait in records_all.js
-  {id:'back-to-me',art:5,title:'Back to Me',note:'New song',tracks:[['Back to Me','3:35','','back-to-me.mp3']]},
-  {id:'every-step',art:0,title:'Every Step',by:'with Jackson Taylor',year:2025,tracks:[['Every Step','4:22','','every-step.mp3']]},
-  {id:'afterglow',art:1,title:'Afterglow',by:'feat. Jaz',year:2025,tracks:[['Afterglow','3:47','','afterglow.mp3']]},
-  {id:'lapata',art:2,title:'Lapata',year:2025,tracks:[['Lapata','3:29','','lapata.mp3']]},
-  {id:'p-m',art:3,title:'P.M',year:2025,tracks:[['P.M','3:08','','p-m.mp3']]},
-  {id:'emotions',art:4,title:'Emotions',year:2024,tracks:[['Emotions','4:28','','emotions.mp3'],['Sunset','3:56','','sunset.mp3'],['Time','3:35','','time.mp3']]},
-  {id:'dancing',art:6,title:'Dancing in the Dark',note:'A Bruce Springsteen cover',tracks:[['Dancing in the Dark','2:30','','dancing-in-the-dark.mp3']]}
+  {id:'back-to-me',art:5,title:'Back to Me',note:'New song',tracks:[['Back to Me','3:35','','songs/back-to-me.mp3']]},
+  {id:'every-step',art:0,title:'Every Step',by:'with Jackson Taylor',year:2025,tracks:[['Every Step','4:22','','songs/every-step.mp3']]},
+  {id:'afterglow',art:1,title:'Afterglow',by:'feat. Jaz',year:2025,tracks:[['Afterglow','3:47','','songs/afterglow.m4a']]},
+  {id:'lapata',art:2,title:'Lapata',year:2025,tracks:[['Lapata','3:29','','songs/lapata.m4a']]},
+  {id:'p-m',art:3,title:'P.M',year:2025,tracks:[['P.M','3:08','','songs/p-m.mp3']]},
+  {id:'emotions',art:4,title:'Emotions',year:2024,tracks:[['Emotions','4:28','','songs/emotions.mp3'],['Sunset','3:56','','songs/sunset.mp3'],['Time','3:35','','songs/time.mp3']]},
+  {id:'dancing',art:6,title:'Dancing in the Dark',note:'A Bruce Springsteen cover',tracks:[['Dancing in the Dark','2:30','','songs/dancing-in-the-dark.mp3']]}
 ];
 
 // What people downstairs say. Every line is taken word for word from a piece upstairs: [line, piece]
@@ -964,7 +964,7 @@ const tape=$('song'),song=(()=>{ // one handle for every kind of song: my own fi
     get seekable(){return T?{length:1,end:()=>1/0}:tape.seekable},set src(u){tape.src=u},set volume(v){T?ready&&film.setVolume(v*100):tape.volume=v},addEventListener:(...a)=>bus.addEventListener(...a)};
 })();
 const TRACKS=RECORDS.flatMap(r=>r.tracks.map(t=>({title:t[0],yt:t[2],file:t[3],apple:t[4]?'https://embed.music.apple.com/ca/album/'+r.apple+'?i='+t[4]:'',rec:r.id})));
-let cur=0,on=null,ac=null,low=null,vol=null,ear=null,hears=self.origin!=='null',ready=false,trips=0,flying=0,landing=0;
+let cur=0,on=null,ready=false,trips=0,flying=0;
 const spins=[...document.querySelectorAll('.disc')].map(d=>d.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity}));for(const s of spins){s.playbackRate=.14;if(calm.matches)s.pause()}
 const el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},go=(text,href)=>el('a',{href,textContent:text}),M=SCENE.rooms.music,sleeve=id=>wall.querySelector(`.sleeve[data-rec="${id}"]`);
 const dress=(n,id)=>n.querySelector('.art').style.backgroundPosition=RECORDS.find(r=>r.id===id).art/7*100+'% 0';
@@ -983,20 +983,6 @@ const dress=(n,id)=>n.querySelector('.art').style.backgroundPosition=RECORDS.fin
     $('songs').append(li);
   });
 }
-function graph(){ // so the music can sound muffled through the floor when you are upstairs
-  if(ac||!hears)return;
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // so an iPhone plays it even with the silent switch on
-  try{ac=new(self.AudioContext||self.webkitAudioContext)();const s=ac.createMediaElementSource(tape);low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=2e4;low.Q.value=.6;vol=ac.createGain();vol.gain.value=0;ear=ac.createAnalyser();ear.fftSize=512;s.connect(ear);s.connect(low).connect(vol).connect(ac.destination)}catch(e){ac=null;hears=false}
-}
-function needle(late){ // the crackle as it touches down, before the first note
-  if(!ac)return;const n=ac.sampleRate*2.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let q=0;
-  for(let i=0;i<n;i++){q=q*.92+(Math.random()*2-1)*.012;d[i]=q;if(Math.random()<.00022){const a=.25+Math.random()*.55;for(let j=0;j<40&&i+j<n;j++)d[i+j]+=(Math.random()*2-1)*a*Math.exp(-j/7)}}
-  const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+late;s.buffer=b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.32,t+.03);g.gain.setValueAtTime(.30,t+1.1);g.gain.linearRampToValueAtTime(.0001,t+2.1);s.connect(g).connect(low);s.start(t);
-}
-const upstairs=()=>open&&open!=='music'&&open!=='jukebox',loud=()=>upstairs()?.62:.92;
-function mood(fast){ // full sound on the street and in the listening room, a low murmur upstairs
-  const up=upstairs();if(song.far)song.volume=up?.3:1;else if(ac){const t=ac.currentTime,k=fast?.05:.35;low.frequency.setTargetAtTime(up?430:2e4,t,k);vol.gain.setTargetAtTime(song.paused?0:loud(),t,k)}else song.volume=up?.3:.9;
-}
 const blobs={},kept={}; // whole songs, once fetched
 const whole=f=>blobs[f]??=fetch(f).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>kept[f]=URL.createObjectURL(b)).catch(e=>{delete blobs[f];throw e});
 function put(i){cur=(i+TRACKS.length)%TRACKS.length;const t=TRACKS[cur];song.use(t,kept[t.file]||t.file);ready=true}
@@ -1004,22 +990,17 @@ async function rescue(){ // Safari only plays from a host that can send part of 
   const file=TRACKS[cur].file;
   try{
     if(kept[file])throw 0;$('now').textContent='Loading…';const u=await whole(file);if(TRACKS[cur].file!==file)return;
-    song.src=u;await song.play();mood(true);const n=TRACKS[(cur+1)%TRACKS.length].file;if(n)whole(n).catch(()=>{});
+    song.src=u;await song.play();const n=TRACKS[(cur+1)%TRACKS.length].file;if(n)whole(n).catch(()=>{});
   }catch(e){if(e&&e.name==='AbortError')return;$('now').textContent='That song didn’t load';setTimeout(paint,2600)}
 }
-async function start(late=450){ // late: how long until the needle is down
-  if(!ready)put(cur);graph();if(ac&&ac.state!=='running')ac.resume();body.classList.add('started');slip.hidden=true;clearTimeout(landing);const top=song.currentTime<.05;if(!flying)platter(TRACKS[cur].rec);
-  if(song.far)return song.play();
-  try{
-    const p=song.play();
-    if(ac&&top){const t=ac.currentTime;vol.gain.cancelScheduledValues(t);vol.gain.setValueAtTime(.0001,t);vol.gain.setTargetAtTime(loud(),t+late/1000,.10);low.frequency.cancelScheduledValues(t);low.frequency.setValueAtTime(upstairs()?430:2e4,t);needle(late/1000-.04);landing=setTimeout(()=>{if(song.currentTime<late/1000+1)song.currentTime=0},late)}else mood(true);
-    await p;
-  }catch(e){if(e&&e.name!=='AbortError')rescue()}
+async function start(){ // the file goes straight to the speaker: no filters, no volume changes, no crackle
+  if(!ready)put(cur);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}body.classList.add('started');slip.hidden=true;if(!flying)platter(TRACKS[cur].rec);
+  try{await song.play()}catch(e){if(e&&e.name!=='AbortError'&&!song.far)rescue()}
 }
 function play(i,by){ // by: 'hand' when somebody has just put the record down
-  const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec,trip=!same&&by!=='hand'&&fly(id);paint();start(open==='music'?(trip?1500:900):450);
+  const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec,trip=!same&&by!=='hand'&&fly(id);paint();start();
 }
-const toggle=()=>{if(on&&TRACKS[cur].rec!==on)return play(cur);song.paused?start(open==='music'&&song.currentTime<.05?900:450):song.pause()},skip=n=>{if(body.classList.contains('started'))play(cur+n);else{put(cur+n);platter(TRACKS[cur].rec);paint()}};
+const toggle=()=>{if(on&&TRACKS[cur].rec!==on)return play(cur);song.paused?start():song.pause()},skip=n=>{if(body.classList.contains('started'))play(cur+n);else{put(cur+n);platter(TRACKS[cur].rec);paint()}};
 function platter(id){on=id;dress(deck,id)}
 function paint(){
   const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);$('now').textContent=t.title;for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);sign.title=word;
@@ -1027,7 +1008,7 @@ function paint(){
   if(!calm.matches)for(const a of spins)a.updatePlaybackRate(yes?1:.14);sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
-song.addEventListener('playing',()=>{if(song.far)mood(true)});song.addEventListener('ended',()=>{let i=cur+1;while(!TRACKS[i%TRACKS.length].file)i++;play(i)}); // on to the next one that can start by itself
+song.addEventListener('ended',()=>{let i=cur+1;while(!TRACKS[i%TRACKS.length].file)i++;play(i)}); // on to the next one that can start by itself
 song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
 $('prev').addEventListener('click',()=>skip(-1));$('next').addEventListener('click',()=>skip(1));
@@ -1041,14 +1022,14 @@ function sweep(slow){
 }
 async function seek(f){ // f: how far into the song, 0 to 1
   if(song.blind)return;if(!(song.duration>0))await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));
-  const t=f*song.duration,s=song.seekable,file=TRACKS[cur].file;clearTimeout(landing);
+  const t=f*song.duration,s=song.seekable,file=TRACKS[cur].file;
   if(s.length&&s.end(s.length-1)>=t){song.currentTime=t;return}
   try{const u=await whole(file);if(TRACKS[cur].file!==file)return;const was=!song.paused;song.src=u;await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));song.currentTime=t;if(was)await song.play()}catch(e){}
 }
 const reach=e=>{const b=wall.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.width,a=Math.max(-4/deg,Math.min(lean(INNER)/deg,Math.atan2(AX-x,y-AY)));return{a,r:Math.sqrt(Math.max(0,AL*AL+AD*AD-2*AL*AD*Math.cos(AC-a)))}};
 arm.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();held=reach(e);arm.setPointerCapture(e.pointerId);arm.classList.add('held');body.classList.add('carrying')});
 arm.addEventListener('pointermove',e=>{if(!held)return;held=reach(e);arm.style.setProperty('--a',held.a*deg-OFF+'deg')});
-const drop_=e=>{if(!held)return;const r=held.r;held=null;arm.classList.remove('held');body.classList.remove('carrying');if(e.type==='pointercancel')return sweep();if(r>RD*1.02){if(!song.paused)song.pause();else sweep();return}const f=Math.max(0,Math.min(.995,(OUTER-r)/(OUTER-INNER)));if(song.paused)start(0);seek(f).then(()=>{mood(true);sweep()})};
+const drop_=e=>{if(!held)return;const r=held.r;held=null;arm.classList.remove('held');body.classList.remove('carrying');if(e.type==='pointercancel')return sweep();if(r>RD*1.02){if(!song.paused)song.pause();else sweep();return}const f=Math.max(0,Math.min(.995,(OUTER-r)/(OUTER-INNER)));if(song.paused)start();seek(f).then(()=>sweep())};
 arm.addEventListener('pointerup',drop_);arm.addEventListener('pointercancel',drop_);
 arm.addEventListener('keydown',e=>{const k={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(!k)return;e.preventDefault();if(song.duration)seek(Math.max(0,Math.min(.995,(song.currentTime+k)/song.duration)))});
 
@@ -1139,7 +1120,7 @@ function glowKeys(dt){for(const p of pads){p.l-=dt*1.5;if(p.l<=0)continue;const 
 const TOWER=(()=>{
 /* ---------- the song's pulse: every song has a map of its beats, hits and loudness, so lights follow it on any phone ---------- */
 const maps={},heart={t:0,w:0,beat:0,p:1,L:0,M:0,H:0,since:9,n:0,v:0,on:false};
-const chart=f=>maps[f]??=fetch('beats/'+f.replace(/\.mp3$/,'.json')).then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{let t=0;j.beats=j.b.map(x=>(t+=x)/100);j.env=['l','m','e'].map(k=>Float32Array.from(j[k],c=>parseInt(c,36)/35));return maps[f].ready=j}).catch(()=>null);
+const chart=f=>maps[f]??=fetch('beats/'+f.replace(/^.*\//,'').replace(/\.\w+$/,'')+'.json').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{let t=0;j.beats=j.b.map(x=>(t+=x)/100);j.env=['l','m','e'].map(k=>Float32Array.from(j[k],c=>parseInt(c,36)/35));return maps[f].ready=j}).catch(()=>null);
 const before=(a,t,f=x=>x)=>{let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;f(a[m])<=t?lo=m+1:hi=m}return lo-1};
 function feel(t,m){ // what the song is doing t seconds in
   const h=heart;h.t=t;if(!m){h.beat=t/.48;h.p=h.beat%1;h.L=h.M=h.H=.6;h.since=h.p*.48;h.n=h.beat|0;h.v=5;return h}
@@ -1149,7 +1130,7 @@ function feel(t,m){ // what the song is doing t seconds in
 function listen(ms){ // the song's own clock, smoothed, less the time sound takes to reach the ear
   const h=heart,c=song.currentTime,dt=Math.min(.1,Math.max(0,(ms-h.w)/1000));h.w=ms;h.on=!song.paused&&!song.far;
   if(!h.on)h.at=c;else{h.at=(h.at??c)+dt;const e=c-h.at;h.at=Math.abs(e)>.35?c:h.at+e*.08}
-  const m=TRACKS[cur].file?maps[TRACKS[cur].file]?.ready:null;return feel(Math.max(0,h.at-(ac&&ac.outputLatency||0)),m);
+  const m=TRACKS[cur].file?maps[TRACKS[cur].file]?.ready:null;return feel(h.at,m);
 }
 song.addEventListener('playing',()=>{const f=TRACKS[cur].file;if(f)chart(f)});
 
@@ -1223,7 +1204,7 @@ function meet(){ // the first screen
 }
 async function flip(){
   if(hello.classList.contains('lit_'))return;hello.classList.add('lit_');knob.setAttribute('aria-pressed','true');click_();navigator.vibrate?.(12);
-  if(!ready||cur!==0)put(0);song.currentTime=CUE.from;graph();if(ac&&ac.state!=='running')ac.resume();body.classList.add('started');platter(TRACKS[0].rec);const go_=song.play().then(()=>mood(true)).catch(()=>rescue());
+  if(!ready||cur!==0)put(0);song.currentTime=CUE.from;body.classList.add('started');platter(TRACKS[0].rec);const go_=song.play().catch(()=>rescue());
   const t=await Promise.race([raise(),new Promise(r=>setTimeout(()=>r(null),6000))]);
   if(!t||calm.matches){await wait(500);arrive();return leaveTower()}
   if(!tf)tf=requestAnimationFrame(turnTower);stage='hold';t.dark();hello.classList.add('going');
@@ -1237,7 +1218,7 @@ function leaveTower(now){
 }
 let perch=null;
 function lightshow(){ // the tower again, for whatever song is on
-  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused){const fresh=song.currentTime<1&&cur===0;toggle();if(fresh){clearTimeout(landing);song.currentTime=CUE.from+1.4}}raise().then(t=>{if(!t){perch.append($('player'));room.inert=false;hello.hidden=true;hello.className='';street.inert=!!open;const b=$('lights');b.disabled=true;b.textContent='No light show on this device';setTimeout(()=>b.hidden=true,3500);return}unsettle();t.dark();stage='free';frames=0;run(false);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
+  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused){const fresh=song.currentTime<1&&cur===0;toggle();if(fresh)song.currentTime=CUE.from+1.4}raise().then(t=>{if(!t){perch.append($('player'));room.inert=false;hello.hidden=true;hello.className='';street.inert=!!open;const b=$('lights');b.disabled=true;b.textContent='No light show on this device';setTimeout(()=>b.hidden=true,3500);return}unsettle();t.dark();stage='free';frames=0;run(false);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
 }
 function endShow(){if(stage!=='free')return;caption(null);if(perch)perch.append($('player'));cancelAnimationFrame(tf);tf=0;stage=null;hello.classList.add('gone');room.inert=false;street.inert=!!open;if(!open)run(true);setTimeout(()=>{hello.hidden=true;hello.className='';settle()},420)}
 knob.addEventListener('click',flip);skip_.addEventListener('click',()=>{if(stage==='free')return endShow();if(!hello.classList.contains('lit_'))song.pause();arrive();leaveTower()});
@@ -1253,7 +1234,8 @@ function roof(){ // a water tank, an aerial with a red light: what stands on top
 }
 new ResizeObserver(()=>{if(settled&&!stage){tower.size(Math.min(devicePixelRatio||1,1.6));roof()}}).observe($('far'));
 function unsettle(){if(!settled)return;settled=false;hello.prepend(tw);tower.size(sharp)}
-return{meet,lightshow,endShow,settle,heart,feel,listen,chart,maps,get stage(){return stage},get home(){return settled&&!stage?tower:null}};
+const pulse=()=>{const m=maps[TRACKS[cur].file]?.ready;return m?feel(song.currentTime,m):null};
+return{meet,lightshow,endShow,settle,heart,feel,pulse,listen,chart,maps,get stage(){return stage},get home(){return settled&&!stage?tower:null}};
 })();
 /* ---------- falling snow: far, middle and near flakes; they catch the light of the lamp and the café ---------- */
 const cv=$('snow'),cx=cv.getContext('2d');let W=0,H=0,D=1,fl=[];
@@ -1335,13 +1317,12 @@ function train(dt){
 const gold=dot(255,206,104,.20),mist=dot(226,230,242,.30);
 
 // The voice inside your head never waits. It moves with the music if the music is on.
-let beat=0;const wave=new Uint8Array(512);
-function voice(dt){
-  beat+=dt;const [x0,y0,x1,y1]=SCENE.rooms.neon.wave,X=x0*GW,Y=(y0+y1)/2*GH,w=(x1-x0)*GW,h=(y1-y0)*GH;fg.clearRect(Math.floor(X-w*.3),Math.floor(y0*GH-h),Math.ceil(w*1.6),Math.ceil(h*3));const heard=ear&&!song.paused;if(heard)ear.getByteTimeDomainData(wave);
+let beat=0;function voice(dt){
+  beat+=dt;const [x0,y0,x1,y1]=SCENE.rooms.neon.wave,X=x0*GW,Y=(y0+y1)/2*GH,w=(x1-x0)*GW,h=(y1-y0)*GH;fg.clearRect(Math.floor(X-w*.3),Math.floor(y0*GH-h),Math.ceil(w*1.6),Math.ceil(h*3));const M_=!song.paused&&!song.far&&TOWER.pulse(),heard=!!M_;
   fg.lineCap='round';fg.lineJoin='round';fg.globalCompositeOperation='lighter';
   for(const [c,l,a,s,p]of[['#0aa7ff',GH*.0062,.55,.62,2],['#5fe9ff',GH*.0046,1,1,0]]){
     fg.strokeStyle=c;fg.globalAlpha=a;fg.lineWidth=l;fg.shadowColor='#18b8ff';fg.shadowBlur=GH*.026;fg.beginPath();
-    for(let i=0;i<=90;i++){const u=i/90,e=Math.sin(Math.PI*u)**2;let q=Math.sin(u*21-beat*5.2+p)*.44+Math.sin(u*37+beat*3.4+p)*.26+Math.sin(u*9-beat*2)*.24;q*=.55+.45*Math.sin(beat*1.3+u*3)+read*.35;if(heard)q=q*.35+(wave[i*5]-128)/128*2.4;q=Math.max(-1.05,Math.min(1.05,q*1.5));const y=Y-q*e*h*.56*s;i?fg.lineTo(X+u*w,y):fg.moveTo(X,y)}
+    for(let i=0;i<=90;i++){const u=i/90,e=Math.sin(Math.PI*u)**2;let q=Math.sin(u*21-beat*5.2+p)*.44+Math.sin(u*37+beat*3.4+p)*.26+Math.sin(u*9-beat*2)*.24;q*=.55+.45*Math.sin(beat*1.3+u*3)+read*.35;if(heard)q=q*(.30+.95*M_.M)+Math.sin(u*58-beat*17+p)*.75*M_.H+Math.sin(u*13+beat*7+p)*.55*M_.L;q=Math.max(-1.05,Math.min(1.05,q*1.5));const y=Y-q*e*h*.56*s;i?fg.lineTo(X+u*w,y):fg.moveTo(X,y)}
     fg.stroke();
   }
   fg.globalAlpha=1;fg.shadowBlur=0;fg.globalCompositeOperation='source-over';
@@ -1456,7 +1437,7 @@ const along=q=>{const l=q*T_[T_.length-1];let i=1;while(i<T_.length-1&&T_[i]<l)i
 const ember=dot(255,96,46,.24),fizz=dot(255,222,186,.36),bubbles=[];
 function shimmer(dt){
   const on=plays_(),lit=room.classList.contains('powered');let want=on?.45+.55*Math.max(0,Math.sin(pulse_*20))**3:lit?.42:.16;
-  if(on&&picked===OWN&&ear){ear.getByteTimeDomainData(wave);let s=0;for(let i=0;i<wave.length;i+=2)s+=Math.abs(wave[i]-128);want=.25+Math.min(.95,s/wave.length/14)}
+  if(on&&picked===OWN){const m=TOWER.pulse();if(m)want=.25+.75*m.L*(.45+.55*Math.exp(-m.p*3))}
   level+=(want-level)*Math.min(1,dt*(want>level?16:5));pulse_+=dt*(on?.5:.2);juke.style.setProperty('--l',level.toFixed(3));const w=on?1:.07;if(!calm.matches&&platter_.playbackRate!==w)platter_.updatePlaybackRate(w);
   fg.clearRect(Math.floor(J.box[0]*GW-GH*.06),0,Math.ceil((J.box[2]-J.box[0])*GW+GH*.12),GH);fg.clearRect(Math.floor((J.cup[0]-.05)*GW),Math.floor((J.cup[1]-.16)*GH),Math.ceil(.10*GW),Math.ceil(.19*GH));fg.globalCompositeOperation='lighter';const R=J.tuber*GW;
   for(let i=0;i<8;i++){const [u,v]=along((pulse_*.17+i/8)%1),r=R*(2.6+1.9*level);fg.globalAlpha=.16+.62*level;fg.drawImage(ember,u*GW-r,v*GH-r,2*r,2*r)}
@@ -1686,14 +1667,14 @@ function furnish(p){
 async function route(e){
   const id=location.hash.slice(1),p=pieces.find(a=>a.dataset.id===id),me=++busy;
   if(p&&open!==id){
-    const from=open,a=link(id);open=id;hush();street.inert=true;mood();
+    const from=open,a=link(id);open=id;hush();street.inert=true;
     if(from){room.classList.add('away');await wait(430);if(me!==busy)return}
     else if(e&&a&&!calm.matches){a.classList.add('open');world.style.transition='transform 1.05s cubic-bezier(.55,0,.85,.45)';world.style.transform=push(a,6.5);await wait(620);if(me!==busy)return}
     furnish(p);READ.enter(p);room.append($('player'));room.classList.remove('off','strike');room.hidden=false;pages.scrollTop=0;sizeRoom();READ.arrived(p);if(p.dataset.room==='neon'&&!calm.matches)room.classList.add('strike');room.offsetWidth;room.classList.remove('away');if(!pages.scrollTop)p.querySelector('h2').focus({preventScroll:true});runRoom(true);
     await wait(520);if(me!==busy)return;run(false);
   }else if(!p&&open){
     const a=link(open);open=null;READ.leave();aim.done=true;room.classList.remove('strike');
-    room.classList.add('off');await wait(620);if(me!==busy)return;mood();runRoom(false);
+    room.classList.add('off');await wait(620);if(me!==busy)return;runRoom(false);
     if(a){world.style.transition='none';world.style.transform=push(a,3.2);a.classList.remove('again','open');a.offsetWidth;a.classList.add('again');world.offsetWidth;world.style.transition='transform 1.25s cubic-bezier(.16,.7,.25,1)'}
     run(true);room.classList.add('away');world.style.transform='';street.inert=false;$('guide').append($('player'));if(a)a.focus({preventScroll:true});
     await wait(480);if(me!==busy)return;room.hidden=true;room.classList.remove('off');
