@@ -231,7 +231,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #said .q_{display:block}
 #said b{color:var(--lamp);text-decoration:underline;text-underline-offset:4px}
 #said:hover b{color:#fff}
-@media(max-height:540px){#said{left:12px;top:12px;bottom:auto;transform:none;max-width:calc(100vw - 150px);text-align:left}}
+@media(max-height:540px){#said{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));transform:none;padding:24px 18px 20px}#said .q_{display:none}#hello.free>#player{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none}}
 #skip .free_{display:none}
 .free #skip .free_{display:inline}.free #skip .go_{display:none}
 .going #greet,.free #greet{opacity:0;pointer-events:none}
@@ -1156,7 +1156,7 @@ song.addEventListener('playing',()=>{const f=TRACKS[cur].file;if(f)chart(f)});
 /* ---------- the opening: one switch, one window, one song, then the whole tower ---------- */
 const hello=$('hello'),tw=$('tower'),knob=$('switch'),skip_=$('skip');let tower=null,stage=null,tf=0,tw_=0,sharp=1,slow=0,frames=0,finger=null,coming=null;
 const raise=()=>coming??=(async()=>{ // fetch the tower only when it is about to be seen
-  if(!self.Tower)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tower.js?5baf00e';s.onload=ok;s.onerror=no;document.head.append(s)});
+  if(!self.Tower)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tower.js?71dd74a';s.onload=ok;s.onerror=no;document.head.append(s)});
   const t=await Tower(tw);if(t){sharp=Math.min(devicePixelRatio||1,innerWidth>innerHeight?1.5:2);t.size(sharp);tw.addEventListener('webglcontextlost',e=>{e.preventDefault();if(stage)leaveTower(true)})}return tower=t;
 })().catch(e=>{coming=null;return null});
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),out5=x=>x<=0?0:x>=1?1:1-(1-x)**5,mix_=(a,b,k)=>a+(b-a)*k,zoom=(a,b,k)=>Math.exp(mix_(Math.log(a),Math.log(b),k));
@@ -1194,13 +1194,14 @@ function speak(b){ // sixteen beats of dancing, then a line, a screen every four
   for(let g=0;g<999;g++){const q=L[i++%L.length],n=q.s.length*per;if(b<at)return null;if(b<at+n){const u=(b-at)%per;return{q,S:q.s[Math.floor((b-at)/per)],u:u/per,k:Math.min(1,(Math.floor(u)+1)/(per*.75))}}if(b<at+n+per*2)return{q};at+=n+per*4}
   return null;
 }
+let clear_=null;const clear=()=>{const k=innerWidth+'x'+innerHeight+(saidOf&&saidOf.t);if(clear_?.k===k)return clear_;const t=skip_.getBoundingClientRect().bottom+4,b=Math.min(said.getBoundingClientRect().top,$('player').getBoundingClientRect().top)-8,H=innerHeight;clear_=[(b-t)/H,(b+t)/2/H];clear_.k=k;return clear_}; // how much of the screen the words can have, and its middle
 function caption(q){ // whose line it is, and the way to it
   if(q===saidOf)return;saidOf=q;said.classList.toggle('on',!!q);said.inert=!q;if(!q)return;said.href='#'+q.id;said.firstElementChild.textContent='“'+q.t.replace(/[“”]/g,'')+'”';said.lastElementChild.textContent='Read '+q.title;
 }
 said.addEventListener('click',e=>{e.preventDefault();const q=saidOf;if(!q)return;endShow();READ.want(q.t);if(location.hash==='#'+q.id)return;location.hash=q.id});
 function wander(h){ // the light show for any song: a new shot every eight beats, a new pattern every four
   const say=speak(h.beat);caption(say&&say.q);
-  if(say&&say.S){const S=say.S;return{cam:{cols:Math.max(tower.tall?25.5:46,S.w+(tower.tall?3.6:7))*(1.02-.04*say.u),x:0,y:0,yaw:.05*Math.sin(h.t*.4),pitch:.02*Math.sin(h.t*.3)},look:{pat:'word',col:'ink',ink:say.q.ink,word:S.r,said:Math.ceil(S.n*say.k),up:70,down:26,amb:.22}}}
+  if(say&&say.S){const S=say.S,[f,m]=clear(),a=tw.clientWidth/tw.clientHeight*tower.CH/tower.CW,c=Math.max(tower.tall?25.5:46,S.w+(tower.tall?3.6:7),(S.r.length*9+1)/f*a)*(1.02-.04*say.u);return{cam:{cols:c,x:0,y:(m-.5)*c/a,yaw:.05*Math.sin(h.t*.4),pitch:.02*Math.sin(h.t*.3)},look:{pat:'word',col:'ink',ink:say.q.ink,word:S.r,said:Math.ceil(S.n*say.k),up:70,down:26,amb:.22}}}
   const n=Math.floor(h.beat/8),u=h.beat/8-n,s=SHOTS[(n*5+1)%SHOTS.length],q=SHOTS[(Math.floor(h.beat/4)*7+2)%SHOTS.length],k=tower.tall?1:1.9,r=tower.rnd,cam={cols:s[0]*k*(1+.10*u),x:Math.round((r(n,1)-.5)*8),y:Math.round((r(n,2)-.5)*14),yaw:(r(n,3)-.5)*.8*(1-.5*u),pitch:(r(n,4)-.5)*.34};
   if(s[0]<1.5){cam.x=cam.y=0;cam.yaw*=.3;cam.pitch*=.3}if(s[0]>15)cam.x*=.4;return{cam,look:{pat:s[0]<1.5?'few':s[0]<6||q[1]==='first'||q[1]==='few'||q[1]==='wake'?'all':q[1],reach:s[0]<1.5?1.2:4,col:PAINT[Math.floor(h.beat/8)%PAINT.length],amb:.24}};
 }
@@ -1236,7 +1237,7 @@ function leaveTower(now){
 }
 let perch=null;
 function lightshow(){ // the tower again, for whatever song is on
-  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused){const fresh=song.currentTime<1&&cur===0;toggle();if(fresh){clearTimeout(landing);song.currentTime=CUE.from+1.4}}raise().then(t=>{if(!t){room.inert=false;hello.hidden=true;street.inert=!!open;return}unsettle();t.dark();stage='free';frames=0;run(false);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
+  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused){const fresh=song.currentTime<1&&cur===0;toggle();if(fresh){clearTimeout(landing);song.currentTime=CUE.from+1.4}}raise().then(t=>{if(!t){perch.append($('player'));room.inert=false;hello.hidden=true;hello.className='';street.inert=!!open;const b=$('lights');b.disabled=true;b.textContent='No light show on this device';setTimeout(()=>b.hidden=true,3500);return}unsettle();t.dark();stage='free';frames=0;run(false);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
 }
 function endShow(){if(stage!=='free')return;caption(null);if(perch)perch.append($('player'));cancelAnimationFrame(tf);tf=0;stage=null;hello.classList.add('gone');room.inert=false;street.inert=!!open;if(!open)run(true);setTimeout(()=>{hello.hidden=true;hello.className='';settle()},420)}
 knob.addEventListener('click',flip);skip_.addEventListener('click',()=>{if(stage==='free')return endShow();if(!hello.classList.contains('lit_'))song.pause();arrive();leaveTower()});

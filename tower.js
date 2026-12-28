@@ -9,7 +9,7 @@ out vec2 v;void main(){v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Po
 const FS=smear=>`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 in vec2 v;out vec4 o;
-uniform vec3 uPos,uAir;uniform mat3 uR;uniform vec2 uA,uMove;uniform float uPx,uT,uAmb,uSnow,uOut,uFog;uniform vec3 uEdge;uniform vec3 uTint[8];
+uniform vec3 uPos,uAir;uniform mat3 uR;uniform vec2 uA,uMove;uniform float uPx,uT,uAmb,uSnow,uOut,uFog,uOnce;uniform vec3 uEdge;uniform vec3 uTint[8];
 uniform sampler2D uWall,uMask,uRoom,uWho,uCell,uGlow;
 const float CW=3.,CH=3.3,OW=2.1,OH=2.3,OZ=.35,DP=.2;
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -34,9 +34,9 @@ vec3 home(vec3 a,vec3 r,int k,int w,int cur,float fw,vec3 T,float tinted,float I
 float cov=1.;
 vec3 look(vec3 ro,vec3 d){
   if(d.z>-.03)return sky(d.y);float t=ro.z/-d.z;vec2 P=ro.xy+d.xy*t;float fw=t*uPx/max(.3,-d.z);if(uFog>0.){vec2 a=clamp(vec2(P.x-uEdge.x*CW,uEdge.y*CW-P.x)/fw+.5,0.,1.);cov=a.x*a.y*clamp((uEdge.z*CH-P.y)/fw+.5,0.,1.);if(cov<=0.)return vec3(0.);}if(P.y>${ROWS}.*CH)return sky(d.y);
-  vec2 G=vec2(CW,CH),c=floor(P/G),L=P-c*G;ivec2 ci=ivec2(c)&63;vec4 s=texelFetch(uCell,ci,0);float I=s.r*s.r*2.5;int tn=int(s.g*255.+.5),b=int(s.b*255.+.5),w=int(s.a*255.+.5)-1;
+  vec2 G=vec2(CW,CH),c=floor(P/G),L=P-c*G;ivec2 ci=ivec2(c)&63;vec4 s=texelFetch(uCell,ci,0);float again=uOnce>.5&&max(abs(c.x-32.),abs(c.y-40.))>30.5?1.:0.;if(again>0.)s.r=min(s.r,.05);float I=s.r*s.r*2.5;int tn=int(s.g*255.+.5),b=int(s.b*255.+.5),w=int(s.a*255.+.5)-1;
   vec3 T=uTint[tn&7],lit=T*I;float tinted=tn==0?0.:1.,sd=h1(c+3.),vr=floor(h1(c+17.)*4.);if(ci==ivec2(${HC},${HR}))vr=0.;
-  vec3 gl=texture(uGlow,P/G/64.).rgb;vec2 wu=vec2((vr+L.x/CW)/4.,1.-L.y/CH);float lw=max(0.,log2(max(fw*256.,1e-4)));
+  vec3 gl=texture(uGlow,P/G/64.).rgb*(1.-again);vec2 wu=vec2((vr+L.x/CW)/4.,1.-L.y/CH);float lw=max(0.,log2(max(fw*256.,1e-4)));
   vec3 W=textureLod(uWall,wu,lw).rgb;float S=textureLod(uMask,vec2(wu.x,wu.y*.496),lw).r;S*=S;
   vec2 h=vec2(OW,OH)*.5,q=L-vec2(CW*.5,OZ+OH*.5),e=abs(q)-h;float in_=(1.-smoothstep(-fw*.6,fw*.6,e.x))*(1.-smoothstep(-fw*.6,fw*.6,e.y));
   float near_=exp(-length(max(e,0.))*3.4);vec3 col=W*(uAmb+gl*.85+lit*near_*.36)+S*lit*.75+lit*exp(-length(max(e,0.))*7.)*.028+gl*.010;
@@ -160,7 +160,7 @@ const api={
     api.m={R,p:[cx+R[6]*dist,cy+R[7]*dist,R[8]*dist]};if(s.touch)s.touch=[s.touch[0],s.touch[1],1,Math.max(.5,(cam.cols*.10)**2)];const a=lights(s,Math.min(.1,dt),look);for(let k=0;k<3;k++)sum[k]+=(a[k]-sum[k])*Math.min(1,dt*18);
     people(s.beat,hit(s.p),cam.cols<4.6);
     const g=look.move?fast:main;gl.viewport(0,0,W,H);gl.useProgram(g.p);const u=g.u;gl.uniform1i(u.uWall,0);gl.uniform1i(u.uMask,1);gl.uniform1i(u.uRoom,2);gl.uniform1i(u.uWho,3);gl.uniform1i(u.uCell,4);gl.uniform1i(u.uGlow,5);
-    gl.uniform3f(u.uPos,cx+R[6]*dist,cy+R[7]*dist,R[8]*dist);gl.uniformMatrix3fv(u.uR,false,R);gl.uniform2f(u.uA,A[0],A[1]);gl.uniform1f(u.uPx,2*A[0]/W);gl.uniform1f(u.uT,s.t%600);gl.uniform1f(u.uAmb,look.amb??.30);gl.uniform1f(u.uSnow,look.snow??1);gl.uniform1f(u.uOut,look.out??1);gl.uniform1f(u.uFog,look.fog||0);const E=look.edge||[-1e3,1e3,1e3];gl.uniform3f(u.uEdge,E[0],E[1],E[2]);gl.uniform3f(u.uAir,sum[0],sum[1],sum[2]);gl.uniform3fv(u.uTint,TINTS);if(u.uMove)gl.uniform2f(u.uMove,(look.move?.[0]||0),(look.move?.[1]||0));
+    gl.uniform3f(u.uPos,cx+R[6]*dist,cy+R[7]*dist,R[8]*dist);gl.uniformMatrix3fv(u.uR,false,R);gl.uniform2f(u.uA,A[0],A[1]);gl.uniform1f(u.uPx,2*A[0]/W);gl.uniform1f(u.uT,s.t%600);gl.uniform1f(u.uAmb,look.amb??.30);gl.uniform1f(u.uSnow,look.snow??1);gl.uniform1f(u.uOut,look.out??1);gl.uniform1f(u.uFog,look.fog||0);gl.uniform1f(u.uOnce,look.word?1:0);const E=look.edge||[-1e3,1e3,1e3];gl.uniform3f(u.uEdge,E[0],E[1],E[2]);gl.uniform3f(u.uAir,sum[0],sum[1],sum[2]);gl.uniform3fv(u.uTint,TINTS);if(u.uMove)gl.uniform2f(u.uMove,(look.move?.[0]||0),(look.move?.[1]||0));
     gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);
   },
   where(c,r){const m=api.m,v=[c*CW-m.p[0],r*CH-m.p[1],-m.p[2]],d=k=>m.R[k]*v[0]+m.R[k+1]*v[1]+m.R[k+2]*v[2];return[d(0)/-d(6)/A[0],d(3)/-d(6)/A[1]]}, // where a corner of the wall is on the picture
