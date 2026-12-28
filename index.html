@@ -301,6 +301,22 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 .order{position:relative;justify-self:start;font:700 22px/1.3 var(--type);color:inherit;background:none;border:0;padding:2px 0 0;text-align:left;cursor:pointer}
 .order:hover{text-decoration:underline;text-underline-offset:4px}
 #menu .len{font-weight:700;font-size:20px;color:#a81c0c}
+
+/* the little screen: songs that YouTube plays, without leaving the page */
+#reel{position:fixed;z-index:60;left:18px;bottom:18px;width:min(380px,calc(100vw - 24px));padding:10px 10px 0;background:linear-gradient(#3a2115,#22120a);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,220,170,.22);color:#f6dfb2;font:700 15px/1.3 var(--type)}
+#reel[hidden]{display:none}
+#reel .tube{height:206px;background:#000;border-radius:6px;overflow:hidden}
+#reel .tube iframe{display:block;width:100%;height:100%;border:0}
+#reel.lost .tube{display:none}
+#reel p{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 0 4px}
+#reel a{color:inherit}
+#reel button{flex:none;min-height:44px;padding:0 6px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:640px){#reel{left:12px;bottom:76px}}
+body:has(#reel:not([hidden])) #end{margin-bottom:290px}
+@media(max-width:640px){body:has(#reel:not([hidden])) #end{margin-bottom:350px}}
+#tv.mine{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b01d0d transparent}
+#tv.mine .row{flex:1 0 30px}
+#tv.mine h3{flex:none}
 /* the list of songs */
 :is([data-room=music],[data-room=jukebox]) #paper{width:min(440px,37vw);padding:clamp(26px,3vw,46px) clamp(18px,2.6vw,40px) 34px}
 :is([data-room=music],[data-room=jukebox]) #end{width:min(440px,37vw)}
@@ -431,11 +447,10 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
       <!-- Behind the front door. The list itself is drawn from SONGS in the script. -->
       <article data-id="music" data-room="music" data-title="my songs">
         <h2 tabindex="-1">My songs</h2>
-        <p>Drag a record onto the player, or click a song. A red dot plays right here. The rest open on YouTube.</p>
+        <p>Drag a record onto the player, or click a song. They all play right here.</p>
         <ol id="songs"></ol>
-        <p class="more">There’s a <a href="#jukebox">jukebox</a> in the café too, with my playlists in it.</p>
         <p class="more">Live videos and bookings are on <a href="music/">my music page</a>.</p>
-        <p class="more">You can also find my music on <a href="https://open.spotify.com/artist/6up0nFwj6qALEyB1kYyLhC">Spotify</a>, <a href="https://music.apple.com/us/artist/1669131917">Apple Music</a> and <a href="https://www.youtube.com/channel/UCC8Lb9XWDjMAqAMjZTT24zw">YouTube</a>.</p>
+        <p class="more">There’s a <a href="#jukebox">jukebox</a> in the café too, with my playlists in it.</p>
       </article>
 
       <!-- In the café. The list is drawn from PLAYLISTS in the script. -->
@@ -453,6 +468,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
   <div id="hand" hidden><img class="disc" src="record.webp" alt=""><span class="art"></span><img src="shine.webp" alt=""></div>
 </main>
 <audio id="song" preload="none"></audio>
+<div id="reel" role="group" aria-label="Now playing" hidden><div class="tube"><div id="film"></div></div><p><span id="reelsay"></span><button type="button" id="reeloff">Close</button></p></div>
 
 <script>
 {
@@ -637,8 +653,32 @@ world.addEventListener('click',e=>{const p=e.target.closest('.person');if(p)retu
 world.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')world.style.cursor=hit(e)?'pointer':''});
 
 /* ---------- the music: a record on the street, a shelf of them behind the front door ---------- */
-const song=$('song'),deck=$('deck'),arm=$('arm'),slip=$('slip'),hand=$('hand'),yt=id=>'https://www.youtube.com/watch?v='+id;
-const TRACKS=RECORDS.flatMap(r=>r.tracks.filter(t=>t[3]).map(t=>({title:t[0],file:t[3],rec:r.id})));
+const deck=$('deck'),arm=$('arm'),slip=$('slip'),hand=$('hand'),yt=id=>'https://www.youtube.com/watch?v='+id;
+const tape=$('song'),song=(()=>{ // one handle for two kinds of song: my own files, and the ones YouTube plays on the little screen
+  const box=$('reel'),note=$('reelsay'),bus=new EventTarget(),say=n=>bus.dispatchEvent(new Event(n));let T=null,film=null,ready=false,api=null,loaded=null,want=false,state=-1,late=0;
+  for(const n of['playing','pause','ended','timeupdate','loadedmetadata'])tape.addEventListener(n,()=>{if(!T)say(n)});
+  const load=()=>api??=new Promise((ok,no)=>{if(self.YT&&YT.Player)return ok();self.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=no;document.head.append(s);setTimeout(no,12000)}).catch(e=>{api=null;throw e});
+  const lost=()=>{want=false;state=-1;clearTimeout(late);box.classList.add('lost');note.replaceChildren('It can’t play in this window. ',go('Open '+T.title,yt(T.yt)));say('pause')};
+  const cue=()=>{loaded=T.yt;film.loadVideoById(T.yt)};
+  setInterval(()=>{if(T&&state===1)say('timeupdate')},400);
+  async function roll(){
+    const t=T;want=true;box.hidden=false;box.classList.remove('lost');note.textContent=t.title;clearTimeout(late);late=setTimeout(()=>{if(T===t&&want&&state!==1&&!box.classList.contains('lost'))note.textContent='Press play on the screen'},6000);
+    try{await load()}catch(e){if(T===t)lost();return}
+    if(T!==t||!want)return;
+    if(!film){loaded=t.yt;film=new YT.Player('film',{width:'100%',height:'100%',videoId:t.yt,playerVars:{autoplay:1,playsinline:1,rel:0},events:{
+      onReady(){ready=true;if(!T||!want)film.stopVideo();else if(loaded!==T.yt)cue();else film.playVideo()},
+      onError(){if(T)lost()},
+      onStateChange(e){state=e.data;if(!T){if(state===1)film.pauseVideo();return}if(state===1){want=true;note.textContent=T.title;say('loadedmetadata');say('playing')}else if(state===2){want=false;say('pause')}else if(state===0)say('ended')}}})}
+    else if(ready)loaded===t.yt?film.playVideo():cue();
+  }
+  const off=()=>{box.hidden=true;want=false;state=-1;if(ready)film.pauseVideo()};
+  $('reeloff').addEventListener('click',()=>{off();say('pause')});
+  return{off,get far(){return!!T},use(t,src){if(t.file){if(T){T=null;off()}tape.src=src}else{tape.pause();T=t;loaded=null;state=-1}},
+    get paused(){return T?state!==1&&state!==3:tape.paused},play(){return T?roll():tape.play()},pause(){if(!T)return tape.pause();want=false;if(ready)film.pauseVideo()},
+    get duration(){return T?(ready&&loaded===T.yt&&film.getDuration())||NaN:tape.duration},get currentTime(){return T?(ready&&loaded===T.yt&&film.getCurrentTime())||0:tape.currentTime},set currentTime(t){T?ready&&film.seekTo(t,true):tape.currentTime=t},
+    get seekable(){return T?{length:1,end:()=>1/0}:tape.seekable},set src(u){tape.src=u},set volume(v){T?ready&&film.setVolume(v*100):tape.volume=v},addEventListener:(...a)=>bus.addEventListener(...a)};
+})();
+const TRACKS=RECORDS.flatMap(r=>r.tracks.map(t=>({title:t[0],yt:t[2],file:t[3],rec:r.id})));
 let cur=TRACKS.findIndex(t=>t.title==='Emotions'),on=null,ac=null,low=null,vol=null,ear=null,hears=self.origin!=='null',ready=false,trips=0,flying=0,landing=0;
 const spins=[...document.querySelectorAll('.disc')].map(d=>d.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity}));for(const s of spins){s.playbackRate=.14;if(calm.matches)s.pause()}
 const el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},go=(text,href)=>el('a',{href,textContent:text}),M=SCENE.rooms.music,sleeve=id=>wall.querySelector(`.sleeve[data-rec="${id}"]`);
@@ -648,21 +688,19 @@ const dress=(n,id)=>n.querySelector('.art').style.backgroundPosition=RECORDS.fin
   const put=(n,[a,b,c,d])=>n.style.cssText=`left:${a*100}%;top:${b*100}%;width:${(c-a)*100}%;height:${(d-b)*100}%`;put(arm,M.arm);put($('armbase'),M.armbase);arm.style.transformOrigin=`${(M.pivot[0]-M.arm[0])/(M.arm[2]-M.arm[0])*100}% ${(M.pivot[1]-M.arm[1])/(M.arm[3]-M.arm[1])*100}%`;
   let shown=0;
   RECORDS.forEach(r=>{
-    const [x0,y0,x1,y1]=M.sleeves[r.id],w=x1-x0,h=y1-y0,name=r.title+(r.by?' '+r.by:''),plays=r.tracks.some(t=>t[3]),a=plays?el('button',{type:'button'}):el('a',{href:yt(r.tracks[0][2])}),pc=el('i');
-    a.className='sleeve'+(plays?' here':'');a.draggable=false;a.dataset.rec=r.id;a.title=plays?name:name+', on YouTube';a.setAttribute('aria-label',plays?'Play '+name:name+', on YouTube');a.style.cssText=`left:${x0*100}%;top:${y0*100}%;width:${w*100}%;height:${h*100}%;--d:${plays?shown++*.16:0}s`;
+    const [x0,y0,x1,y1]=M.sleeves[r.id],w=x1-x0,h=y1-y0,name=r.title+(r.by?' '+r.by:''),a=el('button',{type:'button'}),pc=el('i');
+    a.className='sleeve here';a.draggable=false;a.dataset.rec=r.id;a.title=name;a.setAttribute('aria-label','Play '+name);a.style.cssText=`left:${x0*100}%;top:${y0*100}%;width:${w*100}%;height:${h*100}%;--d:${shown++*.16}s`;
     pc.style.cssText=`background-size:${100/w}% ${100/h}%;background-position:${x0/(1-w)*100}% ${y0/(1-h)*100}%`;a.append(pc);wall.append(a);
-    const row=t=>{const k=TRACKS.findIndex(x=>x.file===t[3]),c=t[3]?el('button',{type:'button',className:'cue',textContent:t[0]}):el('a',{className:'cue',href:yt(t[2]),textContent:t[0],draggable:false}),n=el('div',{className:'row'+(t[3]?' here':'')},c,el('span',{className:'len',textContent:t[1]}));if(t[3]){n.dataset.t=k;c.setAttribute('aria-label','Play '+t[0])}return n};
+    const row=t=>{const c=el('button',{type:'button',className:'cue',textContent:t[0]}),n=el('div',{className:'row here'},c,el('span',{className:'len',textContent:t[1]}));n.dataset.t=TRACKS.findIndex(x=>x.yt===t[2]);c.setAttribute('aria-label','Play '+t[0]);return n};
     const li=el('li'),sm=el('small'),many=r.tracks.length>1;li.dataset.rec=r.id;
     sm.append([r.year&&(many?r.year+' EP':r.year),r.by,r.note].filter(Boolean).join(', ')+'. ');
-    if(many)sm.append(go('YouTube',yt(r.tracks[0][2])+'&list='+r.list),' or ');else if(plays)sm.append(go('YouTube',yt(r.tracks[0][2])),' or ');
-    if(r.apple)sm.append(go('Apple Music','https://music.apple.com/us/album/'+r.apple));
     if(many)li.append(el('div',{className:'row'},el('b',{className:'cue',textContent:r.title}),el('span',{className:'len',textContent:r.tracks.length+' songs'})),sm,el('div',{className:'side'},...r.tracks.map(row)));else li.append(row(r.tracks[0]),sm);
     $('songs').append(li);
   });
 }
 function graph(){ // so the music can sound muffled through the floor when you are upstairs
   if(ac||!hears)return;
-  try{ac=new(self.AudioContext||self.webkitAudioContext)();const s=ac.createMediaElementSource(song);low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=2e4;low.Q.value=.6;vol=ac.createGain();vol.gain.value=0;ear=ac.createAnalyser();ear.fftSize=512;s.connect(ear);s.connect(low).connect(vol).connect(ac.destination)}catch(e){ac=null;hears=false}
+  try{ac=new(self.AudioContext||self.webkitAudioContext)();const s=ac.createMediaElementSource(tape);low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=2e4;low.Q.value=.6;vol=ac.createGain();vol.gain.value=0;ear=ac.createAnalyser();ear.fftSize=512;s.connect(ear);s.connect(low).connect(vol).connect(ac.destination)}catch(e){ac=null;hears=false}
 }
 function needle(late){ // the crackle as it touches down, before the first note
   if(!ac)return;const n=ac.sampleRate*2.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let q=0;
@@ -671,20 +709,21 @@ function needle(late){ // the crackle as it touches down, before the first note
 }
 const upstairs=()=>open&&open!=='music'&&open!=='jukebox',loud=()=>upstairs()?.62:.92;
 function mood(fast){ // full sound on the street and in the listening room, a low murmur upstairs
-  const up=upstairs();if(ac){const t=ac.currentTime,k=fast?.05:.35;low.frequency.setTargetAtTime(up?430:2e4,t,k);vol.gain.setTargetAtTime(song.paused?0:loud(),t,k)}else song.volume=up?.3:.9;
+  const up=upstairs();if(song.far)song.volume=up?.3:1;else if(ac){const t=ac.currentTime,k=fast?.05:.35;low.frequency.setTargetAtTime(up?430:2e4,t,k);vol.gain.setTargetAtTime(song.paused?0:loud(),t,k)}else song.volume=up?.3:.9;
 }
 const blobs={},kept={}; // whole songs, once fetched
 const whole=f=>blobs[f]??=fetch(f).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>kept[f]=URL.createObjectURL(b)).catch(e=>{delete blobs[f];throw e});
-function put(i){cur=(i+TRACKS.length)%TRACKS.length;const f=TRACKS[cur].file;song.src=kept[f]||f;ready=true}
+function put(i){cur=(i+TRACKS.length)%TRACKS.length;const t=TRACKS[cur];song.use(t,kept[t.file]||t.file);ready=true}
 async function rescue(){ // Safari only plays from a host that can send part of a file; where one can't, fetch the whole song and play that
   const file=TRACKS[cur].file;
   try{
     if(kept[file])throw 0;$('now').textContent='Loading…';const u=await whole(file);if(TRACKS[cur].file!==file)return;
-    song.src=u;await song.play();mood(true);whole(TRACKS[(cur+1)%TRACKS.length].file).catch(()=>{});
+    song.src=u;await song.play();mood(true);const n=TRACKS[(cur+1)%TRACKS.length].file;if(n)whole(n).catch(()=>{});
   }catch(e){if(e&&e.name==='AbortError')return;$('now').textContent='That song didn’t load';setTimeout(paint,2600)}
 }
 async function start(late=450){ // late: how long until the needle is down
   if(!ready)put(cur);graph();if(ac&&ac.state!=='running')ac.resume();body.classList.add('started');slip.hidden=true;clearTimeout(landing);const top=song.currentTime<.05;if(!flying)platter(TRACKS[cur].rec);
+  if(song.far)return song.play();
   try{
     const p=song.play();
     if(ac&&top){const t=ac.currentTime;vol.gain.cancelScheduledValues(t);vol.gain.setValueAtTime(.0001,t);vol.gain.setTargetAtTime(loud(),t+late/1000,.10);low.frequency.cancelScheduledValues(t);low.frequency.setValueAtTime(upstairs()?430:2e4,t);needle(late/1000-.04);landing=setTimeout(()=>{if(song.currentTime<late/1000+1)song.currentTime=0},late)}else mood(true);
@@ -702,7 +741,7 @@ function paint(){
   if(!calm.matches)for(const a of spins)a.updatePlaybackRate(yes?1:.14);sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
-song.addEventListener('ended',()=>play(cur+1));song.addEventListener('timeupdate',()=>sweep(true));
+song.addEventListener('playing',()=>{if(song.far)mood(true)});song.addEventListener('ended',()=>play(cur+1));song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
 $('prev').addEventListener('click',()=>skip(-1));$('next').addEventListener('click',()=>skip(1));
 
@@ -742,8 +781,7 @@ function fly(id){ // chosen without dragging: it still travels from its sleeve t
   glide({x:a.x,y:a.y-a.w*.25,w:a.w*.86},middle(deck),620,40,()=>{if(me===flying){flying=0;land(id)}else s.classList.remove('out')});return true;
 }
 function setDown(id){ // a record has been put on the player by hand
-  const i=TRACKS.findIndex(t=>t.rec===id);if(i>=0){on=id;play(i,'hand');return}
-  song.pause();ready=false;on=id;const r=RECORDS.find(x=>x.id===id),a=slip.lastElementChild;a.href=yt(r.tracks[0][2]);a.textContent='Open '+r.title;slip.hidden=false;clearTimeout(raised);raised=setTimeout(()=>{slip.hidden=true},12000);paint();
+  on=id;play(TRACKS.findIndex(t=>t.rec===id),'hand');
 }
 room.addEventListener('pointerdown',e=>{
   if(e.button||carry||open!=='music')return;const n=e.target.closest('.sleeve,.cue');if(!n||n.matches('b')||(e.pointerType==='touch'&&!n.matches('.sleeve')))return;
@@ -923,7 +961,7 @@ const cards=CHOICES.map((c,i)=>{const n=el('button',{type:'button',className:'st
 const coins=[0,1,2].map(i=>{const c=el('button',{type:'button',className:'coin',title:'Drag it into the slot'}),d=J.coin*2.3;c.setAttribute('aria-label','Put a coin in the slot');c.style.cssText=`left:${(J.ledge[i]-d/2)*100}%;top:${(J.ledge[3]-d*1.6)*100}%;width:${d*100}%`;juke.append(c);return c});
 CHOICES.forEach((c,i)=>{ // the same list, typed on the page
   const b=el('button',{type:'button',className:'order',textContent:c.name}),li=el('li',{},el('div',{className:'row'},b,el('span',{className:'len',textContent:LETTERS[i]})));b.addEventListener('click',()=>order(i));
-  li.append(el('small',{},c.own?'The songs on my shelf. ':'',c.own?go('See the records','#music'):linked(c)?go('Open it in Apple Music',c.link):'Not connected yet.'));$('menu').append(li);
+  li.append(el('small',{},c.own?'The songs on my shelf. ':'',c.own?go('See the records','#music'):linked(c)?'':'Not connected yet.'));$('menu').append(li);
 });
 const lines=[...$('menu').children];
 const platter_=$('spin').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity});platter_.playbackRate=.07;if(calm.matches)platter_.pause();
@@ -952,7 +990,7 @@ function choose(i){
   if(c.own){
     const n=TRACKS.findIndex(t=>t.rec===RECORDS[0].id);const pp=el('button',{type:'button',className:'pp'},...[...$('play').children].map(n=>n.cloneNode(true)));pp.setAttribute('aria-label','Play or pause');pp.addEventListener('click',toggle);tv.append(el('h3',{},'My songs',pp),...TRACKS.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const r=el('div',{className:'row here'},b);r.dataset.t=k;return r}));play(Math.max(0,n));
   }else{
-    song.pause();air=el('iframe',{title:c.name+', on Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerPolicy:'strict-origin-when-cross-origin'});
+    song.pause();song.off();air=el('iframe',{title:c.name+', on Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerPolicy:'strict-origin-when-cross-origin'});
     air.setAttribute('sandbox','allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');air.src=embed(c.link);tv.append(air);fit();
   }
   setTimeout(()=>{if(picked===i)show('tv')},calm.matches?0:520);
