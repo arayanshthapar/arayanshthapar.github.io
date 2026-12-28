@@ -91,14 +91,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #say i{display:block;margin-top:5px;font-style:normal;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #say:hover i{color:#7a2a1c}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#guide{position:relative;z-index:3;padding:92px max(3vw,18px) 18px;background:linear-gradient(rgba(11,15,23,0) 34px,rgba(11,15,23,.86) 92px,rgba(11,15,23,.97) 66%,var(--night));display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) minmax(0,1.5fr) auto;gap:14px clamp(22px,2.7vw,50px);align-items:end;pointer-events:none}
+#guide{position:relative;z-index:3;padding:92px max(3vw,18px) 18px;background:linear-gradient(rgba(11,15,23,0) 34px,rgba(11,15,23,.86) 92px,rgba(11,15,23,.97) 66%,var(--night));display:grid;grid-template:auto auto/minmax(0,320px) minmax(0,1fr) minmax(0,1.5fr) auto;gap:6px clamp(22px,2.7vw,50px);align-items:end;pointer-events:none}
+#guide .head{grid-area:1/1}#guide .list{grid-area:2/1}#guide .how{grid-row:1/3}#guide #player{grid-row:1/3}
+#hint,#help{display:none}
 #guide>*{pointer-events:auto}
 #guide h1{margin:0;font-size:clamp(23px,1.9vw,28px);line-height:1.2;text-wrap:balance}
 #guide h2{margin:0;font-size:17px;line-height:1.3;color:var(--lamp)}
 #guide p{margin:2px 0 0;font-size:16px;line-height:1.4;max-width:46ch}
 #guide p a{color:var(--lamp);text-underline-offset:4px}
 #guide p a:hover{color:#fff}
-#guide .list{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:7px;font-weight:700;max-width:none}
+#guide .list{display:flex;flex-wrap:wrap;gap:0 16px;font-size:16px;font-weight:700;max-width:none}
 #guide .list a{color:var(--lamp);text-underline-offset:4px;padding:3px 0}
 #guide .list a:hover{color:#fff}
 #slide{display:none}
@@ -110,22 +112,136 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #player svg{width:24px;height:24px;fill:currentColor;display:block}
 #player p{margin:0 0 0 12px;font-size:15px;line-height:1.3;max-width:none}
 #now{display:block;font-size:17px;white-space:nowrap}
-#player a{color:inherit;text-underline-offset:3px;white-space:nowrap}
-#player a:hover{color:#fff}
+#player a,#player #lights{color:inherit;text-underline-offset:3px;white-space:nowrap}
+#player #lights{display:inline;width:auto;height:auto;border-radius:0;font-size:inherit;line-height:inherit;text-decoration:underline}
+#player p>:not(#now){margin-right:.55em}
+#player a:hover,#player #lights:hover{color:#fff;background:none}
+#hello>#player :is(a,#lights){display:none}
 #guide #player{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:0 8px;padding:9px 16px 8px}
 #guide #player p{grid-column:1/-1;margin:4px 0 0;text-align:center}
 #room[data-room=music]>#player a{display:none}
 .i-pause,.playing .i-play{display:none!important}
 .playing .i-pause{display:block!important}
-@media(max-width:1040px){#guide{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}#guide #player{grid-column:2;grid-row:1;justify-self:end;display:flex;padding:9px 18px 9px 8px}#guide #player p{margin:0 0 0 12px;text-align:left}}
-@media(max-width:640px){#guide{grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:12px}#guide h1{font-size:21px}#guide>div:not(#player){line-height:1.34}#guide h2{display:inline;font-size:15px}#guide p{display:inline;margin:0;font-size:15px;line-height:1.34}#guide h2::after{content:". "}#guide .list{display:flex;gap:0 18px;margin-top:4px}#guide .list a{padding:6px 0 4px}#guide #player{grid-column:1;grid-row:auto;justify-self:stretch;justify-content:flex-start;margin-top:2px;padding:6px 14px 6px 6px}#guide #player p{display:block;margin-left:10px;line-height:1.3}}
+@media(max-width:1040px){#guide{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#guide .how{grid-row:3}#guide #player{grid-area:1/2/3/3;justify-self:end;display:flex;padding:9px 18px 9px 8px}#guide #player p{margin:0 0 0 12px;text-align:left}}
+/* a tall screen: the picture fills it, the title sits in the sky, and everything you press is by your thumb */
+.up{display:none}
+@media(max-aspect-ratio:4/5){
+  #street{display:block;min-height:0;background:#0a0f1c}
+  #view{position:absolute;inset:0;margin:0}
+  #world{--ww:max(100cqw,min(192cqw,99cqh));width:var(--ww);margin:0;top:calc(100cqh - 84px - var(--ww)*.625)}
+  .up{display:block}
+  #world>.up{left:0;top:-65%;width:100%;height:75%;position:absolute;pointer-events:none}
+  #world>#far{left:30%;top:-61%;width:48%;height:69%;-webkit-mask:linear-gradient(#000 88%,rgba(0,0,0,0));mask:linear-gradient(#000 88%,rgba(0,0,0,0))}
+  .skies #world>img.all{clip-path:inset(9.8% 0 0)}
+  #guide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:calc(env(safe-area-inset-top) + 16px) 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(rgba(7,10,20,.72),rgba(7,10,20,.30) 13%,rgba(7,10,20,0) 23%,rgba(7,10,20,0) calc(100% - 226px),rgba(8,11,19,.90) calc(100% - 132px),#080b13 calc(100% - 40px))}
+  #guide .head{margin:0 44px auto;text-align:center;text-shadow:0 1px 12px rgba(5,8,18,.9)}
+  #guide h1{font-size:clamp(20px,6.1vw,30px);line-height:1.16}
+  #guide #hint{display:block;margin:9px auto 0;font-size:15px;line-height:1.35;color:var(--lamp);transition:opacity .25s;min-height:2.7em}
+  #hint.swap{opacity:0}
+  #guide .how{display:none}
+  #guide .list{display:flex;gap:8px;margin:0;font-size:16px}
+  #guide .list a{flex:1 0 auto;display:grid;place-items:center;min-height:46px;padding:3px 10px 0;color:#2a1604;text-decoration:none;background:linear-gradient(#ffe0a8,#ffbf6b);box-shadow:0 0 20px rgba(255,176,90,.34),inset 0 0 0 2px rgba(255,255,255,.22)}
+  #guide .list a:active{background:#fff}
+  #guide #player{display:flex;margin:0;padding:6px 8px 6px 6px}
+  #guide #player #prev{display:none}
+  #guide #player p{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0 14px;margin:0 0 0 8px;text-align:left}
+  #guide #player #now{grid-column:1/-1;line-height:1.2;padding-top:3px;overflow:hidden;text-overflow:ellipsis}
+  #guide #player p>:not(#now){margin:0;padding:5px 0 7px;font-size:15px;line-height:1.3}
+  #help{display:grid;place-items:center;position:absolute;right:8px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(9,12,22,.55);color:var(--snow);font:700 21px/1 var(--type);padding:4px 0 0;cursor:pointer}
+  .landing #street #guide{animation:none}
+  .landing :is(#guide .list,#guide #player,#guide .head){animation:rise .7s .75s cubic-bezier(.2,.7,.2,1) both}
+}
+/* a phone on its side: the whole street on the left, everything to press on the right */
+@media(max-height:540px) and (min-aspect-ratio:5/4){
+  #street{min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(210px,27vw,280px)}
+  #view{margin:0}
+  #world{margin-top:min(0px,calc((100cqh - 62.5cqw)*.72))}
+  #guide{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) 12px 14px;background:var(--night);overflow:auto}
+  #guide h1{font-size:19px}#guide .how,#hint{display:none}
+  #guide .list{flex-direction:column;gap:6px;margin:0}
+  #guide .list a{display:grid;align-items:center;min-height:38px;padding:3px 12px 0;color:#2a1604;text-decoration:none;background:linear-gradient(#ffe0a8,#ffbf6b)}
+  #guide #player{justify-self:stretch;display:grid;padding:6px 8px}
+  .landing #street #guide{animation:none}
+}
+#dance{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+#glee{position:absolute;left:17%;top:54%;width:62%;height:40%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(50% 46% at 50% 44%,rgba(255,178,92,.62),rgba(255,140,60,.18) 62%,rgba(255,130,50,0))}
+.playing #sign .pulse{animation:none;opacity:var(--hit,.6)}
+.playing #sign .halo{opacity:calc(.45 + var(--hit,.6)*.75)}
+.pointed.lit span{background:var(--lamp);color:var(--ink)}
+.pointed.lit img{animation:called .9s ease-in-out infinite alternate}
+.person::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;box-shadow:0 0 0 2px var(--lamp),0 0 14px 3px rgba(255,190,104,.8);opacity:0}
+.pointed.person::before{animation:tap_ 1.5s ease-out infinite}
+.pointed.person:nth-of-type(3n)::before{animation-delay:.4s}
+:is(#sign,#door,#box).pointed::after{content:"";position:absolute;inset:-12%;border-radius:12px;box-shadow:0 0 0 3px var(--lamp),0 0 22px rgba(255,190,104,.8);animation:tap_ 1.5s ease-out infinite;z-index:3}
+#sign.pointed::after{border-radius:50%}
+@keyframes tap_{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+#manual{border:0;max-width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:26px 24px 22px;background:var(--paper) url(paper.webp);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.8)}
+#manual::backdrop{background:rgba(4,6,12,.72)}
+#manual h2{margin:0 0 14px;font-size:25px;line-height:1.15}
+#manual p{margin:0 0 12px;line-height:1.5}
+#manual a{color:inherit}
+#manual button{margin-top:6px;border:0;background:var(--green);color:#f4e3b8;font:700 18px/1.2 var(--type);padding:14px 24px 11px;cursor:pointer}
+#manual button:hover{background:#0a4334}
 .wide #slide{display:inline}
 </style>
+<style>
+/* the opening: a tower at night, and one brass switch */
+#hello{position:fixed;inset:0;z-index:9;background:#05070d;color:var(--snow);overflow:hidden;transition:opacity .6s}
+#hello[hidden]{display:none}
+#tower{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s;touch-action:none}
+.ready #tower,.lit_ #tower,#far #tower{opacity:1}
+#greet{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px max(26px,calc(env(safe-area-inset-bottom) + 18px));text-align:center;pointer-events:none;background:linear-gradient(rgba(5,7,13,0) 30%,rgba(5,7,13,.80) 66%,rgba(5,7,13,.96));transition:opacity .5s}
+#greet>*{pointer-events:auto}
+#greet .big{margin:0 0 22px;font-weight:700;font-size:clamp(29px,4.3vw,56px);line-height:1.1;letter-spacing:-.02em;max-width:13em;text-wrap:balance}
+#switch{position:relative;width:clamp(118px,17vh,168px);aspect-ratio:.72;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#switch img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.7))}
+#switch img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#switch .on_{opacity:0}
+.lit_ #switch .on_{opacity:1}
+#switch::before{content:"";position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,176,92,.42),rgba(255,150,70,0));animation:invite 2.4s ease-in-out infinite alternate}
+#switch:hover::before{animation:none;opacity:1}
+@keyframes invite{from{opacity:.15;transform:scale(.9)}to{opacity:.9;transform:scale(1.06)}}
+#greet .do{margin:16px 0 0;font-size:19px;line-height:1.35;font-weight:700;color:var(--lamp)}
+#greet .fine{margin:5px 0 0;font-size:15px;line-height:1.4;color:#c4cad6}
+#skip{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;background:rgba(9,11,16,.72);color:var(--snow);border:0;font:400 16px/1.3 var(--type);padding:13px 17px 10px;cursor:pointer}
+#skip:hover{background:var(--lamp);color:var(--ink)}
+#skip .free_{display:none}
+.free #skip .free_{display:inline}.free #skip .go_{display:none}
+.going #greet,.free #greet{opacity:0;pointer-events:none}
+.going #greet>*,.free #greet>*{pointer-events:none}
+.free #greet{display:none}
+.falling #tower{transition:transform .55s cubic-bezier(.4,0,1,.6),opacity .5s .06s;transform:translateY(-46%);opacity:0}
+.falling #skip,.falling #greet{opacity:0;transition:opacity .2s}
+.falling,.gone{pointer-events:none}
+#hello.falling{background:none}
+#hello.gone{opacity:0}
+#hello>#player{position:absolute;z-index:2;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#street::after{content:"";position:absolute;inset:0;z-index:6;background:#04060c;opacity:0;pointer-events:none}
+.dusk #street::after{opacity:.9}
+.landing #view{animation:arrive .95s cubic-bezier(.08,.72,.2,1) both}
+.landing #street::after{animation:wake_ 1.5s linear both}
+.landing #guide{animation:rise .7s .75s cubic-bezier(.2,.7,.2,1) both}
+@keyframes arrive{from{transform:translateY(58%)}to{transform:none}}
+@keyframes wake_{0%,16%{opacity:.62}18%{opacity:.12}24%{opacity:.55}42%{opacity:.5}44%{opacity:.05}52%{opacity:.30}60%,100%{opacity:0}}
+@keyframes rise{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+</style>
+<section id="hello" aria-label="Opening" hidden>
+  <canvas id="tower" aria-hidden="true"></canvas>
+  <div id="greet">
+    <p class="big">Every piece I write turns on a light.</p>
+    <button id="switch" type="button" aria-pressed="false" aria-label="Turn on the first light. Music plays and the lights flash."><img src="switch-off.webp" alt=""><img class="on_" src="switch-on.webp" alt=""></button>
+    <p class="do">Turn on the first one</p>
+    <p class="fine">My song plays and the lights flash.</p>
+  </div>
+  <button id="skip" type="button"><span class="go_">Skip to the street</span><span class="free_">Close</span></button>
+</section>
 <div id="street">
   <div id="view">
     <div id="look">
       <div id="world">
+        <img id="sky" class="up" alt=""><div id="far" class="up"></div><img id="crown" class="up" alt="">
         <img class="all" src="street.webp" srcset="street-1200.webp 1200w, street.webp 2400w" sizes="max(100vw,130vh)" alt="A snowy street at dusk. A three-storey brick building has flats upstairs, a warm café called Off the Record at street level with people at the tables under a green awning, and a red jukebox by the café door, and a front door lit red under a turning record." fetchpriority="high">
+        <canvas id="dance" aria-hidden="true"></canvas><div id="glee" aria-hidden="true"></div>
         <a id="door" href="#music" aria-label="Go through the front door to all my songs" title="All my songs"><img src="musicdoor.webp" alt=""></a>
         <a id="box" href="#jukebox" aria-label="Go into the café, to the jukebox"><img src="juke-small.webp" alt=""><span>Jukebox</span></a>
         <canvas id="life" aria-hidden="true"></canvas>
@@ -138,17 +254,28 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
     <canvas id="snow" aria-hidden="true"></canvas>
   </div>
   <header id="guide">
-    <div><h1>Every piece I write turns on a light.</h1><p class="list"><a href="#more">MORE.</a><a href="#first-line">The First Line</a><a href="#stay-bored">Stay Bored</a></p></div>
-    <div><h2>Upstairs</h2><p>A lit window is a piece I wrote. Click it to go in and read. Switch off its light to leave.</p></div>
-    <div><h2>Downstairs</h2><p>Click anyone to overhear a line. The <a href="#jukebox">jukebox</a> takes a coin and plays my playlists. The red record plays my music, and the door under it opens to all my songs. <span id="slide">Slide the street sideways to see it all.</span></p></div>
+    <div class="head"><h1>Every piece I write turns on a light.</h1><p id="hint"></p></div>
+    <nav class="list" aria-label="Read"><a href="#more">MORE.</a><a href="#first-line">The First Line</a><a href="#stay-bored">Stay Bored</a></nav>
+    <div class="how"><h2>Upstairs</h2><p>A lit window is a piece I wrote. Click it to go in and read. Switch off its light to leave.</p></div>
+    <div class="how"><h2>Downstairs</h2><p>Click anyone to overhear a line. The <a href="#jukebox">jukebox</a> takes a coin and plays my playlists. The red record plays my music, and the door under it opens to all my songs. <span id="slide">Slide the street sideways to see it all.</span></p></div>
+    <button id="help" type="button" aria-label="How this street works">?</button>
     <div id="player" role="group" aria-label="My music">
       <button id="prev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
       <button id="play" type="button"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L20 12z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
       <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 5H19v14h-2.6zM4 5l11 7-11 7z"/></svg></button>
-      <p><b id="now">Back to Me</b><a href="#music">All my songs</a></p>
+      <p><b id="now">Back to Me</b><a href="#music">Songs</a> <a href="#jukebox">Jukebox</a> <button id="lights" type="button">Light show</button></p>
     </div>
   </header>
 </div>
+<dialog id="manual" aria-label="How this street works">
+  <h2>How this street works</h2>
+  <p><b>Upstairs.</b> A lit window is a piece I wrote. Tap it to go in and read. Switch off its light to leave.</p>
+  <p><b>Downstairs.</b> Tap anyone in the café, or anyone walking by, to overhear a line. Tap the line to read the piece it comes from.</p>
+  <p><b>The red record</b> plays my music. The door under it opens to all my songs, and the <a href="#jukebox">jukebox</a> takes a coin and plays my playlists.</p>
+  <p><b>Light show</b> brings the tower back, dancing to whatever is on.</p>
+  <p>Slide the street sideways to see all of it.</p>
+  <button type="button">Got it</button>
+</dialog>
 
 <style>
 /* Five rooms share one layout: a picture on the right, a page to read on the left. Each has its own light. */
@@ -319,6 +446,96 @@ body:has(#reel:not([hidden])) #end{margin-bottom:290px}
 #tv.mine{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b01d0d transparent}
 #tv.mine .row{flex:1 0 30px}
 #tv.mine h3{flex:none}
+
+/* reading */
+#dawn{opacity:0;transition:opacity .5s linear}
+#dawn:not([src]),#print img:not([src]){visibility:hidden}
+#sunbeam{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:calc(var(--dawn,0)*.5);mix-blend-mode:soft-light}
+#room[data-room=bed]{--dark:color-mix(in srgb,#8f735a calc(var(--dawn,0)*100%),#120b07)}
+#sunbeam svg{width:100%;height:100%;display:block}
+#paper::after{opacity:calc(1 - var(--dawn,0)*.8)}
+#room:not([data-room=bed]) #sunbeam,#room.off #sunbeam{display:none}
+#progress{position:absolute;left:0;top:0;z-index:4;width:100%;height:4px;background:var(--btn);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+#paper .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin:14px 0 clamp(24px,3.6vw,42px)}
+#paper .meta time{margin:0}
+#paper .aa{border:0;background:none;color:inherit;font:700 19px/1 var(--type);padding:12px 12px 9px;margin:-6px -12px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#paper .aa:hover{background:rgba(255,190,104,.45)}
+#paper[data-size="2"] article p{font-size:20px;line-height:1.62}
+#paper[data-size="3"] article p{font-size:23.5px;line-height:1.6}
+#paper .resume{display:block;margin:-10px 0 26px;border:0;background:var(--green);color:#f4e3b8;font:700 16px/1.2 var(--type);padding:13px 16px 10px;cursor:pointer}
+#paper .resume:hover{background:#0a4334}
+#paper .line{cursor:pointer;text-decoration:underline dotted rgba(122,42,28,.62);text-decoration-thickness:2px;text-underline-offset:.26em;outline-offset:3px}
+@media(hover:hover){#paper .line:hover{background:rgba(255,190,104,.42)}}
+.glow{position:absolute;background:linear-gradient(100deg,rgba(255,196,84,.30),rgba(255,190,70,.78) 6%,rgba(255,200,96,.62) 94%,rgba(255,196,84,.25));transform:scaleX(0);transform-origin:0 50%;animation:mark_ .38s cubic-bezier(.3,.1,.3,1) forwards;pointer-events:none}
+@keyframes mark_{to{transform:none}}
+#keep{position:absolute;z-index:3;display:flex;background:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#keep[hidden]{display:none}
+#keep button{border:0;background:none;color:#f6e9cc;font:700 16px/1.2 var(--type);padding:15px 16px 12px;cursor:pointer;white-space:nowrap}
+#keep button+button{border-left:1px solid rgba(246,233,204,.28)}
+#keep button:hover{background:#4a2c1c}
+#room:not(.writes) :is(#act,#nextup,#progress){display:none}
+#act,#nextup{position:relative;pointer-events:auto;text-align:left;background:var(--paper) url(paper.webp);color:var(--ink);box-shadow:0 12px 26px rgba(0,0,0,.42);margin:0 auto 18px}
+#act{padding:26px clamp(20px,3vw,40px) 28px}
+#act h3{margin:0 0 6px;font-size:27px;line-height:1.15;letter-spacing:-.02em}
+#act p{margin:0 0 14px;line-height:1.5}
+#act .tiny{font-size:15px;margin:12px 0 0}
+#act form{display:flex;flex-wrap:wrap;gap:10px}
+#act input{flex:1 1 220px;border:0;border-bottom:2px solid var(--ink);background:rgba(255,255,255,.34);color:var(--ink);font:400 18px/1.3 var(--type);padding:12px 10px 8px;border-radius:0;outline-offset:2px}
+#act input::placeholder{color:#6d5d4c;opacity:1}
+#act button{border:0;background:var(--ink);color:#ffe2b0;font:700 17px/1.2 var(--type);padding:15px 18px 12px;cursor:pointer}
+#act button:hover{background:#5a2c18}
+#act .quiet_{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#act form~.quiet_{margin-top:14px}
+#act .quiet_:hover{background:rgba(29,21,16,.12)}
+#act .pair{display:flex;flex-wrap:wrap;gap:10px}
+#nextup{display:flex;align-items:stretch;text-decoration:none}
+#nextup img{flex:none;width:112px;object-fit:none;object-position:50% 46%;display:block;background:#1a120e}
+#nextup span{flex:1;padding:18px 20px 14px;font-size:15px;line-height:1.4}
+#nextup b{display:block;font-size:24px;line-height:1.15;margin:1px 0 6px;letter-spacing:-.02em}
+#nextup small{font-size:15px;line-height:1.4;display:block}
+#nextup:hover b{text-decoration:underline;text-underline-offset:5px}
+#note{position:absolute;left:86.6%;top:36%;width:11.4%;padding:1.1cqw .9cqw 1.3cqw;background:#f7df83;color:#2c2410;font:400 2.25cqw/.92 "Reenie Beanie",cursive;text-align:center;transform:rotate(3deg);box-shadow:0 .5cqw 1.1cqw rgba(0,0,0,.5);overflow-wrap:anywhere}
+#note.stick{animation:stick .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stick{from{transform:translateY(-60%) rotate(-14deg) scale(1.5);opacity:0}}
+#neonline{position:absolute;left:62.5%;width:36%;top:6%;height:46%;display:grid;place-items:center;text-align:center;color:#fff0f8;font:400 calc(var(--n,1)*4.7cqw)/.86 "Reenie Beanie",cursive;text-shadow:0 0 .05em #fff,0 0 .12em #ff6db6,0 0 .32em #ff2f8e,0 0 .8em #ff1478,0 0 1.6em rgba(255,20,120,.8);pointer-events:none;overflow-wrap:anywhere}
+.buzz span{animation:on 1.6s both}
+.signed[data-room=neon]:not(.off) #dark{opacity:.80;transition:opacity .5s;animation:none}
+.signed[data-room=neon] :is(#fx,#machine){animation:none;opacity:.08}
+:is(#note,#neonline)[hidden]{display:none}
+#room.off :is(#note,#neonline,#progress){opacity:0}
+#room:not([data-room=bed]) :is(#note,#dawn),#room:not([data-room=neon]) #neonline{display:none}
+#paper,#end{transition:opacity .9s}
+.idling :is(#paper,#end){opacity:0;pointer-events:none}
+.idling>#player,.idling #out,.idling #lampoff,.idling #pane span,.idling #progress{opacity:0;pointer-events:none}
+.idling #pages{overflow:hidden}
+#still{position:absolute;z-index:3;left:0;right:0;bottom:max(6vh,calc(env(safe-area-inset-bottom) + 20px));display:grid;justify-items:center;gap:4px;padding:0 24px;text-align:center;color:#ffe9c8;text-shadow:0 2px 14px rgba(0,0,0,.95)}
+#still[hidden]{display:none}
+#still b{font-size:clamp(54px,10vh,92px);line-height:1;letter-spacing:-.04em}
+#still span{font-size:19px;line-height:1.4;max-width:30ch;min-height:2.8em}
+#still button{border:0;background:none;color:#e8d3ae;font:400 16px/1.3 var(--type);text-decoration:underline;text-underline-offset:4px;padding:12px 16px 9px;cursor:pointer}
+#print{border:0;padding:16px;background:#14100d;color:var(--snow);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 30px 90px rgba(0,0,0,.85)}
+#print::backdrop{background:rgba(4,6,12,.8)}
+#print img{display:block;width:auto;height:auto;max-width:100%;max-height:min(66dvh,760px);margin:0 auto 12px}
+#print div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#print :is(button,a){border:0;background:var(--lamp);color:var(--ink);font:700 16px/1.2 var(--type);padding:14px 17px 11px;cursor:pointer;text-decoration:none}
+#print .send[hidden]{display:none}
+#print :is(.link,.shut){background:#352a22;color:var(--snow)}
+#print :is(button,a):hover{background:#fff;color:var(--ink)}
+.lit.read span::after,#guide .list a.read::after{content:" \2713"}
+.playing :is([data-room=music],#x) #deck .pulse{animation:none;opacity:calc(.22 + var(--hit,.5)*.9)}
+[data-room=music] #shade{background:radial-gradient(60% 80% at 69% 30%,rgba(255,44,24,.55),rgba(255,30,14,.14) 60%,rgba(255,20,8,0));opacity:calc(var(--hit,0)*.62);mix-blend-mode:screen}
+@media(max-width:860px) and (max-aspect-ratio:1/1){
+  #note{left:84%;top:33%;width:15%;font-size:5.4cqw;padding:2.4cqw 1.6cqw 2.8cqw}
+  #neonline{left:49%;width:49%;top:9%;font-size:calc(var(--n,1)*11.5cqw)}
+  #act,#nextup{margin-bottom:14px}
+  [data-room=music] #shade{mix-blend-mode:normal;opacity:1;background:linear-gradient(rgba(0,0,0,0) 66%,var(--dark) 99%)}
+  #out{transition:opacity .25s,transform .25s}.down #out{opacity:0;transform:translateY(-120%);pointer-events:none}
+  #room.writes #end{padding-top:43vh;padding-top:43dvh}
+  .idling #night{height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh}
+  .idling[data-room=train] #wall{right:auto;left:calc(50cqw - max(100cqw,160cqh)*.7212)}
+  .idling #shade{background:linear-gradient(rgba(0,0,0,0) 55%,rgba(13,6,4,.92))}
+  #still b{font-size:70px}
+}
 /* the list of songs */
 :is([data-room=music],[data-room=jukebox]) #paper{width:min(440px,37vw);padding:clamp(26px,3vw,46px) clamp(18px,2.6vw,40px) 34px}
 :is([data-room=music],[data-room=jukebox]) #end{width:min(440px,37vw)}
@@ -348,7 +565,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
 .strike #fx,.strike #machine{animation:on 1.3s both}
 @keyframes strike{0%,30%{opacity:1}33%{opacity:.15}37%{opacity:.95}50%{opacity:.8}54%{opacity:.1}58%{opacity:.7}66%,100%{opacity:0}}
 #room:not([data-room=jukebox]) #juke,#room:not([data-room=train]) :is(#field,#pane),#room:not([data-room=neon]) :is(#machine,#keys),#room:not([data-room=music]) :is(#deck,.sleeve,#arm,#armbase,#slip,.strings){display:none}
-@media(max-width:860px){
+@media(max-width:860px) and (max-aspect-ratio:1/1){
   #night{height:54vh;height:54dvh;margin-bottom:-54vh;margin-bottom:-54dvh}
   #lampoff span{display:none}
   #paper,#end,:is([data-room=music],[data-room=jukebox]) :is(#paper,#end){width:auto;margin-inline:12px}#paper{margin-top:44vh;padding-inline:22px}[data-room=music] #paper{margin-top:52vh}#end{padding-bottom:104px}
@@ -359,7 +576,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
   [data-room=jukebox] #paper{margin-top:calc(var(--w)*.625*.845)}
   #shade{background:linear-gradient(rgba(0,0,0,0) 66%,var(--dark) 99%)}
   #out{display:block}
-  #room>#player{left:0;right:0;bottom:0;padding:7px 16px 7px 8px}
+  #room>#player{left:0;right:0;bottom:0;padding:7px 16px 7px 8px}#room>#player p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}#room.writes>#player p>:not(#now){display:none}
   #pane span{top:auto;bottom:8px;font-size:14px}
 }
 @media(max-width:640px){#ask{font-size:16px}}
@@ -369,8 +586,9 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
     <div id="night">
       <div id="wall">
         <canvas id="field" aria-hidden="true"></canvas>
-        <img id="bright" alt=""><img id="dark" alt="">
+        <img id="bright" alt=""><img id="dawn" alt=""><img id="dark" alt="">
         <canvas id="fx" aria-hidden="true"></canvas>
+        <div id="note" hidden></div><div id="neonline" hidden><span></span></div>
         <div id="pane"><span>Draw on the window</span></div>
         <form id="machine"><div id="log" aria-live="polite"></div><label><span aria-hidden="true">&gt;</span><input id="ask" aria-label="Say something to the machine" placeholder="Ask me anything" autocomplete="off" maxlength="70" enterkeyhint="send"></label></form>
         <button id="deck" type="button"><span class="pulse"></span><img class="disc" src="record.webp" alt=""><span class="art disc"></span><img src="shine.webp" alt=""></button>
@@ -463,12 +681,17 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
         <p class="more">These are my playlists, and the songs come from Apple Music. Sign in on the player to hear them in full. Without that, you get a short preview of each one.</p>
       </article>
 
+      <div id="keep" role="group" aria-label="Keep this line" hidden><button type="button" class="pic_">Make a picture</button><button type="button" class="copy_">Copy</button></div>
     </div>
-    <div id="end"><button id="leave" type="button"></button></div>
+    <div id="end"><section id="act"></section><a id="nextup" href="#more"><img alt=""><span>Next window<b></b><small></small></span></a><button id="leave" type="button"></button></div>
   </div>
+  <div id="sunbeam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><g filter="url(#soft)" fill="#ffd18a" transform="matrix(1 .16 -.42 1 34 -6)"><path d="M6 8h25v26H6zM35 8h25v26H35zM6 38h25v26H6zM35 38h25v26H35zM6 68h25v26H6zM35 68h25v26H35z"/></g></svg></div>
+  <div id="progress" aria-hidden="true"></div>
+  <div id="still" role="timer" hidden><b>30</b><span></span><button type="button" class="quit">I give up</button></div>
   <button id="out" type="button"></button>
   <div id="hand" hidden><img class="disc" src="record.webp" alt=""><span class="art"></span><img src="shine.webp" alt=""></div>
 </main>
+<dialog id="print" aria-label="Your picture"><img alt=""><div><button type="button" class="send">Send it</button><a download="off-the-record.jpg">Save it</a><button type="button" class="link">Copy the link</button><button type="button" class="shut">Close</button></div></dialog>
 <audio id="song" preload="none"></audio>
 <div id="reel" role="group" aria-label="Now playing" hidden><div class="tube"><div id="film"></div></div><div id="pod"></div><p><span id="reelsay"></span><button type="button" id="reeloff">Close</button></p></div>
 
@@ -557,9 +780,14 @@ for(const [x,y,w,h]of SCENE.dark){ // the rooms still waiting for a piece
   const d=document.createElement('div'),t=document.createElement('span');d.className='empty';t.textContent='Not written yet';d.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;d.append(t);d.addEventListener('click',()=>{d.classList.add('seen');setTimeout(()=>d.classList.remove('seen'),1900)});world.append(d);
 }
 
+const tallScreen=matchMedia('(max-aspect-ratio:4/5)');
+function lookUp(){ // on a tall screen there is sky to fill, and the tower to stand in it
+  if(!tallScreen.matches||lookUp.done)return;lookUp.done=true;let n=0;for(const k of['sky','crown']){const i=$(k);i.onload=()=>{if(++n===2)street.classList.add('skies')};i.src=k+'.webp'}
+  if($('hello').hidden)setTimeout(()=>TOWER.settle(),700);
+}
 function aim(){ // on a narrow screen the street is wider than the view: start between the newest light and the café
   const extra=look.scrollWidth-look.clientWidth;street.classList.toggle('wide',extra>60);
-  if(!aim.done&&extra>0)look.scrollLeft=Math.max(0,Math.min(extra,world.offsetWidth*.56-look.clientWidth/2));
+  if(!aim.done&&extra>0)look.scrollLeft=Math.max(0,Math.min(extra,world.offsetWidth*(tallScreen.matches?.52:.56)-look.clientWidth/2));
 }
 
 /* ---------- life on the street ---------- */
@@ -618,7 +846,7 @@ function figure(w,W){ // one puppet, lit by where it stands
 }
 function scene(){
   const W=LW;lx.clearRect(0,0,LW,LH);lx.globalAlpha=1;const T=(Y1-Y0),put=(i,sx,sy,sw,sh,b)=>lx.drawImage(i,sx,sy,sw,sh,b[0]*W,(b[1]-Y0)/T*LH,(b[2]-b[0])*W,(b[3]-b[1])/T*LH);
-  const f=Math.floor(clock*SCENE.fps)%SCENE.frames;
+  const f=Math.floor(TOWER.heart.on?TOWER.heart.beat*4:clock*SCENE.fps)%SCENE.frames;
   for(const b of SCENE.loops)if(ok(b.src)){const i=pic[b.src],c=b.cols,cw=i.naturalWidth/c,ch=i.naturalHeight/Math.ceil(SCENE.frames/c);put(i,(f%c)*cw,(f/c|0)*ch,cw,ch,b.box)}
   if(door>.04&&SCENE.doors.length){const n=SCENE.doors.length,j=Math.min(n-1,Math.floor(door*n)),d=SCENE.doors[j];if(ok(d.src))put(pic[d.src],0,0,pic[d.src].naturalWidth,pic[d.src].naturalHeight,d.box)}
   for(const p of prints){const a=1-(clock-p.t)/50;if(a<=0)continue;const x=p.u*W,y=(p.v-Y0)/T*LH,q=p.k*W;lx.globalAlpha=.34*a;lx.fillStyle='#27304e';lx.beginPath();lx.ellipse(x,y,q*.135,q*.040,0,0,6.3);lx.fill();lx.globalAlpha=.20*a;lx.fillStyle='#fff';lx.beginPath();lx.ellipse(x,y+q*.030,q*.130,q*.016,0,0,6.3);lx.fill()}lx.globalAlpha=1;
@@ -633,7 +861,7 @@ function scene(){
 /* ---------- overhearing: the person says a line, and the window it came from lights up ---------- */
 let talk=null,typing=0,gone=0;const turn={};
 function overhear(who,w){
-  const set=LINES[who];if(!set)return;hush();const n=turn[who]=(turn[who]??-1)+1,l=set[n%set.length];talk={who,w,id:l[1]};
+  const set=LINES[who];if(!set)return;hush();const n=turn[who]=(turn[who]??-1)+1,l=set[n%set.length];talk={who,w,id:l[1],line:l[0]};
   const s=say.firstElementChild,t=say.lastElementChild,p=pieces.find(a=>a.dataset.id===l[1]);s.textContent=l[0];t.textContent='Read '+p.dataset.title;say.setAttribute('aria-label',`“${l[0]}” Read ${p.dataset.title}`);say.hidden=false;
   const win=link(l[1]);if(win)win.classList.add('called');
   say.style.minHeight='';const h=say.offsetHeight,wd=say.offsetWidth;say.style.minHeight=h+'px';say.style.width=wd+'px';place();
@@ -647,7 +875,7 @@ function place(){
   const half=say.offsetWidth/2+10,lo=look.scrollLeft+half,hi=look.scrollLeft+look.clientWidth-half,x=u*B,cx=Math.max(lo,Math.min(hi,x));
   say.style.left=cx+'px';say.style.top=Math.max(say.offsetHeight-world.offsetTop+14,v*H-10)+'px';say.style.setProperty('--tip',Math.max(-half+30,Math.min(half-30,x-cx))+'px');
 }
-say.addEventListener('click',()=>{const id=talk&&talk.id;hush();if(id)location.hash=id});
+say.addEventListener('click',()=>{const id=talk&&talk.id,l=talk&&talk.line;hush();if(id){READ.want(l);location.hash=id}});
 const hit=e=>{const b=world.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;let best=null;
   for(const w of folk){if(w.u===undefined||w.a<.5)continue;const ww=(w.who==='cow'?1.25:.42)*w.h/1.75,pad=14/b.width;if(Math.abs(u-w.u)<ww+pad&&v<w.vv+.012&&v>w.vv-w.h*1.6-.012)best=w}return best};
 world.addEventListener('click',e=>{const p=e.target.closest('.person');if(p)return overhear(p.dataset.who);if(e.target.closest('a,button'))return;const w=hit(e);w?overhear(w.who,w):hush()});
@@ -857,6 +1085,94 @@ function press(e){const i=keyAt(e);if(i===pressed)return;pressed=i;pads.push({i,
 keys.addEventListener('pointerdown',e=>{pressed=-1;try{keys.setPointerCapture(e.pointerId)}catch(_){}press(e)});keys.addEventListener('pointermove',e=>{if(e.buttons)press(e)});
 function glowKeys(dt){for(const p of pads){p.l-=dt*1.5;if(p.l<=0)continue;const q=(f,r)=>{const L=[K[4]+(K[0]-K[4])*r,K[6]+(K[2]-K[6])*r];return[(L[0]+(L[1]-L[0])*f/22)*GW,(K[5]+(K[1]-K[5])*r)*GH]},a=q(p.i,.05),b=q(p.i+1,.05),c=q(p.i+1,1),d=q(p.i,1);fg.globalAlpha=p.l*.9;fg.fillStyle=p.i%2?'#ff5fb4':'#55e6ff';fg.shadowColor=fg.fillStyle;fg.shadowBlur=GH*.02;fg.beginPath();fg.moveTo(...a);fg.lineTo(...b);fg.lineTo(...c);fg.lineTo(...d);fg.fill()}while(pads.length&&pads[0].l<=0)pads.shift();fg.globalAlpha=1;fg.shadowBlur=0}
 
+const TOWER=(()=>{
+/* ---------- the song's pulse: every song has a map of its beats, hits and loudness, so lights follow it on any phone ---------- */
+const maps={},heart={t:0,w:0,beat:0,p:1,L:0,M:0,H:0,since:9,n:0,v:0,on:false};
+const chart=f=>maps[f]??=fetch('beats/'+f.replace(/\.mp3$/,'.json')).then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{let t=0;j.beats=j.b.map(x=>(t+=x)/100);j.env=['l','m','e'].map(k=>Float32Array.from(j[k],c=>parseInt(c,36)/35));return maps[f].ready=j}).catch(()=>null);
+const before=(a,t,f=x=>x)=>{let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;f(a[m])<=t?lo=m+1:hi=m}return lo-1};
+function feel(t,m){ // what the song is doing t seconds in
+  const h=heart;h.t=t;if(!m){h.beat=t/.48;h.p=h.beat%1;h.L=h.M=h.H=.6;h.since=h.p*.48;h.n=h.beat|0;h.v=5;return h}
+  const i=Math.max(0,Math.min(m.beats.length-2,before(m.beats,t))),a=m.beats[i],b=m.beats[i+1];h.p=Math.max(0,Math.min(1,(t-a)/(b-a)));h.beat=i+h.p;
+  const j=before(m.h,t,x=>x[0]/100);h.n=j;h.since=j<0?9:t-m.h[j][0]/100;h.v=j<0?0:m.h[j][1];const k=Math.max(0,Math.min(m.env[0].length-1,Math.floor(t*20)));h.L=m.env[0][k];h.M=m.env[1][k];h.H=m.env[2][k];return h;
+}
+function listen(ms){ // the song's own clock, smoothed, less the time sound takes to reach the ear
+  const h=heart,c=song.currentTime,dt=Math.min(.1,Math.max(0,(ms-h.w)/1000));h.w=ms;h.on=!song.paused&&!song.far;
+  if(!h.on)h.at=c;else{h.at=(h.at??c)+dt;const e=c-h.at;h.at=Math.abs(e)>.35?c:h.at+e*.08}
+  const m=TRACKS[cur].file?maps[TRACKS[cur].file]?.ready:null;return feel(Math.max(0,h.at-(ac&&ac.outputLatency||0)),m);
+}
+song.addEventListener('playing',()=>{const f=TRACKS[cur].file;if(f)chart(f)});
+
+/* ---------- the opening: one switch, one window, one song, then the whole tower ---------- */
+const hello=$('hello'),tw=$('tower'),knob=$('switch'),skip_=$('skip');let tower=null,stage=null,tf=0,tw_=0,sharp=1,slow=0,frames=0,finger=null,coming=null;
+const raise=()=>coming??=(async()=>{ // fetch the tower only when it is about to be seen
+  if(!self.Tower)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tower.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+  const t=await Tower(tw);if(t){sharp=Math.min(devicePixelRatio||1,innerWidth>innerHeight?1.5:2);t.size(sharp);tw.addEventListener('webglcontextlost',e=>{e.preventDefault();if(stage)leaveTower(true)})}return tower=t;
+})().catch(e=>{coming=null;return null});
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),out5=x=>x<=0?0:x>=1?1:1-(1-x)**5,mix_=(a,b,k)=>a+(b-a)*k,zoom=(a,b,k)=>Math.exp(mix_(Math.log(a),Math.log(b),k));
+const CUE={from:13.1,crash:15.12,lift:17.45,drop:19.59,ring:20.6,check:22.94,bars:23.84,w1:24.74,w2:25.57,w3:26.55,w4:27.62,dive:28.96,land:30.44};
+function script(t){ // the opening, by the clock of "Back to Me"
+  const C=CUE,tall=tower.tall,[a,b,c,d,e]=tall?[1.04,3.25,7.4,17,25.5]:[2.0,6.2,15,34,46],cam={x:0,y:0,yaw:0,pitch:0},look={pat:'first',col:'plain',amb:.24};
+  cam.cols=zoom(a*1.10,a,ease((t-C.from)/2));
+  let k=out5((t-C.crash)/1.1);cam.cols=zoom(cam.cols,b*(1+.02*(t-C.crash)),k);cam.yaw=.15*k;cam.pitch=-.07*k;
+  k=out5((t-C.lift)/1.1);cam.cols=zoom(cam.cols,c*(1+.02*(t-C.lift)),k);cam.yaw=mix_(cam.yaw,-.24,k);cam.pitch=mix_(cam.pitch,.10,k);
+  k=out5((t-C.drop)/1.0);const g=t-C.drop;cam.cols=zoom(cam.cols,d*(1+.012*g),k);cam.yaw=mix_(cam.yaw,.40*Math.cos(g*.62+.2),k);cam.pitch=mix_(cam.pitch,.16*Math.sin(g*.5),k);
+  k=ease((t-C.w1+.28)/.55);cam.cols=zoom(cam.cols,e*(1-.010*(t-C.w1)),k);cam.yaw*=1-k;cam.pitch*=1-k;
+  if(t>=C.crash){look.pat='few';look.reach=tall?2.7:4.2}if(t>=C.lift){look.pat='wake';look.reach=tall?9:14;look.col='warm'}
+  if(t>=C.drop){look.pat='ring';look.col='party';look.up=60}if(t>=C.ring)look.pat='all';if(t>=C.check)look.pat='check';if(t>=C.bars)look.pat='bars';
+  if(t>=C.w1){look.pat='word';look.col='warm';look.up=70;look.down=26;const W=t<C.w2?['EVERY','PIECE']:t<C.w3?['I','WRITE']:t<C.w4?['TURNS','ON']:['A','LIGHT'];look.word=tall?W:[W.join(' ')]}
+  if(t>=C.dive){const u=(t-C.dive)/(C.land-C.dive),q=u*u*u;look.pat='full';look.col='party';look.up=40;cam.cols=zoom(cam.cols,tall?6.5:12,ease(u));cam.y=-(HRows-3)*q;cam.pitch=-.32*Math.sin(Math.min(1,u)*Math.PI);look.move=[0,-(HRows-3)*3*u*u/(C.land-C.dive)*3.3/42]}
+  return{cam,look};
+}
+const HRows=40;
+const SHOTS=[[1.05,'first'],[3.2,'few'],[8,'all'],[17,'bars'],[25,'ring'],[12,'check'],[5,'wake'],[20,'cols'],[30,'rain'],[9,'pairs'],[17,'rows'],[24,'all']],PAINT=['plain','party','warm','red','party','cool','plain','white'];
+function wander(h){ // the light show for any song: a new shot every eight beats, a new pattern every four
+  const n=Math.floor(h.beat/8),u=h.beat/8-n,s=SHOTS[(n*5+1)%SHOTS.length],q=SHOTS[(Math.floor(h.beat/4)*7+2)%SHOTS.length],k=tower.tall?1:1.9,r=tower.rnd,cam={cols:s[0]*k*(1+.10*u),x:Math.round((r(n,1)-.5)*8),y:Math.round((r(n,2)-.5)*14),yaw:(r(n,3)-.5)*.8*(1-.5*u),pitch:(r(n,4)-.5)*.34};
+  if(s[0]<1.5){cam.x=cam.y=0;cam.yaw*=.3;cam.pitch*=.3}if(s[0]>15)cam.x*=.4;return{cam,look:{pat:s[0]<4?'few':q[1]==='first'?'all':q[1],reach:s[0]<1.5?1.2:4,col:PAINT[Math.floor(h.beat/8)%PAINT.length],amb:.24}};
+}
+function turnTower(ms){
+  tf=requestAnimationFrame(turnTower);const dt=Math.min(.1,(ms-tw_)/1000||.016);tw_=ms;
+  if(++frames>12&&stage){slow=slow*.92+dt*.08;if(slow>.030&&sharp>.7&&frames%24===0){sharp*=.8;tower.size(sharp);slow=.016}}
+  const h=listen(ms),st={...h,t:ms/1000};let v;
+  if(stage==='wait'){st.beat=ms/520;st.p=st.beat%1;v={cam:{cols:tower.tall?7.4:15,x:Math.sin(ms/9000)*.8,y:3+Math.sin(ms/13000)*.6,yaw:Math.sin(ms/11000)*.10,pitch:.06},look:{pat:'sleepy',col:'plain',amb:.20,up:5,down:1.6}}}
+  else if(stage==='hold'){st.beat=ms/520;st.p=.6;v=script(CUE.from)}
+  else if(stage==='show'){const t=h.t;if(t>=CUE.land)return leaveTower();if(t>=CUE.land-.42)arrive();v=script(t);if(t<CUE.crash){st.since=9}else if(t<CUE.drop+.9&&t>=CUE.drop)st.since=t-CUE.drop}
+  else v=wander(h);
+  if(h.on&&h.since<.5)v.cam.cols*=1-.014*h.v/9*Math.exp(-h.since*8);
+  if(finger)st.touch=finger;tower.draw(st,v.cam,v.look,dt);
+}
+function click_(){const a=awake();if(!a)return;const t=a.currentTime,n=a.sampleRate*.09|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(Math.exp(-i/90)+.55*Math.exp(-Math.abs(i-n*.32)/60));const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();s.buffer=b;g.gain.value=.5;f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+function meet(){ // the first screen
+  hello.hidden=false;street.inert=true;body.classList.add('dusk');tape.preload='auto';if(!ready)put(0);chart(TRACKS[0].file);
+  raise().then(t=>{if(!t||stage||hello.hidden)return;stage='wait';hello.classList.add('ready');frames=0;if(calm.matches){tower.draw({...heart,t:1,beat:1,p:.5},{cols:tower.tall?7.4:15,x:0,y:3},{pat:'sleepy',col:'plain',amb:.2,snow:0},1)}else tf=requestAnimationFrame(turnTower)});
+}
+async function flip(){
+  if(hello.classList.contains('lit_'))return;hello.classList.add('lit_');knob.setAttribute('aria-pressed','true');click_();navigator.vibrate?.(12);
+  put(0);song.currentTime=CUE.from;graph();if(ac&&ac.state!=='running')ac.resume();body.classList.add('started');platter(TRACKS[0].rec);const go_=song.play().then(()=>mood(true)).catch(()=>rescue());
+  const t=await Promise.race([raise(),new Promise(r=>setTimeout(()=>r(null),6000))]);
+  if(!t||calm.matches){await wait(500);arrive();return leaveTower()}
+  if(!tf)tf=requestAnimationFrame(turnTower);stage='hold';t.dark();hello.classList.add('going');
+  if(song.currentTime>CUE.from+.6)song.currentTime=CUE.from; // the tower was slow to arrive, so take the song back
+  await go_;const from=performance.now();while(song.paused&&performance.now()-from<5000)await new Promise(r=>setTimeout(r,40));if(!hello.hidden&&stage==='hold'){if(song.paused)return arrive(),leaveTower();heart.at=undefined;stage='show'}
+}
+function arrive(){if(hello.classList.contains('falling')||stage==='free')return;hello.classList.add('falling');body.classList.add('landing');body.classList.remove('dusk');run(true)}
+function leaveTower(now){
+  arrive();cancelAnimationFrame(tf);tf=0;stage=null;finger=null;hello.classList.add('gone');street.inert=!!open;for(const a of world.querySelectorAll('.lit')){a.classList.remove('again');a.offsetWidth;a.classList.add('again')}
+  setTimeout(()=>{hello.hidden=true;hello.className='';body.classList.remove('landing');settle();if(!hello.contains(document.activeElement)&&document.activeElement!==body)return;$('play').focus({preventScroll:true})},now===true?0:700);try{sessionStorage.setItem('seen','1')}catch(e){}
+}
+let perch=null;
+function lightshow(){ // the tower again, for whatever song is on
+  if(stage)return;perch=$('player').parentNode;hello.append($('player'));hello.className='free ready';hello.hidden=false;street.inert=true;room.inert=true;if(song.paused)toggle();raise().then(t=>{if(!t){room.inert=false;hello.hidden=true;street.inert=!!open;return}unsettle();t.dark();stage='free';frames=0;run(false);tf=requestAnimationFrame(turnTower)});skip_.focus({preventScroll:true});
+}
+function endShow(){if(stage!=='free')return;if(perch)perch.append($('player'));cancelAnimationFrame(tf);tf=0;stage=null;hello.classList.add('gone');room.inert=false;street.inert=!!open;if(!open)run(true);setTimeout(()=>{hello.hidden=true;hello.className='';settle()},420)}
+knob.addEventListener('click',flip);skip_.addEventListener('click',()=>{if(stage==='free')return endShow();if(!hello.classList.contains('lit_'))song.pause();arrive();leaveTower()});
+hello.addEventListener('pointermove',e=>{if(tower&&stage)finger=[...tower.at(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),1]});hello.addEventListener('pointerdown',e=>{if(tower&&stage)finger=[...tower.at(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),1]});for(const n of['pointerup','pointerleave','pointercancel'])hello.addEventListener(n,e=>{if(e.pointerType!=='mouse'||n==='pointerleave')finger=null});
+addEventListener('resize',()=>{if(tower&&!hello.hidden)tower.size(sharp)});addEventListener('visibilitychange',()=>{if(!stage)return;if(document.hidden){cancelAnimationFrame(tf);tf=0}else if(!tf)tf=requestAnimationFrame(turnTower)});
+$('lights').addEventListener('click',lightshow);
+let settled=false; // the same tower, moved to its place behind the roofs
+function settle(){if(settled||stage||!hello.hidden||!tallScreen.matches||calm.matches)return;raise().then(t=>{if(!t||stage||settled||!hello.hidden||!tallScreen.matches)return;settled=true;$('far').append(tw);t.dark();t.size(Math.min(devicePixelRatio||1,1.6))})}
+function unsettle(){if(!settled)return;settled=false;hello.prepend(tw);tower.size(sharp)}
+return{meet,lightshow,endShow,settle,heart,feel,listen,chart,maps,get stage(){return stage},get home(){return settled&&!stage?tower:null}};
+})();
 /* ---------- falling snow: far, middle and near flakes; they catch the light of the lamp and the café ---------- */
 const cv=$('snow'),cx=cv.getContext('2d');let W=0,H=0,D=1,fl=[];
 const dot=(r,g,b,soft)=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),k=q.createRadialGradient(32,32,0,32,32,32);k.addColorStop(0,`rgba(${r},${g},${b},1)`);k.addColorStop(soft,`rgba(${r},${g},${b},.55)`);k.addColorStop(1,`rgba(${r},${g},${b},0)`);q.fillStyle=k;q.fillRect(0,0,64,64);return c};
@@ -882,7 +1198,7 @@ function flakes(dt){
   cx.globalAlpha=1;
 }
 let raf=0,last=0;
-function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;live(dt);scene();flakes(dt)}
+function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;const h=TOWER.stage?TOWER.heart:TOWER.listen(t);live(dt);scene();flakes(dt*(h.on?1+1.6*Math.exp(-h.since*4)*h.v/9:1));party(h,dt);skyline(h,dt,t)}
 function run(on){cancelAnimationFrame(raf);raf=0;if(on&&!calm.matches&&!document.hidden)raf=requestAnimationFrame(tick)}
 
 /* ---------- inside the rooms ---------- */
@@ -909,7 +1225,7 @@ function rub(e){
 pane.addEventListener('pointerdown',e=>{was=null;try{pane.setPointerCapture(e.pointerId)}catch(_){}rub(e)});pane.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)rub(e)});for(const n of['pointerleave','pointerup','pointercancel'])pane.addEventListener(n,()=>was=null);
 const hump=(x,s)=>Math.sin(x*1.0+s)*.5+Math.sin(x*2.3+s*1.7)*.28+Math.sin(x*4.9+s*.6)*.12,hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 function train(dt){
-  const w=FW,h=FH;if(!w)return;const want=progress()>.972?1:0;speed+=(want-speed)*Math.min(1,dt*.42);far+=speed*dt*h*1.5;
+  const w=FW,h=FH;if(!w)return;const want=READ.gone||progress()>.972?1:0;speed+=(want-speed)*Math.min(1,dt*.42);far+=speed*dt*h*1.5;
   let g=ff.createLinearGradient(0,0,0,h*.62);g.addColorStop(0,'#101d3c');g.addColorStop(.6,'#2b4a78');g.addColorStop(1,'#7f93ad');ff.fillStyle=g;ff.fillRect(0,0,w,h);
   g=ff.createRadialGradient(w*.72,h*.60,0,w*.72,h*.60,w*.5);g.addColorStop(0,'rgba(255,196,130,.42)');g.addColorStop(1,'rgba(255,196,130,0)');ff.fillStyle=g;ff.fillRect(0,0,w,h);
   const hill=(k,base,amp,f,s,c)=>{ff.fillStyle=c;ff.beginPath();ff.moveTo(0,h);for(let i=0;i<=44;i++){const x=i/44*w;ff.lineTo(x,h*(base-amp*hump((x+far*k)/h*f,s)))}ff.lineTo(w,h);ff.fill()},ridge=(X,k,base,amp,f,s)=>h*(base-amp*hump((X+far*k)/h*f,s));
@@ -919,6 +1235,7 @@ function train(dt){
   for(let i=0;i<26;i++){const P=w*2.2,x=((hash(i+20)*P-far*.20)%P+P)%P-w*.1,y=ridge(x,.20,.63,.05,1.7,5)+h*.01,s=h*(.07+.09*hash(i+50));ff.beginPath();for(let j=0;j<3;j++){const yy=y-s*(.18+j*.28),q=s*(.27-j*.065);ff.moveTo(x-q,yy);ff.lineTo(x,yy-s*.42);ff.lineTo(x+q,yy)}ff.rect(x-s*.03,y-s*.2,s*.06,s*.22);ff.fill()}
   hill(.55,.78,.035,1.5,1,'#a9c0df');hill(1,.93,.022,1.9,4,'#dbe7f6');
   {const G=h*2.1,o=((-far*1.15)%G+G)%G;ff.strokeStyle='#0d1626';ff.lineCap='round';for(let i=-1;i<3;i++){const x=o+i*G+h*.24;ff.lineWidth=h*.017;ff.beginPath();ff.moveTo(x,h);ff.lineTo(x,h*.10);ff.stroke();ff.lineWidth=h*.010;ff.beginPath();ff.moveTo(x-h*.085,h*.17);ff.lineTo(x+h*.085,h*.17);ff.stroke();ff.lineWidth=Math.max(1,h*.004);for(const s of[-1,1]){ff.beginPath();ff.moveTo(x+s*h*.075,h*.16);ff.quadraticCurveTo(x+G/2+s*h*.075,h*.30,x+G+s*h*.075,h*.16);ff.stroke()}}}
+  {const q=READ.owl(performance.now());if(q>0&&q<1){const x=w*(1.12-1.3*q),y=h*(.30-.10*Math.sin(q*3.1)+.012*Math.sin(q*40)),k=h*.050,f=Math.sin(q*46),L=(a,b)=>ff.lineTo(x+a*k,y+b*k);ff.fillStyle='#0a1222';ff.beginPath();ff.ellipse(x,y,k*.86,k*.50,-.12,0,6.3);ff.fill();ff.beginPath();ff.arc(x-k*.82,y-k*.20,k*.44,0,6.3);ff.fill();ff.beginPath();ff.moveTo(x-k*.35,y-k*.1);ff.quadraticCurveTo(x+k*.2,y-k*(1.3+1.5*f),x+k*1.9,y-k*(.7+1.9*f));L(1.25,-.25-.7*f);L(.6,.12);ff.fill();ff.beginPath();ff.moveTo(x+k*.7,y);L(1.45,.12);L(1.35,.42);L(.6,.28);ff.fill();ff.fillStyle='#ffd98a';for(const e of[-1.02,-.74]){ff.beginPath();ff.arc(x+e*k,y-k*.26,k*.10,0,6.3);ff.fill()}ff.fillStyle='#f6edd6';ff.save();ff.translate(x-k*.3,y+k*.95);ff.rotate(.12+.1*f);ff.fillRect(-k*.48,-k*.30,k*.96,k*.60);ff.fillStyle='#b3261a';ff.beginPath();ff.arc(0,0,k*.12,0,6.3);ff.fill();ff.restore()}}
   while(drops.length<90)drops.push({x:Math.random(),y:Math.random(),r:.4+Math.random(),p:Math.random()*6});
   ff.fillStyle='#fff';for(const d of drops){d.p+=dt;d.y+=dt*(.045+.05*d.r);d.x-=dt*(.010+.012*Math.sin(d.p)+speed*.75*d.r);if(d.y>1.02){d.y=-.03;d.x=Math.random()}if(d.x<-.03)d.x=1.03;ff.globalAlpha=.35+.5*d.r/1.4;ff.beginPath();ff.arc(d.x*w,d.y*h,d.r*h*.0058,0,6.3);ff.fill()}ff.globalAlpha=1;
   ff.fillStyle='rgba(7,12,34,.40)';ff.fillRect(0,0,w,h);
@@ -1069,8 +1386,163 @@ function fit(){ // everything on the machine is sized from the picture, and Appl
 }
 show('strips');speak('Put a coin in the slot');dress(dome,RECORDS[0].id);
 
+/* ---------- when a song is on, the street dances too: windows light up on the beat, and there is somebody in most of them ---------- */
+const PARTY={"box":[0.01812,0.02157,0.94406,0.58624],"wins":[["2-1",[[0.2407,0.43892],[0.28355,0.4403],[0.28355,0.32498],[0.2407,0.32279]]],["2-2",[[0.32806,0.44174],[0.3697,0.44308],[0.3697,0.32939],[0.32806,0.32726]]],["2-4",[[0.4955,0.44714],[0.53487,0.44841],[0.53487,0.33786],[0.4955,0.33584]]],["2-6",[[0.65391,0.45225],[0.69119,0.45346],[0.69119,0.34586],[0.65391,0.34395]]],["2-7",[[0.72995,0.45471],[0.76625,0.45588],[0.76625,0.34971],[0.72995,0.34785]]],["3-1",[[0.2407,0.23941],[0.28355,0.24219],[0.28355,0.12687],[0.2407,0.12328]]],["3-2",[[0.32806,0.24507],[0.3697,0.24777],[0.3697,0.13409],[0.32806,0.1306]]],["3-3",[[0.41296,0.25058],[0.45344,0.2532],[0.45344,0.1411],[0.41296,0.13771]]],["3-5",[[0.57579,0.26114],[0.61409,0.26362],[0.61409,0.15456],[0.57579,0.15135]]],["3-6",[[0.65391,0.2662],[0.69119,0.26862],[0.69119,0.16102],[0.65391,0.1579]]],["3-7",[[0.72995,0.27113],[0.76625,0.27348],[0.76625,0.16731],[0.72995,0.16427]]],["L2-3",[[0.04812,0.53219],[0.09318,0.53294],[0.09318,0.41537],[0.04812,0.41378]]],["L2-4",[[0.14783,0.53384],[0.19148,0.53456],[0.19148,0.41884],[0.14783,0.4173]]],["L3-3",[[0.04812,0.35609],[0.09318,0.35809],[0.09318,0.24052],[0.04812,0.23768]]],["L3-4",[[0.14783,0.36052],[0.19148,0.36246],[0.19148,0.24673],[0.14783,0.24397]]],["L4-3",[[0.04812,0.17999],[0.09318,0.18324],[0.09318,0.06567],[0.04812,0.06157]]],["L4-4",[[0.14783,0.18719],[0.19148,0.19035],[0.19148,0.07462],[0.14783,0.07065]]],["R2-1",[[0.80506,0.54953],[0.84021,0.55008],[0.84021,0.44589],[0.80506,0.44468]]],["R2-2",[[0.87984,0.5507],[0.91406,0.55124],[0.91406,0.44844],[0.87984,0.44726]]],["R3-1",[[0.80506,0.38015],[0.84021,0.38177],[0.84021,0.27758],[0.80506,0.2753]]],["R3-2",[[0.87984,0.3836],[0.91406,0.38518],[0.91406,0.28238],[0.87984,0.28016]]],["R4-1",[[0.80506,0.21078],[0.84021,0.21347],[0.84021,0.10928],[0.80506,0.10592]]],["R4-2",[[0.87984,0.2165],[0.91406,0.21912],[0.91406,0.11632],[0.87984,0.11306]]]]}; // the box of the picture with every light on, then each window: [id, corners]
+const dc=$('dance'),dq=dc.getContext('2d'),guests=PARTY.wins.map(([id,q],i)=>({id,q,l:0,to:0,who:(i*5+1)%12,flip:i%3===0,img:null}));let partyPic=null,CAST=null,lively=0,DW=0,DH=0;
+const YP=PARTY.box[3];
+function fetchParty(){ // only when the first song starts
+  if(partyPic)return;partyPic=new Image();partyPic.src='party.webp';partyPic.decode().then(()=>{const [bx,by,bX,bY]=PARTY.box,sx=partyPic.naturalWidth/(bX-bx),sy=partyPic.naturalHeight/(bY-by);
+    for(const g of guests){const xs=g.q.map(p=>p[0]),ys=g.q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),mx=(x1-x0)*.42,my=(y1-y0)*.22,b=[Math.max(bx,x0-mx),Math.max(by,y0-my),Math.min(bX,x1+mx),Math.min(bY,y1+my)],w=Math.round((b[2]-b[0])*sx),h=Math.round((b[3]-b[1])*sy),c=document.createElement('canvas');c.width=w;c.height=h;const k=c.getContext('2d');k.drawImage(partyPic,(b[0]-bx)*sx,(b[1]-by)*sy,w,h,0,0,w,h);k.globalCompositeOperation='destination-in';
+      for(const v of[0,1]){const e=v?.16:.24,f=k.createLinearGradient(0,0,v?0:w,v?h:0);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(e,'#000');f.addColorStop(1-e,'#000');f.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=f;k.fillRect(0,0,w,h)}g.box=b;g.img=c}
+  }).catch(()=>{partyPic=null});
+  fetch('dance.json').then(r=>r.json()).then(j=>{const raw=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));j.q=new Int16Array(raw.buffer);CAST=j}).catch(()=>{});
+}
+song.addEventListener('playing',fetchParty);
+const limb=(c,ax,ay,bx,by,ra,rb)=>{const d=Math.hypot(bx-ax,by-ay),t=Math.atan2(by-ay,bx-ax),q=d>Math.abs(ra-rb)?Math.acos((ra-rb)/d):Math.PI/2;c.moveTo(ax+ra*Math.cos(t+q),ay+ra*Math.sin(t+q));c.arc(ax,ay,ra,t+q,t-q+6.2832);c.lineTo(bx+rb*Math.cos(t-q),by+rb*Math.sin(t-q));c.arc(bx,by,rb,t-q,t+q);c.closePath()};
+function dancer(c,d,beat,x,y,k,flip,dip){ // one figure, feet at (x,y), k pixels to the metre
+  const J=CAST,A=J.cast[d],F=J.frames,N=J.points*2,K=Math.max(2,Math.round(A.s/.46)),f=((beat/K)%1+1)%1*F,i=Math.floor(f),u=f-i,o=(d*F+i%F)*N,e=(d*F+(i+1)%F)*N,g=n=>{const X=(J.q[o+n*2]*(1-u)+J.q[e+n*2]*u)/4000,Y=(J.q[o+n*2+1]*(1-u)+J.q[e+n*2+1]*u)/4000*(1-dip*.055);return[x+(flip?-X:X)*k,y-Y*k]};
+  const nk=g(2),tp=g(4),l=Math.hypot(tp[0]-nk[0],tp[1]-nk[1])||1,ux=(tp[0]-nk[0])/l*k,uy=(tp[1]-nk[1])/l*k,up=(p,m)=>[p[0]+ux*m,p[1]+uy*m],a=g(5),b=g(9),s=[(a[0]+b[0])/2,(a[1]+b[1])/2],h=g(0),at=n=>typeof n==='number'?g(n):n==='h'?up(nk,.115):n==='h0'?up(nk,.085):n==='h1'?up(nk,.17):n==='n0'?up(nk,-.06):n==='c0'?up(s,-.05):[h[0]*.45+s[0]*.55,h[1]*.45+s[1]*.55];
+  c.beginPath();for(const [p,q,r0,r1]of A.p){const m=at(p),n=at(q);limb(c,m[0],m[1],n[0],n[1],r0*k,r1*k)}
+  if(A.skirt){const m=g(24),n=g(25);c.moveTo(h[0]-.1*k,h[1]-.1*k);c.lineTo(h[0]+.1*k,h[1]-.1*k);c.lineTo(n[0],n[1]);c.lineTo(m[0],m[1]);c.closePath()}
+  if(A.g){const m=g(24),n=g(26),q=g(25),w=g(27);limb(c,m[0],m[1],m[0],m[1],.175*k,.175*k);limb(c,n[0],n[1],n[0],n[1],.135*k,.135*k);limb(c,m[0],m[1],q[0],q[1],.022*k,.02*k);limb(c,q[0],q[1],w[0],w[1],.034*k,.034*k)}
+  c.fill();
+}
+let lastBeat=-1;
+function party(h,dt){
+  lively+=((h.on?1:0)-lively)*Math.min(1,dt*(h.on?3:1.6));const k=Math.exp(-h.p*3),bump=h.on?Math.max(k*.75*(.35+.65*h.L),Math.exp(-h.since*5)*h.v/9):0;
+  if(Math.abs(bump-(party.b??9))>.01||lively>.01){party.b=bump;sign.style.setProperty('--hit',(.25+.75*bump).toFixed(3));$('glee').style.opacity=(lively*(.10+.62*bump)).toFixed(3)}
+  const n=Math.floor(h.beat/2);if(h.on&&n!==lastBeat){lastBeat=n;for(let i=0;i<guests.length;i++){const s=Math.sin(i*91.7+n*47.3)*4375.5;guests[i].to=s-Math.floor(s)<.58?1:0}}
+  let any=false;for(const g of guests){const w=h.on?g.to*(.52+.48*k):0;g.l+=(w-g.l)*Math.min(1,dt*(w>g.l?24:9));if(g.l>.012)any=true}
+  if(!any){if(party.drawn){dq.clearRect(0,0,DW,DH);party.drawn=false}return}
+  party.drawn=true;dq.clearRect(0,0,DW,DH);
+  for(const g of guests){
+    if(!g.img||g.l<.012)continue;const [x0,y0,x1,y1]=g.box;dq.globalAlpha=Math.min(1,g.l);dq.drawImage(g.img,x0*DW,y0/YP*DH,(x1-x0)*DW,(y1-y0)/YP*DH);
+    if(CAST&&DW>500){const q=g.q.map(p=>[p[0]*DW,p[1]/YP*DH]),w=q[1][0]-q[0][0],H=q[0][1]-q[3][1];dq.save();dq.beginPath();q.forEach((p,i)=>i?dq.lineTo(...p):dq.moveTo(...p));dq.clip();dq.globalAlpha=Math.min(1,g.l*1.3)*.93;dq.fillStyle='#140a07';dancer(dq,g.who,h.beat,(q[0][0]+q[1][0])/2,q[0][1]+H*.34,H/1.95*1.02,g.flip,k);dq.restore();
+      const mine=/^[23]-/.test(g.id);dq.globalAlpha=Math.min(1,g.l)*(mine?.62:.95);dq.strokeStyle=mine?'#b9ad96':'#17221f';dq.lineWidth=Math.max(1,w*.022);dq.beginPath();dq.moveTo((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2);dq.lineTo((q[2][0]+q[3][0])/2,(q[2][1]+q[3][1])/2);dq.lineWidth=Math.max(1,w*.02);dq.moveTo((q[0][0]+q[3][0])/2,(q[0][1]+q[3][1])/2);dq.lineTo((q[1][0]+q[2][0])/2,(q[1][1]+q[2][1])/2);dq.stroke()}
+  }dq.globalAlpha=1;
+}
+function sizeParty(){const w=Math.min(2000,Math.round(world.offsetWidth*Math.min(devicePixelRatio||1,2)));DW=dc.width=w;DH=dc.height=Math.round(w*.625*YP);dc.style.height=YP*100+'%'}
+
+/* the tower stands behind the roofs. On a tall screen you can see it, and it keeps dancing */
+const farBox=$('far');let farT=0;
+function skyline(h,dt,ms){
+  if(!TOWER.home||!farBox.clientWidth)return;farT+=dt;if(farT<(h.on?.030:.24))return;const d=farT;farT=0;const u=h.on?h.beat/16:0,pats=['all','bars','ring','check','pairs','cols','all','rows'],s=h.on?{...h,t:ms/1000}:{...h,beat:ms/900,p:.6,L:0,M:0,H:0,since:9,t:ms/1000};
+  TOWER.home.draw(s,{cols:22.4,x:.5,y:-1.2,yaw:-.20,pitch:.03},{pat:h.on?pats[Math.floor(u*2)%8]:'sleepy',col:h.on?['party','warm','party','plain'][Math.floor(u)%4]:'plain',amb:.15,snow:0,up:h.on?30:4,down:h.on?11:1.4,edge:[25.4,39.6,41.9],fog:.34},Math.min(.1,d));
+}
+
+/* one hint at a time, where there is no room for the whole guide */
+const HINTS=[['Tap a lit window to read what’s inside.','.lit'],['Tap anyone in the café to overhear a line.','.person'],['Slide the street to see the rest.',''],['Tap the red record to play my music.','#sign'],['The red door leads to all my songs.','#door'],['The jukebox plays my playlists.','#box']],hint=$('hint');let hintAt=-1;
+function nextHint(){if(document.hidden||open||!hello_().hidden)return;for(const n of world.querySelectorAll('.pointed'))n.classList.remove('pointed');hintAt=(hintAt+1)%HINTS.length;const [t,s]=HINTS[hintAt];hint.classList.add('swap');setTimeout(()=>{hint.textContent=t;hint.classList.remove('swap');if(s&&hint.offsetParent)for(const n of world.querySelectorAll(s))n.classList.add('pointed')},calm.matches?0:260)}
+const hello_=()=>$('hello');hint.textContent=HINTS[0][0];setInterval(nextHint,5600);
+const manual=$('manual');$('help').addEventListener('click',()=>{manual.showModal?manual.showModal():manual.setAttribute('open','')});manual.addEventListener('click',e=>{if(e.target===manual||e.target.closest('a,button'))manual.close()});
+/* ---------- reading: the room follows the piece, any line can be kept, and every piece ends with something to do ---------- */
+const READ=(()=>{
+const bar_=$('progress'),keep=$('keep'),act=$('act'),nextup=$('nextup'),print_=$('print'),note=$('note'),neon_=$('neonline'),dawn=$('dawn'),paper=$('paper'),still=$('still');
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('otr.'+k));localStorage.setItem('otr.'+k,JSON.stringify(v))}catch(e){}return v===undefined?null:v};
+const writing=pieces.filter(p=>/bed|train|neon/.test(p.dataset.room)),coarse=matchMedia('(pointer:coarse)');let here=null,want=null,marks=[],size_=store('size')||1,place=0,owlAt=0;
+const say_=(n,t)=>{n.textContent=t;return n};
+for(const p of writing){ // the line under each title: date, how long it takes, and bigger letters
+  const t=p.querySelector('time'),m=el('div',{className:'meta'}),words=p.innerText?p.textContent.split(/\s+/).length:p.textContent.split(/\s+/).length,aa=el('button',{type:'button',className:'aa',textContent:'Aa',title:'Bigger letters'});aa.setAttribute('aria-label','Change the size of the letters');
+  t.replaceWith(m);m.append(t,el('span',{textContent:Math.max(1,Math.round(words/220))+' min read'}),aa);aa.addEventListener('click',()=>{size_=size_%3+1;store('size',size_);paper.dataset.size=size_});
+  for(const b of p.querySelectorAll('p>b')){if(b.textContent.length<24)continue;b.className='line';b.tabIndex=0;b.title='Keep this line'}
+}
+paper.dataset.size=size_;
+/* a line, found again on the page */
+function find(p,line){const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),N=[];let s='',n;while(n=w.nextNode()){N.push([s.length,n]);s+=n.data}const i=s.indexOf(line);if(i<0)return null;const at=k=>{let j=N.length-1;while(N[j][0]>k)j--;return[N[j][1],k-N[j][0]]},r=document.createRange();r.setStart(...at(i));r.setEnd(...at(i+line.length));return r}
+function unmark(){for(const m of marks)m.remove();marks=[]}
+function mark(r){unmark();const b=paper.getBoundingClientRect();[...r.getClientRects()].filter(q=>q.width>4).forEach((q,i)=>{const m=el('i',{className:'glow'});m.style.cssText=`left:${q.left-b.left-4}px;top:${q.top-b.top-1}px;width:${q.width+8}px;height:${q.height+1}px;animation-delay:${.45+i*.22}s`;paper.append(m);marks.push(m)})}
+function goTo(p,line){const r=find(p,line);if(!r)return;const b=r.getBoundingClientRect(),v=pages.clientHeight,top=tallScreen.matches?.62:.40;pages.scrollTo({top:pages.scrollTop+b.top-v*top,behavior:'auto'});mark(r)}
+/* pictures to keep: the line on paper, in the light of its own room */
+const fetched={},image=s=>fetched[s]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+function wrap(g,t,w){const out=[];for(const part of t.split('\n')){let l='';for(const q of part.split(' ')){const a=l?l+' '+q:q;if(g.measureText(a).width>w&&l){out.push(l);l=q}else l=a}out.push(l)}return out}
+const TYPE='"Courier Prime","Courier New",monospace',HAND='"Reenie Beanie",cursive';
+async function card(kind,text,p,extra){
+  const W=1080,H=1350,c=canvas(W,H),g=c.getContext('2d'),R=ROOMS[p.dataset.room];try{await Promise.all([document.fonts.load('700 50px "Courier Prime"','A'),document.fonts.load('80px "Reenie Beanie"','A')])}catch(e){}
+  const bg=await image((kind==='promise'?'room-day':R.pic)+'.webp').catch(()=>image(R.pic+'.webp')),pp=await image('paper.webp'),k=H/bg.naturalHeight*1.12,bw=bg.naturalWidth*k,bh=bg.naturalHeight*k,fx_={bed:.80,train:.72,neon:.80}[p.dataset.room]||.7;g.drawImage(bg,Math.min(0,Math.max(W-bw,W*.5-bw*fx_)),(H-bh)/2,bw,bh);
+  const foot=y=>{g.textAlign='center';g.font='700 34px '+TYPE;g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=18;g.fillText('Off the Record',W/2,y);g.font='400 29px '+TYPE;g.fillStyle='#ffd9a0';g.fillText('arayanshthapar.me',W/2,y+44);g.shadowBlur=0};
+  let v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'rgba(0,0,0,.34)');v.addColorStop(.55,'rgba(0,0,0,.12)');v.addColorStop(1,'rgba(0,0,0,.80)');g.fillStyle=v;g.fillRect(0,0,W,H);
+  if(kind==='neon'){g.fillStyle='rgba(6,4,18,.58)';g.fillRect(0,0,W,H);let s=190,L;do{s-=8;g.font=`${s}px ${HAND}`;L=wrap(g,text,W-170)}while(L.length*s*.86>760&&s>70);g.textAlign='center';g.lineJoin='round';L.forEach((l,i)=>{const y=H*.46+(i-(L.length-1)/2)*s*.86;for(const [b,a]of[[90,.9],[40,1],[14,1]]){g.shadowColor='#ff2f8e';g.shadowBlur=b;g.fillStyle=`rgba(255,120,190,${a})`;g.fillText(l,W/2,y)}g.shadowBlur=0;g.fillStyle='#fff0f8';g.fillText(l,W/2,y)});g.font='400 34px '+TYPE;g.fillStyle='#bfefff';g.fillText('My first line',W/2,190);foot(H-110);return c}
+  if(kind==='ticket'){const x=100,y=390,w=W-200,h=520;g.save();g.translate(W/2,y+h/2);g.rotate(-.035);g.translate(-W/2,-(y+h/2));g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=50;g.shadowOffsetY=24;const T=canvas(w,h),q=T.getContext('2d');q.fillStyle='#ecd9ab';q.fillRect(0,0,w,h);q.globalAlpha=.55;q.globalCompositeOperation='multiply';q.drawImage(pp,0,0,w,h);q.globalAlpha=1;q.globalCompositeOperation='destination-out';for(let i=0;i<14;i++)for(const e of[0,w]){q.beginPath();q.arc(e,10+i*38.5,12,0,6.3);q.fill()}g.drawImage(T,x,y);g.shadowColor='transparent';g.strokeStyle='#8d2316';g.lineWidth=5;g.strokeRect(x+36,y+26,w-72,h-52);g.textAlign='left';g.fillStyle='#8d2316';g.font='700 34px '+TYPE;g.fillText('Admit one bored mind',x+66,y+86);g.fillStyle='#1d1510';g.font='700 62px '+TYPE;g.fillText('I stayed bored',x+66,y+176);g.fillText('for 30 seconds.',x+66,y+244);if(text){let s=74,L;do{s-=5;g.font=`${s}px ${HAND}`;L=wrap(g,text,w-140)}while(L.length*s*.84>170&&s>34);g.fillStyle='#1c3f73';L.forEach((l,i)=>g.fillText(l,x+66,y+332+i*s*.84))}g.restore();foot(H-110);return c}
+  let s=78,L;const x=92,w=W-184,pad=70;do{s-=3;g.font=`700 ${s}px ${TYPE}`;L=wrap(g,text,w-pad*2)}while((L.length*s*1.30>640||L.some(l=>g.measureText(l).width>w-pad*2))&&s>30);const h=L.length*s*1.30+pad*2+88,y=Math.max(120,H*.44-h/2);
+  g.save();g.translate(W/2,y+h/2);g.rotate(-.022);g.translate(-W/2,-(y+h/2));g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=60;g.shadowOffsetY=26;g.fillStyle='#efe3c8';g.fillRect(x,y,w,h);g.shadowColor='transparent';g.globalCompositeOperation='multiply';g.drawImage(pp,x,y,w,h);g.globalCompositeOperation='source-over';g.fillStyle='#1d1510';g.textAlign='left';L.forEach((l,i)=>g.fillText(l,x+pad,y+pad+s*.86+i*s*1.30));g.font='400 33px '+TYPE;g.fillStyle='#7a2a1c';g.fillText(extra||'From “'+p.dataset.title+'”',x+pad,y+h-pad+8);g.restore();foot(H-110);return c;
+}
+let shown=null;
+async function show_(c,name,text,url){ // look at it first, then send it or save it
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(shown)URL.revokeObjectURL(shown.u);const u=URL.createObjectURL(b),f=new File([b],name+'.jpg',{type:'image/jpeg'});shown={u,f,text,url};const i=print_.querySelector('img');i.src=u;i.alt=text;const a=print_.querySelector('[download]');a.href=u;a.download=name+'.jpg';print_.querySelector('.send').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));print_.showModal();
+}
+print_.addEventListener('click',async e=>{const t=e.target;if(t===print_||t.closest('.shut'))return print_.close();if(t.closest('.send')){try{await navigator.share({files:[shown.f],text:shown.text+'\n'+shown.url})}catch(_){}}if(t.closest('.link'))copy(shown.url,t.closest('.link'))});
+async function copy(t,b){const w=b.dataset.w??=b.textContent;let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=el('textarea',{value:t});a.style.cssText='position:fixed;opacity:0';(b.closest('dialog')||document.body).append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'Copied':'Couldn’t copy';setTimeout(()=>b.textContent=w,1700)}
+const address=p=>location.origin==='null'?'https://arayanshthapar.me/#'+p.dataset.id:location.origin+location.pathname+'#'+p.dataset.id;
+/* tap a bold line to keep it */
+let kept=null;
+function offer(b){kept=b;place=pages.scrollTop;keep.hidden=false;const q=b.getClientRects()[0],l=[...b.getClientRects()].pop(),r=paper.getBoundingClientRect(),w=keep.offsetWidth;keep.style.left=Math.max(8,Math.min(r.width-w-8,l.left-r.left+l.width/2-w/2))+'px';keep.style.top=l.bottom-r.top+9+'px';const g=document.createRange();g.selectNodeContents(b);mark(g);for(const m of marks)m.style.animationDelay='0s'}
+const lineOf=b=>b.textContent.replace(/\s+/g,' ').trim();
+paper.addEventListener('click',e=>{const b=e.target.closest('.line');if(b){if(getSelection()&&String(getSelection()))return;return kept===b&&!keep.hidden?hide():offer(b)}if(!e.target.closest('#keep'))hide()});
+paper.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.line')){e.preventDefault();offer(e.target);keep.querySelector('button').focus()}});
+function hide(){if(keep.hidden)return;keep.hidden=true;kept=null;unmark()}
+keep.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!kept)return;const t=lineOf(kept);if(b.matches('.pic_')){b.disabled=true;try{await show_(await card('line',t,here),'off-the-record-line','“'+t+'”',address(here))}finally{b.disabled=false}}else if(b.matches('.copy_'))copy('“'+t+'”\n'+here.dataset.title+', '+address(here),b)});
+/* what each piece asks of you at the end */
+const field=(ph,btn,max)=>{const i=el('input',{type:'text',maxLength:max,placeholder:ph,autocomplete:'off',enterKeyHint:'done'}),b=el('button',{type:'submit',textContent:btn}),f=el('form',{},i,b);i.setAttribute('aria-label',ph);return[f,i,b]};
+const setNote=t=>{note.hidden=!t;say_(note,t||'')};
+const ENDS={
+  more(){
+    const old=store('promise'),n=store('kept')||0;act.replaceChildren(el('h3',{textContent:'Do more'}));
+    if(old){act.append(el('p',{textContent:`You said: “${old}” Did you do it?`}),el('div',{className:'pair'},Object.assign(el('button',{type:'button',textContent:'Yes, I did'}),{onclick(){store('promise',null);store('kept',n+1);setNote('');ENDS.more();act.querySelector('p').textContent=n?`That makes ${n+1} things you did for somebody. One more:`:'That’s one thing you did for somebody. One more:'}}),Object.assign(el('button',{type:'button',className:'quiet_',textContent:'Not yet'}),{onclick(){act.querySelector('p').textContent=`It’s still by the lamp: “${old}”`;act.querySelector('.pair').remove()}})));return}
+    const [f,i]=field('Call my grandmother','Leave it by the lamp',60);act.append(el('p',{textContent:'One thing I’ll do for somebody today:'}),f,el('p',{className:'tiny',textContent:'It stays on this device. Next time you come in, I’ll ask.'}));
+    f.addEventListener('submit',e=>{e.preventDefault();const t=i.value.trim();if(!t)return i.focus();store('promise',t);setNote(t);note.classList.remove('stick');note.offsetWidth;note.classList.add('stick');reveal();act.replaceChildren(el('h3',{textContent:'Do more'}),el('p',{textContent:'It’s on the lamp. Now get out of bed.'}),Object.assign(el('button',{type:'button',className:'quiet_',textContent:'Keep it as a picture'}),{async onclick(){show_(await card('promise',t,here,'One thing I’ll do for somebody today'),'do-more',t,address(here))}}))});
+  },
+  'first-line'(){
+    const [f,i]=field('Type your first line','Light it up',58);act.replaceChildren(el('h3',{textContent:'The first line is yours'}),el('p',{textContent:'It is still waiting to be written. Write it, and it goes up in neon.'}),f);
+    f.addEventListener('submit',e=>{e.preventDefault();const t=i.value.trim();if(!t)return i.focus();i.blur();sign_(t);store('firstline',t);let k=act.querySelector('.quiet_');if(!k){k=el('button',{type:'button',className:'quiet_',textContent:'Keep it as a picture'});act.append(k)}k.onclick=async()=>show_(await card('neon',t,here),'my-first-line',t,address(here))});
+  },
+  'stay-bored'(){
+    act.replaceChildren(el('h3',{textContent:'Stay a little longer'}),el('p',{textContent:'Thirty seconds. Nothing to read, nothing to tap. See what walks through the door.'}),Object.assign(el('button',{type:'button',textContent:'Stay bored'}),{onclick:idle_}));
+  }
+};
+function sign_(t){say_(neon_.firstElementChild,t);neon_.hidden=false;room.classList.add('signed');neon_.style.setProperty('--n',Math.max(1,Math.min(2.3,34/Math.max(12,t.length))).toFixed(2));neon_.classList.remove('buzz');neon_.offsetWidth;neon_.classList.add('buzz');reveal()}
+/* thirty seconds of nothing */
+let idleT=0,idle0=0,idleOn=false,wasOn=false,mx=null;const WORDS=[[0,'Put your hands down. Just look out of the window.'],[7,'The first thirty seconds will itch.'],[14,'Let the itch pass.'],[21,'Don’t search for ideas, and don’t try to be productive.'],[27,'See what walks through the door.']];
+function idle_(){idleOn=true;wasOn=!song.paused;if(wasOn)song.pause();room.classList.add('idling');still.hidden=false;hide();pages.scrollTo({top:0});idle0=performance.now()+1200;mx=null;still.querySelector('.quit').focus({preventScroll:true});cancelAnimationFrame(idleT);idleT=requestAnimationFrame(count)}
+function count(ms){if(!idleOn)return;idleT=requestAnimationFrame(count);const t=Math.max(0,(ms-idle0)/1000);say_(still.querySelector('b'),String(Math.max(0,30-Math.floor(t))));let w=WORDS[0][1];for(const [a,b]of WORDS)if(t>=a)w=b;if(still.dataset.itch&&ms<+still.dataset.itch)w='That was the itch. Start again.';const s=still.querySelector('span');if(s.textContent!==w)say_(s,w);if(t>=30)done_()}
+function itch(e){if(!idleOn)return;if(e.type==='pointermove'){if(e.pointerType!=='mouse')return;if(!mx){mx=[e.clientX,e.clientY];return}if(Math.hypot(e.clientX-mx[0],e.clientY-mx[1])<26)return;mx=[e.clientX,e.clientY]}if(e.type!=='pointermove'&&e.type!=='wheel'&&e.target.closest&&e.target.closest('.quit')&&(e.type==='pointerdown'||/Enter| |Tab/.test(e.key)))return;if(performance.now()-idle0<600)return;idle0=performance.now();still.dataset.itch=performance.now()+2400;mx=null}
+for(const n of['pointermove','pointerdown','keydown','wheel'])addEventListener(n,itch,{passive:true});
+function quitIdle(){idleOn=false;cancelAnimationFrame(idleT);room.classList.remove('idling','left');still.hidden=true;if(wasOn&&song.paused)start(0);wasOn=false}
+still.querySelector('.quit').addEventListener('click',()=>{quitIdle();pages.scrollTo({top:pages.scrollHeight})});
+room.addEventListener('focusin',()=>room.classList.remove('down'));
+function done_(){ // the train pulls out, and his song about time comes in
+  idleOn=false;cancelAnimationFrame(idleT);still.hidden=true;room.classList.add('left');owlAt=performance.now()+900;const i=TRACKS.findIndex(t=>t.title==='Time');if(i>=0)play(i);
+  const [f,q]=field('What came to you?','Print my ticket',90);act.replaceChildren(el('h3',{textContent:'You stayed'}),el('p',{textContent:'And the train is moving. Did anything walk through the door? Write it down before it leaves.'}),f,el('p',{className:'tiny',textContent:'Nothing came? Print the ticket anyway. Good ideas don’t keep team meetings.'}));
+  f.addEventListener('submit',async e=>{e.preventDefault();q.blur();show_(await card('ticket',q.value.trim(),here),'stay-bored-ticket','I stayed bored for 30 seconds.',address(here))});store('bored',(store('bored')||0)+1);setTimeout(()=>{room.classList.remove('idling');if(here&&here.dataset.id==='stay-bored'){tallScreen.matches?reveal():pages.scrollTo({top:pages.scrollHeight,behavior:calm.matches?'auto':'smooth'})}},calm.matches?0:7000);
+}
+/* the way on */
+function onward(p){const seen=store('read')||{},i=writing.indexOf(p),rest=[...writing.slice(i+1),...writing.slice(0,i)],n=rest.find(q=>!seen[q.dataset.id])||rest[0];nextup.href='#'+n.dataset.id;nextup.querySelector('img').src=`light-${n.dataset.window}.webp`;say_(nextup.querySelector('b'),n.dataset.title);const f=n.querySelector('p:not(.meta)').textContent.trim();say_(nextup.querySelector('small'),f.slice(0,f.search(/[.?!] /)+1)||f.slice(0,90))}
+function ticks(){const seen=store('read')||{};for(const p of writing){const y=!!seen[p.dataset.id];for(const a of document.querySelectorAll(`a[href="#${p.dataset.id}"]`))if(a.closest('#world,#guide'))a.classList.toggle('read',y)}}
+let echoed=null;const watch=new IntersectionObserver(E=>{for(const e of E){if(!e.isIntersecting)continue;const t=e.target;if(here&&here.dataset.room==='neon'&&!asked&&t.matches('.line')&&echoed!==t){echoed=t;log.replaceChildren(el('p',{className:'moral',textContent:lineOf(t)}))}if(t.dataset.owl){owlAt=performance.now()+1500;watch.unobserve(t)}}},{root:pages,rootMargin:'-20% 0px -45%'});
+for(const p of writing)if(p.dataset.room==='neon')for(const b of p.querySelectorAll('.line'))watch.observe(b);
+for(const q of $('paper').querySelectorAll('[data-id="stay-bored"] p'))if(/didn’t know he was a wizard/.test(q.textContent)){q.dataset.owl=1;watch.observe(q)}
+let tock=0;
+let last_y=0;
+function reveal(){if(!tallScreen.matches)return;room.classList.add('reveal');pages.scrollTo({top:$('end').offsetTop,behavior:calm.matches?'auto':'smooth'})} // on a phone, make room to see the wall
+function scrolled(){const y=pages.scrollTop;if(Math.abs(y-last_y)>7){room.classList.toggle('down',y>last_y&&y>90);last_y=y}if(!here)return;const f=progress();bar_.style.transform=`scaleX(${f})`;if(!keep.hidden&&Math.abs(pages.scrollTop-place)>260)hide();if(here.dataset.room==='bed'){const v=ease_((f-.28)/.60);dawn.style.opacity=v;room.style.setProperty('--dawn',v.toFixed(3))}clearTimeout(tock);tock=setTimeout(()=>{if(!here)return;const at=store('at')||{};at[here.dataset.id]=+f.toFixed(3);store('at',at);if(f>.90){const s=store('read')||{};if(!s[here.dataset.id]){s[here.dataset.id]=1;store('read',s);ticks()}}},250)}
+const ease_=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+pages.addEventListener('scroll',scrolled,{passive:true});addEventListener('resize',()=>{hide();unmark()});
+ticks();
+return{
+  want(l){want=l},
+  enter(p){
+    here=writing.includes(p)?p:null;hide();unmark();quiet_();room.classList.toggle('writes',!!here);room.classList.remove('signed','left','idling','reveal','down');last_y=0;neon_.hidden=true;setNote('');dawn.style.opacity=0;room.style.setProperty('--dawn',0);bar_.style.transform='scaleX(0)';p.querySelector('.resume')?.remove();if(!here)return;
+    if(p.dataset.room==='bed'&&!dawn.getAttribute('src'))dawn.src='room-day.webp';
+    ENDS[p.dataset.id]?.();onward(p);if(p.dataset.id==='more')setNote(store('promise'));if(p.dataset.id==='first-line'&&store('firstline')){say_(neon_.firstElementChild,store('firstline'))}
+    const at=(store('at')||{})[p.dataset.id];if(!want&&at>.07&&at<.88){const b=el('button',{type:'button',className:'resume',textContent:'Pick up where you stopped'});b.addEventListener('click',()=>{pages.scrollTo({top:at*(pages.scrollHeight-pages.clientHeight),behavior:calm.matches?'auto':'smooth'});b.remove()});p.querySelector('.meta').after(b)}
+  },
+  arrived(p){place=pages.scrollTop;if(want&&here){const l=want;want=null;goTo(p,l)}want=null},
+  leave(){here=null;hide();unmark();quiet_()},
+  owl(ms){return owlAt?(ms-owlAt)/6200:-1},get gone(){return room.classList.contains('left')}
+};
+function quiet_(){if(idleOn||!still.hidden){idleOn=false;cancelAnimationFrame(idleT);still.hidden=true;room.classList.remove('idling');wasOn=false}}
+})();
 function sizeRoom(){if(room.hidden)return;const k=room.dataset.room,s=k==='neon'||k==='music'||k==='jukebox'?Math.min(devicePixelRatio||1,2600/wall.offsetWidth):Math.min(1,1500/wall.offsetWidth);GW=fx.width=Math.round(wall.offsetWidth*s);GH=fx.height=Math.round(wall.offsetHeight*s);if(k==='train')breathe();if(k==='jukebox')fit();if(calm.matches)alive(0)}
-function alive(dt){const k=room.dataset.room;read+=(progress()-read)*Math.min(1,dt*2.5);if(k==='train')train(dt);else if(k==='neon'){voice(dt);if(pads.length){fg.clearRect(Math.floor((K[4]-.03)*GW),Math.floor((K[5]-.05)*GH),Math.ceil((K[2]-K[4]+.06)*GW),Math.ceil((K[1]-K[5]+.10)*GH));glowKeys(dt)}}else if(k==='jukebox')shimmer(dt);else if(ringing)ringing=strings(dt)}
+let pulse__=0;function alive(dt){const k=room.dataset.room;if(k==='music'||k==='jukebox'){const h=TOWER.listen(performance.now()),v=h.on?Math.max(.8*Math.exp(-h.p*3)*(.35+.65*h.L),Math.exp(-h.since*5)*h.v/9):0;if(Math.abs(v-pulse__)>.012){pulse__=v;room.style.setProperty('--hit',v.toFixed(3))}}read+=(progress()-read)*Math.min(1,dt*2.5);if(k==='train')train(dt);else if(k==='neon'){voice(dt);if(pads.length){fg.clearRect(Math.floor((K[4]-.03)*GW),Math.floor((K[5]-.05)*GH),Math.ceil((K[2]-K[4]+.06)*GW),Math.ceil((K[1]-K[5]+.10)*GH));glowKeys(dt)}}else if(k==='jukebox')shimmer(dt);else if(ringing)ringing=strings(dt)}
 function beatRoom(t){rf=requestAnimationFrame(beatRoom);const dt=Math.min(.05,(t-rt)/1000||0);rt=t;alive(dt)}
 function runRoom(on){cancelAnimationFrame(rf);rf=0;if(on&&!calm.matches&&!document.hidden&&/train|neon|music|jukebox/.test(room.dataset.room))rf=requestAnimationFrame(beatRoom)}
 addEventListener('visibilitychange',()=>{run(!open);runRoom(!!open)});
@@ -1092,10 +1564,10 @@ async function route(e){
     const from=open,a=link(id);open=id;hush();street.inert=true;mood();
     if(from){room.classList.add('away');await wait(430);if(me!==busy)return}
     else if(e&&a&&!calm.matches){a.classList.add('open');world.style.transition='transform 1.05s cubic-bezier(.55,0,.85,.45)';world.style.transform=push(a,6.5);await wait(620);if(me!==busy)return}
-    furnish(p);room.append($('player'));room.classList.remove('off','strike');room.hidden=false;pages.scrollTop=0;sizeRoom();if(p.dataset.room==='neon'&&!calm.matches)room.classList.add('strike');room.offsetWidth;room.classList.remove('away');p.querySelector('h2').focus({preventScroll:true});runRoom(true);
+    furnish(p);READ.enter(p);room.append($('player'));room.classList.remove('off','strike');room.hidden=false;pages.scrollTop=0;sizeRoom();READ.arrived(p);if(p.dataset.room==='neon'&&!calm.matches)room.classList.add('strike');room.offsetWidth;room.classList.remove('away');if(!pages.scrollTop)p.querySelector('h2').focus({preventScroll:true});runRoom(true);
     await wait(520);if(me!==busy)return;run(false);
   }else if(!p&&open){
-    const a=link(open);open=null;aim.done=true;room.classList.remove('strike');
+    const a=link(open);open=null;READ.leave();aim.done=true;room.classList.remove('strike');
     room.classList.add('off');await wait(620);if(me!==busy)return;mood();runRoom(false);
     if(a){world.style.transition='none';world.style.transform=push(a,3.2);a.classList.remove('again','open');a.offsetWidth;a.classList.add('again');world.offsetWidth;world.style.transition='transform 1.25s cubic-bezier(.16,.7,.25,1)'}
     run(true);room.classList.add('away');world.style.transform='';street.inert=false;$('guide').append($('player'));if(a)a.focus({preventScroll:true});
@@ -1109,7 +1581,7 @@ addEventListener('hashchange',route);
 look.addEventListener('scroll',()=>{if(look.scrollTop)look.scrollTop=0;if(talk)place()},{passive:true});
 // someone is already on the way in, someone is on the way out, and someone is passing by
 add('redcoat','in',1,.42);add('guitar','out',1).y=-1.6;add('student','by',-1,.80);add('robot','by',1,.16);
-const ro=new ResizeObserver(()=>{aim();size()});ro.observe(view);const rr=new ResizeObserver(sizeRoom);rr.observe(wall);aim();size();route();if(!open)run(true);
+const ro=new ResizeObserver(()=>{aim();size();sizeParty();lookUp()});ro.observe(view);const rr=new ResizeObserver(sizeRoom);rr.observe(wall);aim();size();sizeParty();route();lookUp();if(!open){let seen=false;try{seen=sessionStorage.getItem('seen')}catch(e){}if(seen||location.search.includes('street'))run(true);else TOWER.meet()}
 if(document.fonts)document.fonts.load('40px "Reenie Beanie"','bored?').then(()=>{if(room.dataset.room==='train'&&!room.hidden)breathe()}).catch(()=>{});
 addEventListener('load',()=>setTimeout(()=>{for(const r in ROOMS)for(const s of['','-off'])new Image().src=ROOMS[r].pic+s+'.webp'},900));
 }
