@@ -1,0 +1,8 @@
+Off the Record
+
+Words and songs: mine.
+People, their coats and the way they move: Microsoft Rocketbox Avatar Library, MIT License, https://github.com/microsoft/Microsoft-Rocketbox
+Street, room and animal sounds: from the Moodist collection, https://github.com/remvze/moodist (Pixabay Content License or CC0, as listed there)
+Lettering in the tower windows: Hershey fonts
+Typeface on the paper: Courier Prime, SIL Open Font License
+Pictures of the street, the rooms and the roof: made in Blender

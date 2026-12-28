@@ -151,7 +151,7 @@ let W=0,H=0,A=[.3,.6],sum=[0,0,0];
 const api={
   gap:.46,ratio:1,HC,HR,CW,CH,rnd,
   size(scale=1){const w=Math.max(2,Math.round(cv.clientWidth*scale)),h=Math.max(2,Math.round(cv.clientHeight*scale));if(w!==W||h!==H){W=cv.width=w;H=cv.height=h}const k=Math.sqrt(W/H);A=[.42*k,.42/k];api.tall=H/W>1},
-  word,wide,can:c=>c in GLYPH,get lost(){return gl.isContextLost()},
+  word,wide,can:c=>c in GLYPH,get lost(){return gl.isContextLost()},get light(){return sum},
   // s: {beat, p, L, M, H, since, n, t}   cam: {cols, x, y, yaw, pitch}   look: {pat, col, word, amb, snow, out, move}
   draw(s,cam,look,dt){
     if(gl.isContextLost())return;const vw=cam.cols*CW,dist=vw/2/A[0],vh=vw*H/W,cx=(HC+.5+cam.x)*CW,cy=HR*CH+1.5+cam.y*CH,ya=cam.yaw||0,pi=cam.pitch||0;
