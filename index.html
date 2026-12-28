@@ -837,7 +837,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
 <dialog id="print" aria-label="Your picture"><img alt=""><div><button type="button" class="send">Send it</button><a download="off-the-record.jpg">Save it</a><button type="button" class="link">Copy the link</button><button type="button" class="shut">Close</button></div></dialog>
 <audio id="song" preload="none"></audio>
 
-<script src="show.js?7715c6"></script>
+<script src="show.js?c35aea"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -1235,7 +1235,7 @@ const SPOTS={'stay-bored':[12,0,2],more:[14,0,1.3],'first-line':[13,1,1.6]},MORE
 const NIGHT={'tall':'?960ecc','wide':'?3657f6'},want_=()=>innerWidth/innerHeight<.62?'tall':'wide',photo=(s,k)=>{const i=new Image();i.decoding='async';i.src=`${s}-${k}.webp`+(k==='night'?NIGHT[s]:'?319ecd');return i};
 function hang_(){ // the picture itself, there from the first second and for every browser
   const s=want_();if(pic_.dataset.s!==s){pic_.dataset.s=s;pic_.replaceChildren(...['night','rooms'].map((k,i)=>Object.assign(photo(s,k),{alt:'',className:'ab'[i]})))}
-  const w=innerWidth,h=innerHeight,[pw,ph]=Building.frame(s,w,h);for(const i of pic_.children)i.style.cssText=`left:${(w-pw)/2}px;top:${-(ph-h)*.40}px;width:${pw}px;height:${ph}px`;
+  const w=hello.clientWidth||innerWidth,h=hello.clientHeight||innerHeight,[pw,ph]=Building.frame(s,w,h);for(const i of pic_.children)i.style.cssText=`left:${(w-pw)/2}px;top:${-(ph-h)*.40}px;width:${pw}px;height:${ph}px`;
 }
 const raise=()=>{const s=want_();if(shape===s&&coming)return coming;shape=s;return coming=(async()=>{ // the same picture, with a light in every window
     const [a,b]=pic_.dataset.s===s?[...pic_.children]:[photo(s,'night'),photo(s,'rooms')],c=photo(s,'panes');await Promise.all([a,b,c].map(i=>i.decode()));if(shape!==s)return raise();
@@ -1244,7 +1244,7 @@ const raise=()=>{const s=want_();if(shape===s&&coming)return coming;shape=s;retu
 const reading=()=>pieces.filter(p=>!/music|jukebox/.test(p.dataset.room));
 function cells(){let k=0;return reading().slice().reverse().map(p=>({p,at:SPOTS[p.dataset.id]||MORE_[k++%MORE_.length]}))}
 function label(){ // a name under every window with a piece behind it, and the café and the record as places to press
-  if(!B)return;lights_.home(cells().map(q=>q.at));const w=innerWidth,h=innerHeight,S=q=>B.toScreen(q,w,h);tags.replaceChildren(...cells().map(({p,at:[c,r]})=>{const q=B.cell(c,r).map(S),a=el('a',{href:'#'+p.dataset.id}),n=el('span',{textContent:p.dataset.title});a.append(n);a.setAttribute('aria-label','Read '+p.dataset.title);a.style.cssText=`left:${q[3][0]}px;top:${q[3][1]}px;width:${q[2][0]-q[3][0]}px;height:${q[0][1]-q[3][1]}px`;a.className=p.dataset.id==='first-line'?'up_':c<13?'left_':c>13?'right_':'';return a}));
+  if(!B)return;lights_.home(cells().map(q=>q.at));const w=hello.clientWidth||innerWidth,h=hello.clientHeight||innerHeight,S=q=>B.toScreen(q,w,h);tags.replaceChildren(...cells().map(({p,at:[c,r]})=>{const q=B.cell(c,r).map(S),a=el('a',{href:'#'+p.dataset.id}),n=el('span',{textContent:p.dataset.title});a.append(n);a.setAttribute('aria-label','Read '+p.dataset.title);a.style.cssText=`left:${q[3][0]}px;top:${q[3][1]}px;width:${q[2][0]-q[3][0]}px;height:${q[0][1]-q[3][1]}px`;a.className=p.dataset.id==='first-line'?'up_':c<13?'left_':c>13?'right_':'';return a}));
   const a=S(B.see(-7.35,-3.35,3.9)),b=S(B.see(4.95,0,0));$('shop').style.cssText=`left:${a[0]}px;top:${a[1]}px;width:${b[0]-a[0]}px;height:${b[1]-a[1]}px`;
   const r=S(B.see(7.06,-.1,4.5)),e=S(B.see(7.76,-.1,4.5));const wide=a[0]>210;skip_.className=wide?'left_':'';skip_.style.cssText=wide?`left:${a[0]-10}px;top:${b[1]-(b[1]-a[1])*.42}px`:`left:${Math.min(S(B.see(8.55,0,1.9))[0],w-58)}px;top:${S(B.see(8.55,0,1.9))[1]}px`;$('disc').style.cssText=`left:${r[0]}px;top:${r[1]}px;width:${(e[0]-r[0])*1.70}px`;
 }
@@ -1262,7 +1262,7 @@ function turn(ms){
   tf=requestAnimationFrame(turn);const dt=Math.min(.1,(ms-tw_)/1000||.016);tw_=ms;if(!B||B.lost())return;const h=listen(ms),T=TRACKS[cur];
   if(++frames>14){slow=slow*.92+dt*.08;if(slow>.030&&sharp>.8&&frames%30===0){sharp*=.82;B.size(sharp);slow=.016}}
   if(dressed!==T.file){dressed=T.file;lights_.palette(PALS[T.rec]||['vogue','candy','vogue','deep','ember','vogue','dusk','palm','vogue','mint'][hash(T.title)%10])}
-  if(finger){const f=B.cellAt(finger[0],finger[1],innerWidth,innerHeight);lights_.touch(f[0],f[1],h.on?1:.9)}
+  if(finger){const f=B.cellAt(finger[0],finger[1],hello.clientWidth,hello.clientHeight);lights_.touch(f[0],f[1],h.on?1:.9)}
   const c=cue(h),L=lights_.step(c,dt,calm.matches),rise=h.on&&h.grow&&!h.dark?(h.grow>1?1.10:1.04):1;zoom+=(rise-zoom)*Math.min(1,dt*(rise<zoom?(h.first?30:3):.35));
   const Q=quotes(),m=h.on&&Q.length&&h.lv>0?h.sect%12:-1;caption(m>=8&&m<11?Q[(hash(T.title)+Math.floor(h.sect/12))%Q.length]:null);
   B.draw(L,{rooms:L.rooms,t:ms/1000,snow:calm.matches?0:1,hit:L.hit,zoom:zoom*(1+(h.on&&h.first&&!calm.matches?.012*Math.exp(-h.p*5):0)),fx:.5,fy:.46});
@@ -1275,7 +1275,7 @@ let rest_=0;song.addEventListener('pause',()=>{clearTimeout(rest_);rest_=setTime
 hello.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const q=wake.p;wake.p=[e.clientX,e.clientY];if(!q||Math.hypot(q[0]-e.clientX,q[1]-e.clientY)>2)wake()}if(!e.target.closest('button,a,#controls'))finger=e.pointerType==='mouse'||e.buttons?[e.clientX,e.clientY]:null;else finger=null});
 hello.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,#controls'))return;finger=[e.clientX,e.clientY];if(hello.classList.contains('quiet')){wake();e.preventDefault()}});for(const n of['pointerup','pointerleave','pointercancel'])hello.addEventListener(n,e=>{if(e.pointerType!=='mouse'||n==='pointerleave')finger=null});hello.addEventListener('focusin',wake);
 function open_(first){ // step back across the road
-  if(on_)return;on_=true;settle(false);hang_();hello.append(tw_el());bar.prepend($('player'));hello.hidden=false;hello.classList.remove('gone','quiet');street.inert=true;room.inert=true;run(false);wake();frames=0;
+  if(on_)return;on_=true;settle(false);hello.hidden=false;hang_();hello.append(tw_el());bar.prepend($('player'));hello.classList.remove('gone','quiet');street.inert=true;room.inert=true;run(false);wake();frames=0;
   raise().then(b=>{if(!b||!on_)return;hello.classList.add('ready');b.size(sharp);label();if(!tf)tf=requestAnimationFrame(turn)});if(!first)$('play').focus({preventScroll:true});paint();
 }
 const tw_el=()=>B?B.cv:tw;

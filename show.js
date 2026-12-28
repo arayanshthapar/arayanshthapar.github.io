@@ -28,7 +28,7 @@ void main(){
   vec3 o=1.-(1.-A)*(1.-min(C*(1.-on)*g*1.35,vec3(.92)));
   float seen=dot(A,vec3(.3,.55,.15));vec2 in_=fract(c);
   vec2 w_=vec2((in_.x-.5)*2.7,(in_.y-.137)/.746);float lamp=exp(-1.5*dot(vec2(w_.x*.72,(w_.y-.80)*1.15),vec2(w_.x*.72,(w_.y-.80)*1.15))),fold=.965+.035*sin((in_.x+h1(floor(c)))*46.)*step(.45,h1(floor(c)+7.));vec3 lit=f.rgb*(.66+.44*lamp+.30*seen)*fold+vec3(1.,.93,.80)*dot(f.rgb,vec3(.33))*lamp*.085+A*.05;o=mix(o,lit,on*f.a); // a lamp near the ceiling, and curtains
-  o+=g*.050*(1.-on*f.a);
+  o+=g*.050*(1.-on*f.a)*(c.y>ROWS-.6?exp(-(c.y-ROWS+.6)*.55):1.);
   float sky=smoothstep(.02,.0,dot(C,vec3(1.)))*step(0.,c.y);o+=uAir*(.050*exp(-3.2*length((p-vec2(.5,.45))*vec2(uAsp*1.1,1.)))+.012);
   vec2 e=(p-uRec.xy)*vec2(uAsp,1.);float r=length(e)/uRec.z;o+=vec3(1.,.10,.06)*(uHit*(.55*exp(-pow(abs(r-1.),1.)*2.6)+.22*exp(-r*.55)));
   e=(p-uMast.xy)*vec2(uAsp,1.);r=length(e);o+=vec3(1.,.09,.05)*uMast.z*(.9*exp(-r*620.)+.16*exp(-r*90.));
