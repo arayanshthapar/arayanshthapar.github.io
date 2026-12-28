@@ -968,7 +968,7 @@ function press_(i){
   if(!linked(c)){speak(c.name+' isn’t connected yet',3200);return}
   choose(i);
 }
-function order(i){if(room.classList.contains('off'))return;if(paid)return press_(i);const c=coins.find(c=>!c.busy);if(!c)return;due=i;flip(c)}
+function order(i){if(room.classList.contains('off'))return;$('pages').scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});if(paid)return press_(i);const c=coins.find(c=>!c.busy);if(!c)return;due=i;flip(c)}
 
 /* the coins: drag one to the slot, or click it and it flips in by itself */
 const gap=c=>({x:J.slot[0]*juke.offsetWidth-c.offsetLeft-c.offsetWidth/2,y:J.slot[1]*juke.offsetHeight-c.offsetTop-c.offsetHeight/2});
