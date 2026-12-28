@@ -30,23 +30,15 @@ const dialog = document.querySelector('#video-dialog');
 const frame = document.querySelector('#video-frame');
 let lastVideo;
 let previousOverflow;
-// songs play from Apple Music, which has no ads; the live set is only on YouTube
-const apple = {
-  zgZu3dYAYt4: '1846741756', tCJDkrurtkI: '1827180330', '10gdTk4XQwM': '1819485496', qkGBXAKai4g: '1817624950',
-  lKssYxsMYM8: '1701582262', DC4RxMzUEss: '1669131604', wRgU6TOE5bk: '1767099973?i=1767099977',
-  '4xAOjxp4qhM': '1767099973?i=1767099978', '8sHSkD_Tepo': '1767099973?i=1767100254', nDj9plBwZec: '1767099973?i=1767100260'
-};
 document.querySelectorAll('[data-video]').forEach(link => link.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
   event.preventDefault();
   lastVideo = link;
   document.querySelector('#video-title').textContent = link.dataset.title;
-  document.querySelector('.video-fallback').hidden = link.dataset.video in apple;
+  document.querySelector('.video-fallback').hidden = false;
   document.querySelector('#youtube-fallback').href = link.href;
   const iframe = document.createElement('iframe');
-  const song = apple[link.dataset.video];
-  if (song) iframe.src = 'https://embed.music.apple.com/ca/album/' + (link.dataset.playlist ? song.split('?')[0] : song);
-  else iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.video) + '?autoplay=1&rel=0&playsinline=1' + (link.dataset.playlist ? '&list=' + encodeURIComponent(link.dataset.playlist) : '');
+  iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.video) + '?autoplay=1&rel=0&playsinline=1' + (link.dataset.playlist ? '&list=' + encodeURIComponent(link.dataset.playlist) : '');
   iframe.title = link.dataset.title;
   iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   iframe.allowFullscreen = true;
@@ -55,6 +47,41 @@ document.querySelectorAll('[data-video]').forEach(link => link.addEventListener(
   previousOverflow = document.body.style.overflow;
   dialog.showModal();
   document.body.style.overflow = 'hidden';
+}));
+// my songs play from their own files, so everyone hears them in full
+document.querySelectorAll('[data-song]').forEach(link => link.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
+  event.preventDefault();
+  lastVideo = link;
+  const queue = [link.dataset.song, ...(link.dataset.queue ? link.dataset.queue.split(',') : [])];
+  const title = document.querySelector('#video-title');
+  document.querySelector('.video-fallback').hidden = true;
+  const box = document.createElement('div');
+  box.className = 'own-song';
+  const cover = document.createElement('img');
+  cover.src = (link.querySelector('img') || document.querySelector('.album-art-link img')).src;
+  cover.alt = '';
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  let whole = '';
+  const load = async () => { // where the host can't send part of a file, Safari needs the whole song first
+    if (whole) return;
+    try { whole = URL.createObjectURL(await (await fetch('../' + queue[0] + '.mp3')).blob()); audio.src = whole; await audio.play(); } catch (error) { /* the controls are still there to try again */ }
+  };
+  const start = () => {
+    whole = '';
+    title.textContent = document.querySelector('[data-song="' + queue[0] + '"]').dataset.title;
+    audio.src = '../' + queue[0] + '.mp3';
+    audio.play().catch(() => {});
+  };
+  audio.addEventListener('error', load);
+  audio.addEventListener('ended', () => { if (queue.length > 1) { queue.shift(); start(); } });
+  box.append(cover, audio);
+  frame.replaceChildren(box);
+  previousOverflow = document.body.style.overflow;
+  dialog.showModal();
+  document.body.style.overflow = 'hidden';
+  start();
 }));
 dialog.addEventListener('close', () => {
   frame.replaceChildren();
