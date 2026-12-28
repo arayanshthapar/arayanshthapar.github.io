@@ -25,7 +25,7 @@ self.Image=function(w,h){const i=new I(w,h);i.addEventListener('error',()=>again
 addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)again(e.target)},true);
 const mended=new Set,mend=()=>{for(const r of performance.getEntriesByType('resource'))if(r.responseStatus>=500&&r.initiatorType==='css'&&!mended.has(r.name)){mended.add(r.name);const n=r.name.split('/').pop();if(/r{4}$/.test(n))continue;for(const s of document.querySelectorAll('style'))if(s.textContent.includes(n))s.textContent=s.textContent.replaceAll(n,n+(n.includes('?')?/&r+$/.test(n)?'':'&':'?')+'r')}};
 addEventListener('load',()=>{for(const t of[1500,5000,12000])setTimeout(mend,t)});addEventListener('hashchange',()=>setTimeout(mend,2000));
-self.ask=async(u,o)=>{for(let k=0;;k++){let r=null;try{r=await fetch(u,o)}catch(e){if(k>3)throw e}if(r&&r.status<500||k>3)return r;await new Promise(y=>setTimeout(y,400*2**k))}}})();
+self.fetchSure=async(u,o)=>{for(let k=0;;k++){let r=null;try{r=await fetch(u,o)}catch(e){if(k>3)throw e}if(r&&r.status<500||k>3)return r;await new Promise(y=>setTimeout(y,400*2**k))}}})();
 </script>
 <link rel="preload" href="fonts/courier-prime-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -680,7 +680,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
   .ring_ .card b{letter-spacing:-.045em}
   #guide #player{display:block;position:absolute;right:2px;padding:0;margin:0;bottom:calc(var(--face) + env(safe-area-inset-bottom) - 7px)}
   #pile{display:none}
-  #howto{left:9px;top:auto;bottom:calc(var(--face) + env(safe-area-inset-bottom) + 3px);z-index:2;width:calc(100vw - var(--rw) - 10px);height:calc(var(--rw)*.40);padding:calc(var(--rw)*.055) 9px 0 12px;font-size:clamp(17px,5.1vw,23px);line-height:.90;transform:rotate(-2.6deg);background-size:102% 103%}
+  #howto{left:9px;top:auto;bottom:calc(var(--face) + env(safe-area-inset-bottom) + 3px);z-index:2;width:min(calc(100vw - var(--rw) - 10px),290px);height:calc(var(--rw)*.40);padding:calc(var(--rw)*.055) 9px 0 12px;font-size:clamp(17px,5.1vw,23px);line-height:.90;transform:rotate(-2.6deg);background-size:102% 103%}
   #howto .long{display:none}#howto .short{display:block}#howto .short strong{display:none}
   #howto::before,#howto::after{display:none}
   .film .barf{--bars:21vh}
@@ -1363,7 +1363,7 @@ howto.addEventListener('click',()=>{if(body.classList.contains('started'))once_(
 const TOWER=(()=>{
 /* ---------- the song's pulse: every song has a map of its beats, hits and loudness, so lights follow it on any phone ---------- */
 const maps={},heart={t:0,w:0,beat:0,p:1,L:0,M:0,H:0,since:9,n:0,v:0,on:false};
-const chart=f=>maps[f]??=ask('beats/'+f.replace(/\.mp3$/,'.json')).then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{let t=0;j.beats=j.b.map(x=>(t+=x)/100);j.env=['l','m','e'].map(k=>Float32Array.from(j[k],c=>parseInt(c,36)/35));return maps[f].ready=j}).catch(()=>null);
+const chart=f=>maps[f]??=fetchSure('beats/'+f.replace(/\.mp3$/,'.json')).then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{let t=0;j.beats=j.b.map(x=>(t+=x)/100);j.env=['l','m','e'].map(k=>Float32Array.from(j[k],c=>parseInt(c,36)/35));return maps[f].ready=j}).catch(()=>null);
 const before=(a,t,f=x=>x)=>{let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;f(a[m])<=t?lo=m+1:hi=m}return lo-1};
 function feel(t,m){ // what the song is doing t seconds in
   const h=heart;h.t=t;if(!m){h.beat=t/.48;h.p=h.beat%1;h.L=h.M=h.H=.6;h.since=h.p*.48;h.n=h.beat|0;h.v=5;return h}
@@ -1705,7 +1705,7 @@ const needParty=()=>cut_??=(partyPic=new Image(),partyPic.src='party.webp?32c33'
   }).catch(e=>{cut_=null;throw e}));
 function fetchParty(){ // only when the first song starts
   needParty().catch(()=>{});if(CAST||fetchParty.on)return;fetchParty.on=true;
-  ask('dance.json').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{const raw=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));j.q=new Int16Array(raw.buffer);CAST=j}).catch(()=>{fetchParty.on=false});
+  fetchSure('dance.json').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{const raw=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));j.q=new Int16Array(raw.buffer);CAST=j}).catch(()=>{fetchParty.on=false});
 }
 song.addEventListener('playing',fetchParty);
 const limb=(c,ax,ay,bx,by,ra,rb)=>{const d=Math.hypot(bx-ax,by-ay),t=Math.atan2(by-ay,bx-ax),q=d>Math.abs(ra-rb)?Math.acos((ra-rb)/d):Math.PI/2;c.moveTo(ax+ra*Math.cos(t+q),ay+ra*Math.sin(t+q));c.arc(ax,ay,ra,t+q,t-q+6.2832);c.lineTo(bx+rb*Math.cos(t-q),by+rb*Math.sin(t-q));c.arc(bx,by,rb,t-q,t+q);c.closePath()};
@@ -1878,7 +1878,7 @@ async function hang(text,n){
 }
 (async()=>{ // look for the next number until there isn't one
   if(location.search.includes('draft')){const d=READ.store('draft');if(d)await hang(d,'draft')}
-  for(let n=4;n<80;n++){let t='';try{const r=await ask(`pieces/${n}.md`,{cache:'no-cache'});if(!r.ok)break;t=await r.text()}catch(e){break}if(/^\s*</.test(t))break;await hang(t,n)}
+  for(let n=4;n<80;n++){let t='';try{const r=await fetchSure(`pieces/${n}.md`,{cache:'no-cache'});if(!r.ok)break;t=await r.text()}catch(e){break}if(/^\s*</.test(t))break;await hang(t,n)}
 })();
 /* the flats you can read in: something small is always moving */
 const flats={motes:[]};
@@ -1974,7 +1974,7 @@ function upHere(yes){ // coming up to the roof, and going down again
 $('hello').addEventListener('click',e=>{if(stageIs('free')&&!e.target.closest('button,a,#player'))CROWD.wave()});
 addEventListener('resize',()=>{if(!$('hello').hidden)sizeRoof()});
 /* ---------- the sound of the place. It only ever plays along with the radio: switch the radio off and the street goes quiet too ---------- */
-const sc_=()=>ac||awake(),heard_={},fetchSound=k=>heard_[k]??=ask(`sounds/${k}.mp3`).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>sc_().decodeAudioData(b,y,n))).catch(()=>{delete heard_[k];return null});
+const sc_=()=>ac||awake(),heard_={},fetchSound=k=>heard_[k]??=fetchSure(`sounds/${k}.mp3`).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>sc_().decodeAudioData(b,y,n))).catch(()=>{delete heard_[k];return null});
 async function once_(k,vol=.5,rate=1){const a=sc_();if(!a)return;const b=await fetchSound(k);if(!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(a.destination);s.start()}
 class Loop_{ // two copies that hand over to each other, so there is no seam to hear
   constructor(k,tone){this.k=k;this.g=null;this.tone=tone;this.to=0}
