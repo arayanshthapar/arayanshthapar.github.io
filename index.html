@@ -1238,7 +1238,8 @@ function hang_(){ // the picture itself, there from the first second and for eve
   const w=hello.clientWidth||innerWidth,h=hello.clientHeight||innerHeight,[pw,ph]=Building.frame(s,w,h);for(const i of pic_.children)i.style.cssText=`left:${(w-pw)/2}px;top:${-(ph-h)*.40}px;width:${pw}px;height:${ph}px`;
 }
 const raise=()=>{const s=want_();if(shape===s&&coming)return coming;shape=s;return coming=(async()=>{ // the same picture, with a light in every window
-    const [a,b]=pic_.dataset.s===s?[...pic_.children]:[photo(s,'night'),photo(s,'rooms')],c=photo(s,'panes');await Promise.all([a,b,c].map(i=>i.decode()));if(shape!==s)return raise();
+    const [a,b]=pic_.dataset.s===s?[...pic_.children]:[photo(s,'night'),photo(s,'rooms')],c=photo(s,'panes');await Promise.all([a,b,c].map(i=>i.decode().catch(()=>i.complete&&i.naturalWidth?0:new Promise((ok,no)=>{i.onload=ok;i.onerror=no})))); // some phones refuse to decode a big picture ahead of time, and then show it anyway
+    if(shape!==s)return raise();
     let cv=tw;if(raise.used){cv=tw.cloneNode();$('tower').replaceWith(cv)}raise.used=true;const x=Building(cv,{a,b,c,cam:s});x.cv=cv;sharp=Math.min(devicePixelRatio||1,2);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();coming=null;shape='';if(on_)setTimeout(raise,400)});B=x;x.size(sharp);label();return x;
   })().catch(e=>{coming=null;shape='';return null})};
 const reading=()=>pieces.filter(p=>!/music|jukebox/.test(p.dataset.room));
