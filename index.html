@@ -311,7 +311,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #reel p{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 0 4px}
 #reel a{color:inherit}
 #reel button{flex:none;min-height:44px;padding:0 6px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media(max-width:640px){#reel{left:12px;bottom:76px}}
+@media(max-width:860px){#reel{left:12px;bottom:76px}}
 body:has(#reel:not([hidden])) #end{margin-bottom:290px}
 @media(max-width:640px){body:has(#reel:not([hidden])) #end{margin-bottom:350px}}
 #tv.mine{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b01d0d transparent}
@@ -662,7 +662,7 @@ const tape=$('song'),song=(()=>{ // one handle for two kinds of song: my own fil
   const cue=()=>{loaded=T.yt;film.loadVideoById(T.yt)};
   setInterval(()=>{if(T&&state===1)say('timeupdate')},400);
   async function roll(){
-    const t=T;want=true;box.hidden=false;box.classList.remove('lost');note.textContent=t.title;clearTimeout(late);late=setTimeout(()=>{if(T===t&&want&&state!==1&&!box.classList.contains('lost'))note.textContent='Press play on the screen'},6000);
+    const t=T;want=true;box.hidden=false;box.classList.remove('lost');note.textContent=t.title;clearTimeout(late);const look=()=>{if(T!==t||!want||state===1||box.classList.contains('lost'))return;note.textContent=ready&&film.getCurrentTime()>.1?'An ad first, then '+t.title:'Press play on the screen';late=setTimeout(look,2000)};late=setTimeout(look,4000);
     try{await load()}catch(e){if(T===t)lost();return}
     if(T!==t||!want)return;
     if(!film){loaded=t.yt;film=new YT.Player('film',{width:'100%',height:'100%',videoId:t.yt,playerVars:{autoplay:1,playsinline:1,rel:0},events:{
