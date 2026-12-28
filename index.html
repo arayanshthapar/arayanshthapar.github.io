@@ -673,14 +673,23 @@ const upstairs=()=>open&&open!=='music'&&open!=='jukebox',loud=()=>upstairs()?.6
 function mood(fast){ // full sound on the street and in the listening room, a low murmur upstairs
   const up=upstairs();if(ac){const t=ac.currentTime,k=fast?.05:.35;low.frequency.setTargetAtTime(up?430:2e4,t,k);vol.gain.setTargetAtTime(song.paused?0:loud(),t,k)}else song.volume=up?.3:.9;
 }
-function put(i){cur=(i+TRACKS.length)%TRACKS.length;song.src=TRACKS[cur].file;ready=true}
+const blobs={},kept={}; // whole songs, once fetched
+const whole=f=>blobs[f]??=fetch(f).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>kept[f]=URL.createObjectURL(b)).catch(e=>{delete blobs[f];throw e});
+function put(i){cur=(i+TRACKS.length)%TRACKS.length;const f=TRACKS[cur].file;song.src=kept[f]||f;ready=true}
+async function rescue(){ // Safari only plays from a host that can send part of a file; where one can't, fetch the whole song and play that
+  const file=TRACKS[cur].file;
+  try{
+    if(kept[file])throw 0;$('now').textContent='Loading…';const u=await whole(file);if(TRACKS[cur].file!==file)return;
+    song.src=u;await song.play();mood(true);whole(TRACKS[(cur+1)%TRACKS.length].file).catch(()=>{});
+  }catch(e){if(e&&e.name==='AbortError')return;$('now').textContent='That song didn’t load';setTimeout(paint,2600)}
+}
 async function start(late=450){ // late: how long until the needle is down
   if(!ready)put(cur);graph();if(ac&&ac.state!=='running')ac.resume();body.classList.add('started');slip.hidden=true;clearTimeout(landing);const top=song.currentTime<.05;if(!flying)platter(TRACKS[cur].rec);
   try{
     const p=song.play();
     if(ac&&top){const t=ac.currentTime;vol.gain.cancelScheduledValues(t);vol.gain.setValueAtTime(.0001,t);vol.gain.setTargetAtTime(loud(),t+late/1000,.10);low.frequency.cancelScheduledValues(t);low.frequency.setValueAtTime(upstairs()?430:2e4,t);needle(late/1000-.04);landing=setTimeout(()=>{if(song.currentTime<late/1000+1)song.currentTime=0},late)}else mood(true);
     await p;
-  }catch(e){if(e&&e.name!=='AbortError'){$('now').textContent='That song didn’t load';setTimeout(paint,2600)}}
+  }catch(e){if(e&&e.name!=='AbortError')rescue()}
 }
 function play(i,by){ // by: 'hand' when somebody has just put the record down
   const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec,trip=!same&&by!=='hand'&&fly(id);paint();start(open==='music'?(trip?1500:900):450);
@@ -704,12 +713,11 @@ let held=null;
 function sweep(slow){
   if(held)return;const d=song.duration,t=d?song.currentTime/d:0,down=!song.paused&&!flying&&TRACKS[cur].rec===on;arm.classList.toggle('going',!!slow&&down&&t>.004);arm.style.setProperty('--a',(down?lean(OUTER+(INNER-OUTER)*t)-OFF:2)+'deg');arm.setAttribute('aria-valuenow',Math.round(t*100));
 }
-const blobs={};
 async function seek(f){ // f: how far into the song, 0 to 1
   if(!(song.duration>0))await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));
   const t=f*song.duration,s=song.seekable,file=TRACKS[cur].file;clearTimeout(landing);
   if(s.length&&s.end(s.length-1)>=t){song.currentTime=t;return}
-  try{blobs[file]??=fetch(file).then(r=>r.blob()).then(b=>URL.createObjectURL(b));const u=await blobs[file];if(TRACKS[cur].file!==file)return;const was=!song.paused;song.src=u;await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));song.currentTime=t;if(was)await song.play()}catch(e){}
+  try{const u=await whole(file);if(TRACKS[cur].file!==file)return;const was=!song.paused;song.src=u;await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));song.currentTime=t;if(was)await song.play()}catch(e){}
 }
 const reach=e=>{const b=wall.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.width,a=Math.max(-4/deg,Math.min(lean(INNER)/deg,Math.atan2(AX-x,y-AY)));return{a,r:Math.sqrt(Math.max(0,AL*AL+AD*AD-2*AL*AD*Math.cos(AC-a)))}};
 arm.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();held=reach(e);arm.setPointerCapture(e.pointerId);arm.classList.add('held');body.classList.add('carrying')});
