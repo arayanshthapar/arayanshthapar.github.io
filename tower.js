@@ -161,6 +161,7 @@ const api={
     gl.uniform3f(u.uPos,cx+R[6]*dist,cy+R[7]*dist,R[8]*dist);gl.uniformMatrix3fv(u.uR,false,R);gl.uniform2f(u.uA,A[0],A[1]);gl.uniform1f(u.uPx,2*A[0]/W);gl.uniform1f(u.uT,s.t%600);gl.uniform1f(u.uAmb,look.amb??.30);gl.uniform1f(u.uSnow,look.snow??1);gl.uniform1f(u.uOut,look.out??1);gl.uniform1f(u.uFog,look.fog||0);const E=look.edge||[-1e3,1e3,1e3];gl.uniform3f(u.uEdge,E[0],E[1],E[2]);gl.uniform3f(u.uAir,sum[0],sum[1],sum[2]);gl.uniform3fv(u.uTint,TINTS);if(u.uMove)gl.uniform2f(u.uMove,(look.move?.[0]||0),(look.move?.[1]||0));
     gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);
   },
+  where(c,r){const m=api.m,v=[c*CW-m.p[0],r*CH-m.p[1],-m.p[2]],d=k=>m.R[k]*v[0]+m.R[k+1]*v[1]+m.R[k+2]*v[2];return[d(0)/-d(6)/A[0],d(3)/-d(6)/A[1]]}, // where a corner of the wall is on the picture
   dark(){lum.fill(0)},
   at(x,y){const m=api.m;if(!m)return[-9,-9];const d=[x*A[0],y*A[1],-1],v=[0,1,2].map(i=>m.R[i]*d[0]+m.R[3+i]*d[1]+m.R[6+i]*d[2]),t=m.p[2]/-v[2];return[(m.p[0]+v[0]*t)/CW,(m.p[1]+v[1]*t)/CH]},
   close(){gl.getExtension('WEBGL_lose_context')?.loseContext()}
