@@ -73,9 +73,8 @@ function prog(vs,fs){const p=gl.createProgram();for(const [t,s]of[[gl.VERTEX_SHA
 const main=prog(VS,FS(false)),fast=prog(VS,FS(true)),body=prog(BV,BF);
 /* ---------- pictures ---------- */
 const tex=(unit,min,mag,wrap=gl.CLAMP_TO_EDGE)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v]of[[gl.TEXTURE_MIN_FILTER,min],[gl.TEXTURE_MAG_FILTER,mag],[gl.TEXTURE_WRAP_S,wrap],[gl.TEXTURE_WRAP_T,wrap]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
-const sure=async(f,n=0)=>{try{return await f()}catch(e){if(n>3)throw e;await new Promise(r=>setTimeout(r,400*2**n));return sure(f,n+1)}};
-const pic=async(unit,src,fmt)=>{const i=await sure(async()=>{const q=new Image();q.src=base+src;await q.decode();return q});tex(unit,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR);const M=gl.getParameter(gl.MAX_TEXTURE_SIZE);let s=i;if(Math.max(i.naturalWidth,i.naturalHeight)>M){const k=M/Math.max(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);s=c}gl.texImage2D(gl.TEXTURE_2D,0,fmt[0],fmt[1],gl.UNSIGNED_BYTE,s);gl.generateMipmap(gl.TEXTURE_2D)};
-const [D]=await Promise.all([sure(()=>fetch(base+'dance.json').then(r=>{if(!r.ok)throw r;return r.json()})),pic(0,'tower-wall.webp',[gl.SRGB8_ALPHA8,gl.RGBA]),pic(1,'tower-mask.webp',[gl.RGBA8,gl.RGBA]),pic(2,'tower-rooms.webp',[gl.SRGB8_ALPHA8,gl.RGBA])]);
+const pic=async(unit,src,fmt)=>{const i=new Image();i.src=base+src;await i.decode();tex(unit,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR);const M=gl.getParameter(gl.MAX_TEXTURE_SIZE);let s=i;if(Math.max(i.naturalWidth,i.naturalHeight)>M){const k=M/Math.max(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);s=c}gl.texImage2D(gl.TEXTURE_2D,0,fmt[0],fmt[1],gl.UNSIGNED_BYTE,s);gl.generateMipmap(gl.TEXTURE_2D)};
+const [D]=await Promise.all([fetch(base+'dance.json').then(r=>r.json()),pic(0,'tower-wall.webp',[gl.SRGB8_ALPHA8,gl.RGBA]),pic(1,'tower-mask.webp',[gl.RGBA8,gl.RGBA]),pic(2,'tower-rooms.webp',[gl.SRGB8_ALPHA8,gl.RGBA])]);
 const cells=new Uint8Array(N*N*4),air=new Uint8Array(N*N*4),cellT=tex(4,gl.NEAREST,gl.NEAREST),glowT=tex(5,gl.LINEAR,gl.LINEAR,gl.REPEAT);
 const FB=[384,192].map(s=>{const t=tex(3,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR);gl.texStorage2D(gl.TEXTURE_2D,6,gl.RGBA8,s*4,s*3);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{s,t,f}});gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 /* ---------- the dancers: a few points per frame become twenty-odd rounded shapes ---------- */
@@ -152,7 +151,7 @@ let W=0,H=0,A=[.3,.6],sum=[0,0,0];
 const api={
   gap:.46,ratio:1,HC,HR,CW,CH,rnd,
   size(scale=1){const w=Math.max(2,Math.round(cv.clientWidth*scale)),h=Math.max(2,Math.round(cv.clientHeight*scale));if(w!==W||h!==H){W=cv.width=w;H=cv.height=h}const k=Math.sqrt(W/H);A=[.42*k,.42/k];api.tall=H/W>1},
-  word,wide,can:c=>c in GLYPH,get lost(){return gl.isContextLost()},get light(){return sum},
+  word,wide,can:c=>c in GLYPH,get lost(){return gl.isContextLost()},
   // s: {beat, p, L, M, H, since, n, t}   cam: {cols, x, y, yaw, pitch}   look: {pat, col, word, amb, snow, out, move}
   draw(s,cam,look,dt){
     if(gl.isContextLost())return;const vw=cam.cols*CW,dist=vw/2/A[0],vh=vw*H/W,cx=(HC+.5+cam.x)*CW,cy=HR*CH+1.5+cam.y*CH,ya=cam.yaw||0,pi=cam.pitch||0;
