@@ -18,8 +18,8 @@ void main(){
   vec2 q=clamp(p,.001,.999);vec2 n=vec2((p.x*2.-1.)*uAsp,1.-p.y*2.+${(2 * SH).toFixed(4)})*${TAN.toFixed(5)};
   vec3 d=vec3(n.x,${COS.toFixed(6)}-n.y*${SIN.toFixed(6)},${SIN.toFixed(6)}+n.y*${COS.toFixed(6)});
   vec3 A=texture2D(uA,q).rgb,C=texture2D(uC,q).rgb,g;vec2 c=wall(d,0.);if(c.x<10.||c.x>=17.)c=wall(d,${YS.toFixed(2)});
-  float rm=uRooms;if(c.x>=0.&&c.x<COLS&&c.y>=0.&&c.y<ROWS)rm=texture2D(uG,(floor(c)+.5)/vec2(COLS,ROWS)).a; // every room has its own switch
-  if(rm>.003)A=1.-(1.-A)*(1.-texture2D(uB,q).rgb*rm);
+  float rm=uRooms;if(c.x>=0.&&c.x<COLS&&c.y>=0.&&c.y<ROWS)rm=texture2D(uG,(floor(c)+.5)/vec2(COLS,ROWS)).a*2.; // every room has its own switch, and the ones with a piece in them burn brighter
+  if(rm>.003)A=1.-(1.-A)*(1.-min(texture2D(uB,q).rgb*rm,vec3(.97)));
   float zb=${CZ.toFixed(2)}+d.z*24./d.y;
   if(zb<0.){float t=-${CZ.toFixed(2)}/d.z,yg=${CY.toFixed(1)}+d.y*t,s=-yg/d.y;vec2 m=vec2((d.x*(t+s)-(${X0.toFixed(2)}))/${SP.toFixed(2)},(-d.z*s-${GF.toFixed(2)})/${FL.toFixed(2)});g=(glow(vec2(m.x,.6))*1.4+glow(vec2(m.x-.8,1.8))+glow(vec2(m.x+.8,3.))+glow(vec2(m.x,5.)))*.25*1.5;}
   else if(c.y<0.)g=(glow(vec2(c.x-1.,.5))+glow(vec2(c.x+1.,.5)))*.5;
@@ -68,7 +68,7 @@ self.Building = function (cv, pic) { // pic: {a, b, c, cam}: the dark street, th
     view = s.view || api.fit(cv.clientWidth || W, cv.clientHeight || H, s.zoom, s.fx, s.fy);
     if (!gl) return paint2d(L, s);
     if (gl.isContextLost()) return;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { let R = 0, g = 0, b = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const cc = c + x, rr_ = r + y; if (cc < 0 || rr_ < 0 || cc >= COLS || rr_ >= ROWS) continue; const q = (x ? 1 : 2) * (y ? 1 : 2) * (x || y ? 1 : 2), i = rr_ * COLS + cc, a = L.on[i] * q; R += L.col[i * 3] * a; g += L.col[i * 3 + 1] * a; b += L.col[i * 3 + 2] * a; w += q } const j = (r * COLS + c) * 4; G[j] = R / w; G[j + 1] = g / w; G[j + 2] = b / w; G[j + 3] = L.room[r * COLS + c] * 255 }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { let R = 0, g = 0, b = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const cc = c + x, rr_ = r + y; if (cc < 0 || rr_ < 0 || cc >= COLS || rr_ >= ROWS) continue; const q = (x ? 1 : 2) * (y ? 1 : 2) * (x || y ? 1 : 2), i = rr_ * COLS + cc, a = L.on[i] * q; R += L.col[i * 3] * a; g += L.col[i * 3 + 1] * a; b += L.col[i * 3 + 2] * a; w += q } const j = (r * COLS + c) * 4; G[j] = R / w; G[j + 1] = g / w; G[j + 2] = b / w; G[j + 3] = Math.min(255, L.room[r * COLS + c] * (L.bright[r * COLS + c] || 1) * 127.5) }
     gl.viewport(0, 0, W, H); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, F); gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, G);
     gl.uniform4f(U.uView, ...view); gl.uniform4f(U.uRec, rec[0], rec[1], (rr[0] - rec[0]) * K.asp, 0); gl.uniform3f(U.uMast, mast[0], mast[1], (s.t % 2.4) < 1.1 ? 1 : .12); gl.uniform3f(U.uAir, ar / n / 255, ag / n / 255, ab / n / 255);
     gl.uniform1f(U.uRooms, s.rooms); gl.uniform1f(U.uT, s.t % 900); gl.uniform1f(U.uSnow, s.snow); gl.uniform1f(U.uHit, s.hit); gl.uniform1f(U.uDim, s.dim ?? 1); gl.uniform1f(U.uCut, s.cut || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -118,8 +118,9 @@ const trails = {};
 function worm(L, seed, step, len, wide, tint) { const T = trails[seed + '|' + len + wide] ??= trail(seed, len, wide), k = mod(step, T.length); for (let i = 0; i < len; i++) { const p = T[k - i]; if (!p) continue; for (let x = 0; x < (wide ? 2 : 1); x++) for (let y = 0; y < (wide ? 2 : 1); y++) { const c = p[0] + x, r = p[1] + y; if (r >= 0 && r < floors(c)) L(c, r, tint < 0 ? i % 3 : tint) } } }
 const FULL = ['mosaic', 'solid', 'rows', 'mosaic', 'cols', 'cols', 'check', 'mosaic', 'rings', 'towers', 'slash', 'mosaic', 'solid', 'bars', 'rowsDown', 'blocks', 'diag', 'mosaic', 'fill', 'check'], SOME = ['half', 'colsGap', 'bars', 'rowsGap', 'big', 'checkGap', 'bars', 'heart', 'half', 'rain'], FEW = ['sparks', 'worms', 'sweep', 'sparks', 'heart', 'worms', 'rain', 'sparks'];
 self.Lights = function () {
-  const n = COLS * ROWS, on = new Float32Array(n), col = new Float32Array(n * 3), idx = new Int8Array(n).fill(-1), fl = new Float32Array(n), warm = new Float32Array(n), to = new Float32Array(n), paint_ = new Float32Array(n), hue = new Uint8Array(n), room = new Float32Array(n).fill(1), wait = new Float32Array(n), st = { on, col, room, rooms: 1, hit: 0, zoom: 1 }; let was = false, pal = PAL.vogue.map(rgb), next = 1.5, life = 0;
+  const n = COLS * ROWS, on = new Float32Array(n), col = new Float32Array(n * 3), idx = new Int8Array(n).fill(-1), fl = new Float32Array(n), warm = new Float32Array(n), to = new Float32Array(n), paint_ = new Float32Array(n), hue = new Uint8Array(n), keep = new Float32Array(n), bright = new Float32Array(n), room = new Float32Array(n).fill(1), wait = new Float32Array(n), st = { on, col, room, bright, rooms: 1, hit: 0, zoom: 1 }; let was = false, pal = PAL.vogue.map(rgb), next = 1.5, life = 0;
   st.palette = name => { pal = (Array.isArray(name) ? name : PAL[name] || PAL.vogue).map(rgb) }; st.PAL = PAL;
+  st.home = list => { keep.fill(0); bright.fill(0); for (const [c, r, b] of list) if (b) bright[r * COLS + c] = b; else keep[r * COLS + c] = 1 }; // the windows with a piece behind them
   st.touch = (c, r, k = 1) => { for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const cc = Math.floor(c) + x, rr = Math.floor(r) + y; if (rr < 0 || rr >= floors(cc)) continue; const d = Math.hypot(cc + .5 - c, rr + .5 - r); if (d < .95) { const i = rr * COLS + cc; if (paint_[i] < .2) hue[i] = Math.floor(life * 5) % 3; paint_[i] = Math.max(paint_[i], Math.min(1.6, (.95 - d) / .35 * 1.6 * k)) } } };
   /* h: what the song is doing now {on, t, beat, u, bar, k, v, L, M, H, since, hit, dark, drop, seed, word} */
   st.step = (h, dt, calm) => {
@@ -134,7 +135,7 @@ self.Lights = function () {
     if (!h.on && (next -= dt) < 0) { next = .5 + 1.6 * Math.random(); const c = Math.floor(Math.random() * COLS), r = Math.floor(Math.random() * floors(c)); to[r * COLS + c] = to[r * COLS + c] ? 0 : Math.random() < .6 ? .75 + .25 * Math.random() : 0 }
     const white = h.on ? Math.exp(-h.since * 9) : 0;
     for (let i = 0; i < n; i++) {
-      const v = mark[i], k = i * 3; if ((wait[i] -= dt) <= 0) { const y = h.on ? 0 : 1; room[i] = Math.abs(y - room[i]) < .02 ? y : room[i] + (y - room[i]) * Math.min(1, dt * 22) } paint_[i] = Math.max(0, paint_[i] - dt * (h.on ? .9 : .45)); warm[i] += ((h.on ? 0 : to[i]) - warm[i]) * Math.min(1, dt * (h.on ? 6 : 3));
+      const v = mark[i], k = i * 3; if ((wait[i] -= dt) <= 0) { const y = h.on ? 0 : 1; room[i] = Math.abs(y - room[i]) < .02 ? y : room[i] + (y - room[i]) * Math.min(1, dt * 22) } paint_[i] = Math.max(0, paint_[i] - dt * (h.on ? .9 : .45)); warm[i] += ((h.on ? 0 : keep[i] || (bright[i] ? 0 : to[i])) - warm[i]) * Math.min(1, dt * (h.on ? 6 : 3));
       if (v !== idx[i]) { if (v >= 0) fl[i] = h.first && h.since < .3 ? 1 : .42; idx[i] = v } fl[i] = Math.max(0, fl[i] - dt * (h.first ? 3.4 : 4.2));
       let a = v >= 0 ? 1 : 0, C = v >= 0 ? pal[v] : null, p = Math.min(1, paint_[i]); on[i] += (a - on[i]) * (a > on[i] ? (calm ? Math.min(1, dt * 3) : up) : (calm ? Math.min(1, dt * 3) : dn));
       if (C) { const w = calm ? 0 : fl[i] * .75; for (let j = 0; j < 3; j++) { const x = C[j] + (255 - C[j]) * w; col[k + j] = calm && on[i] > .05 ? col[k + j] + (x - col[k + j]) * Math.min(1, dt * 3) : x } }
