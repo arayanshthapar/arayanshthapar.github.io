@@ -307,7 +307,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #reel[hidden]{display:none}
 #reel .tube{height:206px;background:#000;border-radius:6px;overflow:hidden}
 #reel .tube iframe{display:block;width:100%;height:100%;border:0}
-#reel.lost .tube{display:none}
+#reel.lost :is(.tube,#pod),#reel.pod .tube,#reel:not(.pod) #pod{display:none}
+#pod{height:175px;background:#f5f4f6;border-radius:6px;overflow:hidden}
+#pod iframe{display:block;width:100%;height:100%;border:0}
 #reel p{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 0 4px}
 #reel a{color:inherit}
 #reel button{flex:none;min-height:44px;padding:0 6px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -468,7 +470,7 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
   <div id="hand" hidden><img class="disc" src="record.webp" alt=""><span class="art"></span><img src="shine.webp" alt=""></div>
 </main>
 <audio id="song" preload="none"></audio>
-<div id="reel" role="group" aria-label="Now playing" hidden><div class="tube"><div id="film"></div></div><p><span id="reelsay"></span><button type="button" id="reeloff">Close</button></p></div>
+<div id="reel" role="group" aria-label="Now playing" hidden><div class="tube"><div id="film"></div></div><div id="pod"></div><p><span id="reelsay"></span><button type="button" id="reeloff">Close</button></p></div>
 
 <script>
 {
@@ -498,12 +500,12 @@ const PLAYLISTS=[
 // Each track: [title, length, YouTube id, file]. A track with a file plays here; the others open on YouTube.
 const RECORDS=[
   {id:'every-step',title:'Every Step',by:'with Jackson Taylor',year:2025,apple:'1846741756',tracks:[['Every Step','4:22','zgZu3dYAYt4','every-step.mp3']]},
-  {id:'afterglow',title:'Afterglow',by:'feat. Jaz',year:2025,apple:'1827180330',tracks:[['Afterglow','3:47','tCJDkrurtkI']]},
+  {id:'afterglow',title:'Afterglow',by:'feat. Jaz',year:2025,apple:'1827180330',tracks:[['Afterglow','3:47','tCJDkrurtkI','','1827180340']]},
   {id:'lapata',title:'Lapata',year:2025,apple:'1819485496',tracks:[['Lapata','3:29','10gdTk4XQwM','lapata.mp3']]},
-  {id:'p-m',title:'P.M',year:2025,apple:'1817624950',tracks:[['P.M','2:35','qkGBXAKai4g']]},
-  {id:'emotions',title:'Emotions',year:2024,apple:'1767099973',list:'OLAK5uy_kLp0VwQvSai56RnB1kxZYuu3wqSt6hJdc',tracks:[['Intro','2:11','wRgU6TOE5bk'],['Emotions','4:29','4xAOjxp4qhM','emotions.mp3'],['Sunset','3:56','8sHSkD_Tepo','sunset.mp3'],['Time','3:35','nDj9plBwZec','time.mp3']]},
-  {id:'six-am',title:'Six A.M',year:2023,apple:'1701582262',tracks:[['Six A.M','2:59','lKssYxsMYM8']]},
-  {id:'still-you',title:'Are You Still You?',year:2023,apple:'1669131604',tracks:[['Are You Still You?','3:33','DC4RxMzUEss']]},
+  {id:'p-m',title:'P.M',year:2025,apple:'1817624950',tracks:[['P.M','2:35','qkGBXAKai4g','','1817624958']]},
+  {id:'emotions',title:'Emotions',year:2024,apple:'1767099973',list:'OLAK5uy_kLp0VwQvSai56RnB1kxZYuu3wqSt6hJdc',tracks:[['Intro','2:11','wRgU6TOE5bk','','1767099977'],['Emotions','4:29','4xAOjxp4qhM','emotions.mp3'],['Sunset','3:56','8sHSkD_Tepo','sunset.mp3'],['Time','3:35','nDj9plBwZec','time.mp3']]},
+  {id:'six-am',title:'Six A.M',year:2023,apple:'1701582262',tracks:[['Six A.M','2:59','lKssYxsMYM8','','1701582271']]},
+  {id:'still-you',title:'Are You Still You?',year:2023,apple:'1669131604',tracks:[['Are You Still You?','3:33','DC4RxMzUEss','','1669131918']]},
   {id:'tapestry',title:'Live at TAPESTRY',note:'A whole live set',tracks:[['Live at TAPESTRY','35 min','krHh1SiHqa0']]}
 ];
 
@@ -654,31 +656,37 @@ world.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')world.style.
 
 /* ---------- the music: a record on the street, a shelf of them behind the front door ---------- */
 const deck=$('deck'),arm=$('arm'),slip=$('slip'),hand=$('hand'),yt=id=>'https://www.youtube.com/watch?v='+id;
-const tape=$('song'),song=(()=>{ // one handle for two kinds of song: my own files, and the ones YouTube plays on the little screen
-  const box=$('reel'),note=$('reelsay'),bus=new EventTarget(),say=n=>bus.dispatchEvent(new Event(n));let T=null,film=null,ready=false,api=null,loaded=null,want=false,state=-1,late=0;
+const tape=$('song'),song=(()=>{ // one handle for every kind of song: my own files, and the ones Apple Music or YouTube plays on the little screen
+  const box=$('reel'),note=$('reelsay'),bus=new EventTarget(),say=n=>bus.dispatchEvent(new Event(n));let T=null,film=null,ready=false,api=null,loaded=null,want=false,state=-1,late=0,pod=null;
   for(const n of['playing','pause','ended','timeupdate','loadedmetadata'])tape.addEventListener(n,()=>{if(!T)say(n)});
   const load=()=>api??=new Promise((ok,no)=>{if(self.YT&&YT.Player)return ok();self.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=no;document.head.append(s);setTimeout(no,12000)}).catch(e=>{api=null;throw e});
-  const lost=()=>{want=false;state=-1;clearTimeout(late);box.classList.add('lost');note.replaceChildren('It can’t play in this window. ',go('Open '+T.title,yt(T.yt)));say('pause')};
+  const lost=()=>{want=false;state=-1;clearTimeout(late);box.classList.add('lost');note.replaceChildren('It can’t play in this window. ',go('Open '+T.title,T.apple?T.apple.replace('embed.',''):yt(T.yt)));say('pause')};
   const cue=()=>{loaded=T.yt;film.loadVideoById(T.yt)};
   setInterval(()=>{if(T&&state===1)say('timeupdate')},400);
+  const drop=()=>{if(pod){pod.remove();pod=null}},fill=()=>{ // Apple's own player: it starts when somebody presses play in it
+    drop();pod=el('iframe',{title:T.title+', on Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerPolicy:'strict-origin-when-cross-origin'});
+    pod.setAttribute('sandbox','allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');pod.src=T.apple;$('pod').append(pod);note.textContent='Press play. Sign in for the whole song.';
+  };
+  addEventListener('blur',()=>setTimeout(()=>{if(T&&T.apple&&pod&&document.activeElement===pod&&state!==1){state=1;note.textContent=T.title;say('playing')}})); // the page can't see inside, so a press on the player counts as playing
+  document.addEventListener('securitypolicyviolation',e=>{if(T&&T.apple&&pod&&/embed\.music\.apple\.com/.test(e.blockedURI)){drop();lost()}});
   async function roll(){
-    const t=T;want=true;box.hidden=false;box.classList.remove('lost');note.textContent=t.title;clearTimeout(late);const look=()=>{if(T!==t||!want||state===1||box.classList.contains('lost'))return;note.textContent=ready&&film.getCurrentTime()>.1?'An ad first, then '+t.title:'Press play on the screen';late=setTimeout(look,2000)};late=setTimeout(look,4000);
+    const t=T;want=true;box.hidden=false;box.classList.remove('lost');box.classList.toggle('pod',!!t.apple);if(t.apple){clearTimeout(late);if(!pod)fill();return}note.textContent=t.title;clearTimeout(late);const look=()=>{if(T!==t||!want||state===1||box.classList.contains('lost'))return;note.textContent=ready&&film.getCurrentTime()>.1?'An ad first, then '+t.title:'Press play on the screen';late=setTimeout(look,2000)};late=setTimeout(look,4000);
     try{await load()}catch(e){if(T===t)lost();return}
     if(T!==t||!want)return;
     if(!film){loaded=t.yt;film=new YT.Player('film',{width:'100%',height:'100%',videoId:t.yt,playerVars:{autoplay:1,playsinline:1,rel:0},events:{
-      onReady(){ready=true;if(!T||!want)film.stopVideo();else if(loaded!==T.yt)cue();else film.playVideo()},
-      onError(){if(T)lost()},
-      onStateChange(e){state=e.data;if(!T){if(state===1)film.pauseVideo();return}if(state===1){want=true;note.textContent=T.title;say('loadedmetadata');say('playing')}else if(state===2){want=false;say('pause')}else if(state===0)say('ended')}}})}
+      onReady(){ready=true;if(!T||T.apple||!want)film.stopVideo();else if(loaded!==T.yt)cue();else film.playVideo()},
+      onError(){if(T&&!T.apple)lost()},
+      onStateChange(e){if(!T||T.apple){if(e.data===1)film.pauseVideo();return}state=e.data;if(state===1){want=true;note.textContent=T.title;say('loadedmetadata');say('playing')}else if(state===2){want=false;say('pause')}else if(state===0)say('ended')}}})}
     else if(ready)loaded===t.yt?film.playVideo():cue();
   }
-  const off=()=>{box.hidden=true;want=false;state=-1;if(ready)film.pauseVideo()};
+  const off=()=>{box.hidden=true;want=false;state=-1;drop();if(ready)film.pauseVideo()};
   $('reeloff').addEventListener('click',()=>{off();say('pause')});
-  return{off,get far(){return!!T},use(t,src){if(t.file){if(T){T=null;off()}tape.src=src}else{tape.pause();T=t;loaded=null;state=-1}},
-    get paused(){return T?state!==1&&state!==3:tape.paused},play(){return T?roll():tape.play()},pause(){if(!T)return tape.pause();want=false;if(ready)film.pauseVideo()},
+  return{off,get far(){return!!T},get blind(){return!!T&&!!T.apple},use(t,src){if(t.file){if(T){T=null;off()}tape.src=src}else{tape.pause();drop();want=false;if(ready)film.pauseVideo();T=t;loaded=null;state=-1}},
+    get paused(){return T?state!==1&&state!==3:tape.paused},play(){return T?roll():tape.play()},pause(){if(!T)return tape.pause();want=false;if(T.apple){const on=state===1;state=-1;if(on&&!box.hidden)fill();say('pause')}else if(ready)film.pauseVideo()},
     get duration(){return T?(ready&&loaded===T.yt&&film.getDuration())||NaN:tape.duration},get currentTime(){return T?(ready&&loaded===T.yt&&film.getCurrentTime())||0:tape.currentTime},set currentTime(t){T?ready&&film.seekTo(t,true):tape.currentTime=t},
     get seekable(){return T?{length:1,end:()=>1/0}:tape.seekable},set src(u){tape.src=u},set volume(v){T?ready&&film.setVolume(v*100):tape.volume=v},addEventListener:(...a)=>bus.addEventListener(...a)};
 })();
-const TRACKS=RECORDS.flatMap(r=>r.tracks.map(t=>({title:t[0],yt:t[2],file:t[3],rec:r.id})));
+const TRACKS=RECORDS.flatMap(r=>r.tracks.map(t=>({title:t[0],yt:t[2],file:t[3],apple:t[4]?'https://embed.music.apple.com/ca/album/'+r.apple+'?i='+t[4]:'',rec:r.id})));
 let cur=TRACKS.findIndex(t=>t.title==='Emotions'),on=null,ac=null,low=null,vol=null,ear=null,hears=self.origin!=='null',ready=false,trips=0,flying=0,landing=0;
 const spins=[...document.querySelectorAll('.disc')].map(d=>d.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity}));for(const s of spins){s.playbackRate=.14;if(calm.matches)s.pause()}
 const el=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},go=(text,href)=>el('a',{href,textContent:text}),M=SCENE.rooms.music,sleeve=id=>wall.querySelector(`.sleeve[data-rec="${id}"]`);
@@ -741,7 +749,8 @@ function paint(){
   if(!calm.matches)for(const a of spins)a.updatePlaybackRate(yes?1:.14);sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
-song.addEventListener('playing',()=>{if(song.far)mood(true)});song.addEventListener('ended',()=>play(cur+1));song.addEventListener('timeupdate',()=>sweep(true));
+song.addEventListener('playing',()=>{if(song.far)mood(true)});song.addEventListener('ended',()=>{let i=cur+1;while(!TRACKS[i%TRACKS.length].file)i++;play(i)}); // on to the next one that can start by itself
+song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
 $('prev').addEventListener('click',()=>skip(-1));$('next').addEventListener('click',()=>skip(1));
 
@@ -753,7 +762,7 @@ function sweep(slow){
   if(held)return;const d=song.duration,t=d?song.currentTime/d:0,down=!song.paused&&!flying&&TRACKS[cur].rec===on;arm.classList.toggle('going',!!slow&&down&&t>.004);arm.style.setProperty('--a',(down?lean(OUTER+(INNER-OUTER)*t)-OFF:2)+'deg');arm.setAttribute('aria-valuenow',Math.round(t*100));
 }
 async function seek(f){ // f: how far into the song, 0 to 1
-  if(!(song.duration>0))await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));
+  if(song.blind)return;if(!(song.duration>0))await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));
   const t=f*song.duration,s=song.seekable,file=TRACKS[cur].file;clearTimeout(landing);
   if(s.length&&s.end(s.length-1)>=t){song.currentTime=t;return}
   try{const u=await whole(file);if(TRACKS[cur].file!==file)return;const was=!song.paused;song.src=u;await new Promise(r=>song.addEventListener('loadedmetadata',r,{once:true}));song.currentTime=t;if(was)await song.play()}catch(e){}
