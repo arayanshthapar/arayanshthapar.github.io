@@ -105,11 +105,13 @@ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=r*N+c,k=rnd(c,r);room[i]=1+Math
 {const set=(dc,dr,rm,w,cu=0)=>{const i=(HR+dr)*N+HC+dc;room[i]=rm;lives[i]=w+1;cur[i]=cu}; // the people around the first window are cast by hand
  set(0,0,0,0);set(-1,0,3,1);set(1,0,7,4);set(0,1,4,5);set(0,-1,2,9);set(-1,1,6,2);set(1,1,1,6);set(-1,-1,8,3);set(1,-1,3,10);set(-2,0,1,8);set(2,0,6,1);set(0,2,3,9);set(0,-2,7,11)}
 const TINTS=new Float32Array([1,1,1, 1,.80,.55, 1,.085,.045, 1,.52,.13, .92,.96,1, .16,.42,1, 1,.16,.50, .95,.20,.95]);
-const GLYPH={A:'0110|1001|1001|1111|1001|1001|1001',B:'1110|1001|1001|1110|1001|1001|1110',C:'0111|1000|1000|1000|1000|1000|0111',D:'1110|1001|1001|1001|1001|1001|1110',E:'111|100|100|110|100|100|111',F:'111|100|100|110|100|100|100',G:'0111|1000|1000|1011|1001|1001|0111',H:'1001|1001|1001|1111|1001|1001|1001',I:'1|1|1|1|1|1|1',L:'100|100|100|100|100|100|111',M:'10001|11011|10101|10101|10001|10001|10001',N:'1001|1101|1101|1011|1011|1001|1001',O:'0110|1001|1001|1001|1001|1001|0110',P:'1110|1001|1001|1110|1000|1000|1000',R:'1110|1001|1001|1110|1010|1001|1001',S:'0111|1000|1000|0110|0001|0001|1110',T:'111|010|010|010|010|010|010',U:'1001|1001|1001|1001|1001|1001|0110',V:'101|101|101|101|101|101|010',W:'10001|10001|10001|10101|10101|11011|10001',Y:'101|101|101|010|010|010|010','.':'0|0|0|0|0|0|1',' ':'0|0|0|0|0|0|0'};
-const words={};
-function word(lines){ // which windows spell this, centred on the first window
-  const k=lines.join('|');if(words[k])return words[k];const on=new Set(),H=lines.length*9-2;
-  lines.forEach((l,j)=>{const g=[...l].map(c=>GLYPH[c].split('|')),w=g.reduce((a,x)=>a+x[0].length+1,-1);let x=-Math.floor(w/2);const y=Math.floor(H/2)-j*9;for(const q of g){q.forEach((row,a)=>[...row].forEach((b,e)=>{if(b==='1')on.add((HR+y-a)*N+HC+x+e)}));x+=q[0].length+1}});return words[k]=on;
+const GLYPH={A:'0110|1001|1001|1111|1001|1001|1001',B:'1110|1001|1001|1110|1001|1001|1110',C:'0111|1000|1000|1000|1000|1000|0111',D:'1110|1001|1001|1001|1001|1001|1110',E:'111|100|100|110|100|100|111',F:'111|100|100|110|100|100|100',G:'0111|1000|1000|1011|1001|1001|0111',H:'1001|1001|1001|1111|1001|1001|1001',I:'1|1|1|1|1|1|1',L:'100|100|100|100|100|100|111',M:'10001|11011|10101|10101|10001|10001|10001',N:'1001|1101|1101|1011|1011|1001|1001',O:'0110|1001|1001|1001|1001|1001|0110',P:'1110|1001|1001|1110|1000|1000|1000',R:'1110|1001|1001|1110|1010|1001|1001',S:'0111|1000|1000|0110|0001|0001|1110',T:'111|010|010|010|010|010|010',U:'1001|1001|1001|1001|1001|1001|0110',V:'101|101|101|101|101|101|010',W:'10001|10001|10001|10101|10101|11011|10001',Y:'101|101|101|010|010|010|010','.':'0|0|0|0|0|0|1',' ':'0|0|0|0|0|0|0',
+  J:'0011|0001|0001|0001|0001|1001|0110',K:'1001|1001|1010|1100|1010|1001|1001',Q:'0110|1001|1001|1001|1011|0110|0001',X:'101|101|101|010|101|101|101',Z:'1111|0001|0010|0010|0100|1000|1111','?':'0110|1001|0001|0010|0100|0000|0100','!':'1|1|1|1|1|0|1',"'":'1|1|0|0|0|0|0',',':'00|00|00|00|00|01|10','-':'000|000|000|111|000|000|000',':':'0|0|1|0|1|0|0',
+  0:'0110|1001|1001|1001|1001|1001|0110',1:'010|110|010|010|010|010|111',2:'0110|1001|0001|0010|0100|1000|1111',3:'1110|0001|0001|0110|0001|0001|1110',4:'1001|1001|1001|1111|0001|0001|0001',5:'1111|1000|1000|1110|0001|0001|1110',6:'0110|1000|1000|1110|1001|1001|0110',7:'1111|0001|0001|0010|0010|0100|0100',8:'0110|1001|1001|0110|1001|1001|0110',9:'0110|1001|1001|0111|0001|0001|0110'};
+const words={},wide=l=>[...l].reduce((a,c)=>a+GLYPH[c].indexOf('|')+1,-1); // how many windows across a row of letters is
+function word(lines,n=99){ // which windows spell the first n words of this, centred on the first window
+  const k=n+'|'+lines.join('|');if(words[k])return words[k];const on=new Set(),H=lines.length*9-2;let nth=0;
+  lines.forEach((l,j)=>{const g=[...l].map(c=>GLYPH[c].split('|')),w=g.reduce((a,x)=>a+x[0].length+1,-1);let x=-Math.floor(w/2);const y=Math.floor(H/2)-j*9;g.forEach((q,z)=>{if(l[z]===' ')nth++;if(nth<n)q.forEach((row,a)=>[...row].forEach((b,e)=>{if(b==='1')on.add((HR+y-a)*N+HC+x+e)}));x+=q[0].length+1});nth++});return words[k]=on;
 }
 /* patterns: how bright window (c,r) should be. b = beats so far, p = how far into this beat, L/M/H = lows, middles, highs from 0 to 1 */
 const hit=p=>Math.exp(-p*3.2),PAT={
@@ -121,7 +123,7 @@ const hit=p=>Math.exp(-p*3.2),PAT={
   all:(c,r,s)=>{const k=rnd(c,r,Math.floor(s.b/4)+3);return k<.80?.60+.40*hit(s.p)*(.55+.45*s.L):.12},
   full:(c,r,s)=>rnd(c,r,7)<.93?.86+.14*hit(s.p):.2,
   check:(c,r,s)=>((c+r+Math.floor(s.b))&1)?.92*(.45+.55*hit(s.p*.7)):.10,
-  bars:(c,r,s)=>{const x=Math.abs(c-HC),v=x<4?s.L:x<10?s.M:s.H,h=(v*.92+.10*rnd(c,Math.floor(s.b),1))*s.tall*(1-.012*x);return r-(HR-s.tall/2)<h?.62+.34*hit(s.p):.05},
+  bars:(c,r,s)=>{const x=Math.abs(c-HC),v=.20+.80*(x<4?s.L:x<10?s.M:s.H),h=(v*.92+.10*rnd(c,Math.floor(s.b),1))*s.tall*(1-.012*x);return r-(HR-s.tall/2)<h?.62+.34*hit(s.p):.05},
   ring:(c,r,s)=>{const d=Math.hypot(c-HC,(r-HR)*1.1),a=s.since*s.tall*1.15,g=Math.abs(d-a);return Math.max(.10,g<2.2?.96:g<4?.55:0,.42*hit(s.p)*(rnd(c,r,6)<.45?1:0))},
   rows:(c,r,s)=>((r+Math.floor(s.b*2))%4===0?.95:((r+Math.floor(s.b*2))%4===1?.45:.08)),
   cols:(c,r,s)=>{const k=((c*7+Math.floor(s.b))%5);return k===0?.95:k===2?.62*hit(s.p):.08},
@@ -129,10 +131,10 @@ const hit=p=>Math.exp(-p*3.2),PAT={
   pairs:(c,r,s)=>rnd(c>>1,r,Math.floor(s.b)+50)<.42?.95*(.5+.5*hit(s.p*.8)):.07,
   word:(c,r,s,i)=>s.word.has(i)?.97:rnd(c,r,5)<.05?.10:.035
 };
-const COLOR={plain:()=>0,warm:(c,r)=>rnd(c,r,11)<.3?3:1,party:(c,r,s)=>{const k=rnd(c,r,Math.floor(s.b/2)+12);return k<.52?0:k<.68?2:k<.80?3:k<.92?6:5},red:(c,r)=>rnd(c,r,13)<.82?2:0,white:()=>4,cool:(c,r)=>rnd(c,r,14)<.5?5:7};
+const COLOR={plain:()=>0,warm:(c,r)=>rnd(c,r,11)<.3?3:1,party:(c,r,s)=>{const k=rnd(c,r,Math.floor(s.b/2)+12);return k<.52?0:k<.68?2:k<.80?3:k<.92?6:5},red:(c,r)=>rnd(c,r,13)<.82?2:0,white:()=>4,cool:(c,r)=>rnd(c,r,14)<.5?5:7,ink:(c,r,s)=>s.ink};
 function lights(s,dt,look){
   const f=PAT[look.pat]||PAT.all,g=COLOR[look.col]||COLOR.plain,up=1-Math.exp(-dt*(look.up||30)),dn=1-Math.exp(-dt*(look.down||11)),c0=Math.max(0,Math.floor(s.x0)),c1=Math.min(N-1,Math.ceil(s.x1)),r0=Math.max(0,Math.floor(s.y0)),r1=Math.min(N-1,Math.ceil(s.y1));let sum=[0,0,0],n=0;
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=r*N+c;let w=Math.min(1,f(c,r,s,i));if(s.touch){const x=c+.5-s.touch[0],y=(r+.5-s.touch[1])*1.1,q=x*x+y*y;if(q<16)w=Math.max(w,.95*Math.exp(-q/s.touch[3]))}if(w>lum[i]+.12)tint[i]=g(c,r,s);lum[i]+=(w-lum[i])*(w>lum[i]?up:dn);veil[i]=look.pat==='word'&&s.word.has(i)?1:cur[i];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=r*N+c;let w=Math.min(1,f(c,r,s,i));if(s.touch){const x=c+.5-s.touch[0],y=(r+.5-s.touch[1])*1.1,q=x*x+y*y;if(q<16)w=Math.max(w,.95*Math.exp(-q/s.touch[3]))}if(w>lum[i]+.12||look.col==='ink'&&s.word.has(i))tint[i]=g(c,r,s);lum[i]+=(w-lum[i])*(w>lum[i]?up:dn);veil[i]=look.pat==='word'&&s.word.has(i)?1:cur[i];
     const j=i*4;cells[j]=Math.min(255,lum[i]*255);cells[j+1]=tint[i];cells[j+2]=room[i]|(veil[i]<<4);cells[j+3]=lives[i];
     if(c>=c0&&c<=c1&&r>=r0&&r<=r1){const v=lum[i]*lum[i],q=tint[i]*3;sum[0]+=v*TINTS[q];sum[1]+=v*TINTS[q+1]*.82;sum[2]+=v*TINTS[q+2]*.6;n++}}
   // the light in the air: a blurred copy of the windows
@@ -149,12 +151,12 @@ let W=0,H=0,A=[.3,.6],sum=[0,0,0];
 const api={
   gap:.46,ratio:1,HC,HR,CW,CH,rnd,
   size(scale=1){const w=Math.max(2,Math.round(cv.clientWidth*scale)),h=Math.max(2,Math.round(cv.clientHeight*scale));if(w!==W||h!==H){W=cv.width=w;H=cv.height=h}const k=Math.sqrt(W/H);A=[.42*k,.42/k];api.tall=H/W>1},
-  word,get lost(){return gl.isContextLost()},
+  word,wide,can:c=>c in GLYPH,get lost(){return gl.isContextLost()},
   // s: {beat, p, L, M, H, since, n, t}   cam: {cols, x, y, yaw, pitch}   look: {pat, col, word, amb, snow, out, move}
   draw(s,cam,look,dt){
     if(gl.isContextLost())return;const vw=cam.cols*CW,dist=vw/2/A[0],vh=vw*H/W,cx=(HC+.5+cam.x)*CW,cy=HR*CH+1.5+cam.y*CH,ya=cam.yaw||0,pi=cam.pitch||0;
     const cy_=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi),R=[cy_,0,-sy, sy*sp,cp,cy_*sp, sy*cp,-sp,cy_*cp]; // columns: right, up, back
-    s={...s,b:s.beat,x0:(cx-vw/2)/CW,x1:(cx+vw/2)/CW,y0:(cy-vh/2)/CH,y1:(cy+vh/2)/CH,tall:vh/CH*.9,word:look.word?word(look.word):new Set(),reach:look.reach||2};
+    s={...s,b:s.beat,x0:(cx-vw/2)/CW,x1:(cx+vw/2)/CW,y0:(cy-vh/2)/CH,y1:(cy+vh/2)/CH,tall:vh/CH*.9,word:look.word?word(look.word,look.said):new Set(),ink:look.ink||0,reach:look.reach||2};
     api.m={R,p:[cx+R[6]*dist,cy+R[7]*dist,R[8]*dist]};if(s.touch)s.touch=[s.touch[0],s.touch[1],1,Math.max(.5,(cam.cols*.10)**2)];const a=lights(s,Math.min(.1,dt),look);for(let k=0;k<3;k++)sum[k]+=(a[k]-sum[k])*Math.min(1,dt*18);
     people(s.beat,hit(s.p),cam.cols<4.6);
     const g=look.move?fast:main;gl.viewport(0,0,W,H);gl.useProgram(g.p);const u=g.u;gl.uniform1i(u.uWall,0);gl.uniform1i(u.uMask,1);gl.uniform1i(u.uRoom,2);gl.uniform1i(u.uWho,3);gl.uniform1i(u.uCell,4);gl.uniform1i(u.uGlow,5);
