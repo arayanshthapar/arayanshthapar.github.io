@@ -147,7 +147,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #pic img{position:absolute;max-width:none;display:block}
 #pic .mid{-webkit-mask-image:linear-gradient(90deg,transparent .4%,#000 3%,#000 97%,transparent 99.6%);mask-image:linear-gradient(90deg,transparent .4%,#000 3%,#000 97%,transparent 99.6%)}
 .dark #pic{filter:brightness(.94) contrast(1.54) saturate(.5)}
-.ready #pic{visibility:hidden;transition:visibility 0s .7s} /* the drawing covers it from here on */
+.ready #pic{visibility:hidden;transition:visibility 0s 2.5s} /* the drawing covers it from here on */
 #tower{display:block;opacity:0;transition:opacity .5s;touch-action:none}
 .ready #tower{opacity:1}
 #hello>:is(#said,#shop,#disc,#tags,#flip,#scribe){position:absolute;z-index:2}
@@ -163,6 +163,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 @media(hover:hover){#tags a:hover span{opacity:1;background:var(--lamp);color:var(--ink)}}
 body:not([data-at=home]) #hello>:is(#tags,#shop,#disc),:is(.dark,.rushing,.gliding)>:is(#tags,#shop,#disc,#said){visibility:hidden;pointer-events:none}
 .gliding{pointer-events:none}
+.between{background:#0b0807}
+.between :is(#street,#hello){visibility:hidden}
 /* a line of mine on the building, and where it comes from */
 #said{right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 12px);text-decoration:none;opacity:0;transition:opacity .35s;pointer-events:none}
 #said.on{opacity:1;pointer-events:auto}
@@ -371,7 +373,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
   <input id="find" type="search" placeholder="Find a song" aria-label="Find a song" autocomplete="off" hidden>
   <ol id="rows"></ol>
 </dialog>
-<div id="street">
+<div id="street" role="region" aria-label="The café, from the street">
   <div id="view">
     <div id="look">
       <div id="world">
@@ -787,10 +789,10 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
 <dialog id="print" aria-label="Your picture"><img alt=""><div><button type="button" class="send">Send it</button><a download="off-the-record.jpg">Save it</a><button type="button" class="link">Copy the link</button><button type="button" class="shut">Close</button></div></dialog>
 <audio id="song" preload="none"></audio>
 
-<script src="show.js?1acfd7"></script>
+<script src="show.js?3539ba"></script>
 <script src="lights.js?3e8b66"></script>
 <script src="band.js?fc406a"></script>
-<script src="film.js?449703"></script>
+<script src="film.js?27fe34"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -1092,7 +1094,7 @@ function named(t){const s=tune_.firstElementChild;if(s.textContent!==t){s.textCo
 new ResizeObserver(roll_).observe(tune_);if(document.fonts)document.fonts.ready.then(roll_);
 function platter(id){if(!id)return;on=id;dress(deck,id)}
 function paint(){
-  const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(t.title);$('by').textContent=t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
+  const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(t.title);$('by').textContent=t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',t.title+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
   const picked_=ready&&!song.soft;for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',picked_&&LISTS[+(n.dataset.l||0)].tracks===TRACKS&&+n.dataset.t===cur);for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',picked_&&n.dataset.rec===t.rec);
   if(!calm.matches)for(const a of spins){if(yes&&!document.hidden)a.play();else a.pause()}sweep();
 }
@@ -1843,11 +1845,13 @@ function furnish(p){
 function enter_(p){ // gives back a promise: the picture of the room is here
   furnish(p);if(p.dataset.id==='jukebox')fetchLists().catch(()=>{});READ.enter(p);room.classList.remove('off');room.hidden=false;room.inert=false;pages.scrollTop=0;sizeRoom();READ.arrived(p);TOWER.key(false);runRoom(true);return Promise.race([$('bright').decode().catch(()=>{}),wait(1500)]);
 }
+const ripe=p=>{const i=new Image();i.src=ROOMS[p.dataset.room].pic+'.webp';return Promise.race([i.decode().catch(()=>{}),wait(1200)])}; // the picture of a room, unpacked before anybody goes in
 async function travel(from,to){
   const home=k=>k==='home'||k==='show'||k==='write',p=to.p;open=to.k==='room'?to.id:null;if(from.k!=='room'&&from.k!==to.k)goBack.k=from.k;body.dataset.at=to.k;hush();body.classList.remove('down');song.at(p?(/music|jukebox/.test(p.dataset.room)?'music':'room'):to.k);
   document.title=(p?name_(p)+' | ':to.k==='show'?'Light show | ':to.k==='cafe'?'The café | ':'')+'Off the Record';if(to.k==='home')fill_plate();plate_(to.k==='home'&&!shut_up);back.classList.toggle('off_',to.k==='home');back.inert=to.k==='home';street.inert=to.k!=='cafe';if(to.k!=='home')TOWER.light();if(to.k!=='home'&&!body.classList.contains('awake'))body.classList.add('awake');
   $('leave').textContent=goBack.k==='cafe'?'Back to the café':'Back to the building';if(to.k==='show'&&song.paused&&from.k!=='show')start();
-  if(from.k==='room'&&p){room.classList.add('away');await wait(300);READ.leave();const seen=enter_(p);room.classList.add('away');await seen;room.classList.remove('away');settle_(p);await wait(340)}
+  if(from.k==='room'&&p){ // along the dark corridor, never through the street
+    body.classList.add('between');try{room.classList.add('away');await Promise.all([wait(300),ripe(p)]);READ.leave();const seen=enter_(p);room.classList.add('away');await seen;room.classList.remove('away');settle_(p);await wait(360)}finally{body.classList.remove('between')}}
   else if(p){room.classList.add('away');const seen=enter_(p);if(home(from.k))await TOWER.into(p,seen);else{const a=link(to.id);if(a&&!calm.matches){street.classList.add('zoomed');world.style.transition='transform .95s cubic-bezier(.5,0,.75,.4)';world.style.transform=push(a,5)}await Promise.all([wait(430),seen]);room.classList.remove('away');await wait(360);run(false);world.style.transition='none';world.style.transform=''}settle_(p)}
   else if(from.k==='room'){READ.leave();aim.done=true;if(home(to.k))await TOWER.out(from.p,to.k);else{moveIn();run(true);const a=link(from.id);street.classList.add('zoomed');if(a&&!calm.matches){world.style.transition='none';world.style.transform=push(a,3);world.offsetWidth;world.style.transition='transform 1.05s cubic-bezier(.16,.7,.25,1)';world.style.transform=''}room.classList.add('away');await wait(360);street.classList.remove('zoomed')}runRoom(false);room.hidden=true;room.classList.remove('off')}
   else if(home(from.k)&&home(to.k))TOWER.stand(to.k);
