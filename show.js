@@ -27,6 +27,7 @@ void main(){
   vec3 A=texture(uA,q).rgb,C=texture(uC,q).rgb,R=texture(uB,q).rgb;
   if(uDet.z>0.){vec2 dm=(p-uDet.xy)/uDet.zw,e=min(dm,1.-dm);float k=smoothstep(0.,.03,min(e.x,e.y));if(k>0.){A=mix(A,texture(uE,dm).rgb,k);C=mix(C,texture(uH,dm).rgb,k);R=mix(R,texture(uI,dm).rgb,k);}} // a sharper picture of the café and the first windows, for when the camera is close
   if(uWide>.5){vec2 w=vec2(.5+(p.x-.5)*${(K.asp / K.wide).toFixed(5)},q.y);vec3 W=texture(uW,clamp(w,.001,.999)).rgb;A=mix(W,A,in0);C*=in0;R*=in0;}
+  if(p.y>1.)A*=exp(-(p.y-1.)*2.6); // past the bottom of the picture, the snow goes into the dark
   if(uNight>0.){float l=dot(A,vec3(.3,.55,.15));A*=mix(1.,smoothstep(.02,.62,l)*1.06,uNight);} // before anybody has touched the switch: only the lamps, the café and the snow
   vec2 n=vec2((p.x*2.-1.)*uK.z,1.-p.y*2.+uK.y)*uK.x;vec3 d=uR*n.x+uFr+uU*n.y;float dy=max(d.y,.001),t=-uPos.y/dy,zb=uPos.z+d.z*t;vec3 o;vec2 c;
   if(zb>=0.){
@@ -111,7 +112,7 @@ self.Lights = function () {
   const HUES = [[255, 92, 122], [92, 170, 255], [255, 208, 92]];
   /* mode: 'night' before the switch, 'show' while it plays, 'home' when it rests. S: the windows as film.js wants them, {on, col} */
   st.step = (h, dt, S, mode) => {
-    life += dt; const show = mode !== 'home'; if (mode !== was) { for (let i = 0; i < n; i++) wait[i] = show ? .05 + .5 * Math.random() : .3 + 5 * Math.random(); was = mode } st.rooms += ((show ? 0 : 1) - st.rooms) * Math.min(1, dt * (show ? 3.2 : 1.4));
+    life += dt; const show = mode !== 'home'; if (mode !== was) { for (let i = 0; i < n; i++) wait[i] = show ? .05 + .5 * Math.random() : bright[i] || keep[i] ? .35 : .6 + 5 * Math.random(); was = mode } st.rooms += ((show ? 0 : 1) - st.rooms) * Math.min(1, dt * (show ? 3.2 : 1.4));
     if (!show && (next -= dt) < 0) { next = .5 + 1.6 * Math.random(); const c = Math.floor(Math.random() * COLS), r = Math.floor(Math.random() * floors(c)); to[r * COLS + c] = to[r * COLS + c] ? 0 : Math.random() < .6 ? .75 + .25 * Math.random() : 0 } // when nothing plays, people come home and go to bed
     for (let i = 0; i < n; i++) {
       const k = i * 3; if ((wait[i] -= dt) <= 0) { const y = show ? 0 : 1; room[i] = Math.abs(y - room[i]) < .02 ? y : room[i] + (y - room[i]) * Math.min(1, dt * 22) } touch[i] = Math.max(0, touch[i] - dt * (show ? .9 : .45)); warm[i] += ((show ? 0 : keep[i] || (bright[i] ? 0 : to[i])) - warm[i]) * Math.min(1, dt * (show ? 6 : 3));
