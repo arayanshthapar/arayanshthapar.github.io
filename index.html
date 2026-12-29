@@ -62,6 +62,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 .lit:hover span,.lit:focus-visible span,.lit.called span{background:var(--lamp);color:var(--ink)}
 .lit.called img{animation:called .9s ease-in-out infinite alternate}
 .lit:focus-visible{outline-offset:2px}
+.many .lit:not(.called,:hover,:focus-visible) span{opacity:0}
 .again img{animation:on 1.5s both}
 @keyframes on{0%,48%{opacity:0}51%{opacity:.9}55%{opacity:.1}63%{opacity:.75}67%{opacity:.4}76%,100%{opacity:1}}
 @keyframes called{from{filter:brightness(1)}to{filter:brightness(1.45)}}
@@ -157,6 +158,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #room[data-room=neon]{--dark:#05040c;--btn:#ff6db6;--wash:linear-gradient(96deg,rgba(26,16,96,.52),rgba(84,28,140,.24) 52%,rgba(255,60,160,.30));--vig:radial-gradient(120% 120% at 82% 42%,rgba(5,4,12,0) 42%,rgba(5,4,12,.42) 100%)}
 #room[data-room=music]{--dark:#0b0404;--btn:#ff6a59;--wash:linear-gradient(96deg,rgba(56,18,10,.40),rgba(80,20,14,.14) 50%,rgba(255,70,46,.24));--vig:none}
 #room[data-room=jukebox]{--dark:#120805;--btn:#ffb45e;--wash:linear-gradient(96deg,rgba(66,30,10,.36),rgba(90,40,14,.10) 48%,rgba(255,176,96,.22));--vig:none}
+#room[data-room=party]{--dark:#0d0610;--btn:#ff8ac6;--wash:linear-gradient(96deg,rgba(50,16,70,.42),rgba(90,24,110,.18) 50%,rgba(255,80,190,.24))}
+#room[data-room=stars]{--dark:#070c16;--btn:#ffe2a4;--wash:linear-gradient(96deg,rgba(18,34,74,.44),rgba(30,52,96,.16) 50%,rgba(255,226,164,.20))}
 #room[hidden]{display:none}
 #room.away{opacity:0;pointer-events:none}
 #pages{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;outline:0}
@@ -485,6 +488,14 @@ const ROOMS={
   bed:{pic:'room',light:'Turn off the lamp',end:'Get out of bed',spot:[72.5,37,16,35]},
   train:{pic:'train',light:'Turn off the reading light',end:'Get off the train',spot:[89.4,33,7.2,19]},
   neon:{pic:'neon',light:'Switch off the neon',end:'Go write yours',spot:[70.2,10.6,19.6,42]},
+  library:{pic:'flat-library',light:'Turn off the lamp',end:'Close the book',spot:[79.9,54,6.4,11],flat:1},
+  desk:{pic:'flat-desk',light:'Turn off the desk lamp',end:'Put the pen down',spot:[81.7,50.5,6.2,12.5],flat:1},
+  stars:{pic:'flat-stars',light:'Switch off the moon',end:'Go to sleep',spot:[84.4,30,6.4,9.8],flat:1},
+  kitchen:{pic:'flat-kitchen',light:'Turn off the light',end:'Wash your cup',spot:[79.4,33.5,7.4,8.5],flat:1},
+  plants:{pic:'flat-plants',light:'Turn off the lamp',end:'Water the plants',spot:[84.4,42.5,6.6,11.5],flat:1},
+  christmas:{pic:'flat-christmas',light:'Switch off the tree',end:'Put out the fire',spot:[82,34,13.5,30],flat:1},
+  studio:{pic:'flat-studio',light:'Turn off the lights',end:'Wash the brushes',spot:[82,28.5,8,8.5],flat:1},
+  party:{pic:'flat-party',light:'Stop the ball',end:'Go home',spot:[72.6,28.5,7.4,11],flat:1},
   music:{pic:'music',light:'Back to the street',end:'Back to the street',spot:[40.9,3.6,9.1,7.3]},
   jukebox:{pic:'juke',light:'Back to the street',end:'Back to the street',spot:[39.6,8.9,11.5,10.9]}
 };
@@ -1110,8 +1121,31 @@ look.addEventListener('scroll',()=>{if(look.scrollTop)look.scrollTop=0;if(talk)p
 // someone is already on the way in, someone is on the way out, and someone is passing by
 add('redcoat','in',1,.42);add('guitar','out',1).y=-1.6;add('student','by',-1,.80);add('robot','by',1,.16);
 const ro=new ResizeObserver(()=>{aim();size()});ro.observe(view);const rr=new ResizeObserver(sizeRoom);rr.observe(wall);aim();size();route();if(!open)run(true);
+/* ---------- new pieces: a file called pieces/4.md, then 5.md, and so on. Each one turns on the next dark window by itself ---------- */
+const SPARE=[[65.39,15.79],[73,34.78],[32.81,13.06],[24.07,32.28],[49.55,33.58],[57.58,15.14],[41.3,13.77],[65.39,34.4],[32.81,32.73],[73,16.43],[24.07,12.33]].map(([x,y])=>SCENE.dark.find(d=>d[0]===x&&d[1]===y)).filter(Boolean);
+function typeset(t){ // **bold**, *italic* and [links](https://...) are all it knows
+  const out=[],re=/\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(((?:https?:\/\/|#|mailto:)[^)\s]+)\)/g;let i=0,m;while(m=re.exec(t)){if(m.index>i)out.push(t.slice(i,m.index));out.push(m[1]?el('b',{textContent:m[1]}):m[2]?el('i',{textContent:m[2]}):go(m[3],m[4]));i=re.lastIndex}if(i<t.length)out.push(t.slice(i));return out;
+}
+function unfold(text){ // the file: a few "name: value" lines, a line of dashes, the piece, and after another line of dashes the sources
+  const L=text.replace(/\r/g,'').replace(/^\uFEFF/,'').trim().split('\n'),h={};let i=0;if(/^-{3,}\s*$/.test(L[0]))i++;for(;i<L.length;i++){if(/^-{3,}\s*$/.test(L[i])){i++;break}const m=L[i].match(/^(\w+)\s*:\s*(.*)$/);if(m)h[m[1].toLowerCase()]=m[2].trim();else if(L[i].trim())break}
+  const [body,...src]=L.slice(i).join('\n').split(/\n-{3,}\s*\n/),para=s=>s.split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);return{h,body:para(body||''),src:para(src.join('\n\n'))};
+}
+function hang(text,n){
+  const {h,body,src}=unfold(text);if(!h.title||!body.length)return;let id=n==='draft'?'draft':h.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'piece-'+n;if(pieces.some(p=>p.dataset.id===id))id+='-'+n;
+  const a=el('article',{hidden:true}),room_=ROOMS[h.room]&&!/music|jukebox/.test(h.room)?h.room:'desk',win=SPARE.shift();Object.assign(a.dataset,{id,room:room_,title:h.title});
+  a.append(el('h2',{tabIndex:-1,textContent:h.title}),el('time',{textContent:h.date||''}),...body.map(p=>el('p',{},...typeset(p))));if(src.length)a.append(el('div',{className:'src'},el('h3',{textContent:'Sources'}),...src.map(p=>el('p',{},...typeset(p)))));
+  $('paper').prepend(a);pieces.unshift(a);document.querySelector('#guide .list').prepend(go(h.title,'#'+id));document.body.classList.toggle('many',pieces.filter(p=>!/music|jukebox/.test(p.dataset.room)).length>5);
+  if(win){ // the same lamp light as MORE., in the next dark window
+    const [x,y,w,hh]=win,[X,Y,W,H,lx,ly,lw,lh]=WIN['2-5'],k=el('a',{className:'lit',href:'#'+id}),i=new Image();i.src='light-2-5.webp';i.alt='';i.style.cssText=`left:${(lx-X)/W*100}%;top:${(ly-Y)/H*100}%;width:${lw/W*100}%;height:${lh/H*100}%`;k.append(i,el('span',{textContent:h.title}));k.setAttribute('aria-label','Go in and read '+h.title);k.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${hh}%`;
+    for(const e of world.querySelectorAll('.empty'))if(Math.abs(parseFloat(e.style.left)-x)<.01&&Math.abs(parseFloat(e.style.top)-y)<.01)e.remove();world.append(k)}
+  if(location.hash==='#'+id)route();
+}
+(async()=>{ // look for the next number until there isn't one
+  if(location.search.includes('draft'))try{const d=JSON.parse(localStorage.getItem('otr.draft'));if(d)hang(d,'draft')}catch(e){}
+  for(let n=4;n<80;n++){let t='';try{const r=await fetch(`pieces/${n}.md`,{cache:'no-cache'});if(!r.ok)break;t=await r.text()}catch(e){break}if(/^\s*</.test(t))break;hang(t,n)}
+})();
 if(document.fonts)document.fonts.load('40px "Reenie Beanie"','bored?').then(()=>{if(room.dataset.room==='train'&&!room.hidden)breathe()}).catch(()=>{});
-addEventListener('load',()=>setTimeout(()=>{for(const r in ROOMS)for(const s of['','-off'])new Image().src=ROOMS[r].pic+s+'.webp'},900));
+addEventListener('load',()=>setTimeout(()=>{for(const r in ROOMS)if(!ROOMS[r].flat||pieces.some(p=>p.dataset.room===r))for(const s of['','-off'])new Image().src=ROOMS[r].pic+s+'.webp'},900));
 }
 </script>
 </body>
