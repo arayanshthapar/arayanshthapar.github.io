@@ -408,11 +408,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 .card_ i{font-style:normal;font-weight:400;font-size:15px;color:#4a3420}
 .knob_{position:relative;width:40px;height:40px;background:url(bell-off.webp?8d6fdc) center/100%;border-radius:50%;transition:transform .12s}
 .knob_::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(bell-on.webp?8d6fdc) center/100%;box-shadow:0 0 16px 3px rgba(255,170,70,.75);opacity:0;transition:opacity .16s}
-#bells :is(a,button):is(:hover,:focus-visible) .knob_::after,#bells .now_ .knob_::after{opacity:1}
+#bells :is(a,button):focus-visible .knob_::after,#bells .now_ .knob_::after{opacity:1}
+@media(hover:hover){#bells :is(a,button):hover .knob_::after{opacity:1}}
 #bells :is(a,button):active .knob_{transform:scale(.93)}
 #bells :is(a,button):active .knob_::after{opacity:1}
 #bells :is(a,button):focus-visible{outline:3px solid #241302;outline-offset:1px}
-.first #bells .knob_::after{animation:ring_ .5s calc(var(--i)*95ms + .45s) both}
+.first #bells .knob_::after{animation:ring_ .5s calc(var(--i)*95ms + .45s) backwards}
 @keyframes ring_{0%,100%{opacity:0}30%,60%{opacity:1}}
 #tease_{margin:6px 10px -2px;font-size:15px;line-height:1.3;font-weight:700;text-align:center;text-shadow:0 1px 0 rgba(255,232,180,.6)}
 @media(max-width:374px){#bells{column-gap:6px}#bells li:not(.wide_) :is(a,button){grid-template-columns:minmax(0,1fr) 30px;gap:4px;font-size:14.5px}#bells li:not(.wide_) .knob_{width:30px;height:30px}#bells .card_ i{font-size:14px}}
@@ -421,6 +422,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 @media(min-aspect-ratio:5/4){#bell{left:auto;right:max(18px,2.6vw);bottom:auto;top:50%;transform:translateY(-50%);animation-name:bellw_;width:min(420px,46%)}@keyframes bellw_{from{transform:translate(calc(100% + 60px),-50%)}to{transform:translate(0,-50%)}}#bells{gap:8px 12px}#tease_{margin-top:9px}}
 @media(prefers-reduced-motion:reduce){#bell{animation:none}.first #bells .knob_::after{animation:none}}
 @media(max-width:384px){#ways{gap:5px}#ways button{font-size:14px;padding-left:.5em;padding-right:.5em}}
+
+/* whose music this is, and a way to stop it */
+#hum_{display:none}
+.hall #hum_{position:absolute;left:50%;bottom:calc(100% + 1px);transform:translateX(-50%);display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;min-height:44px;padding:4px 14px 0;border:0;background:none;color:var(--snow);font:700 15px/1.2 var(--type);cursor:pointer;text-shadow:0 1px 3px #04060c,0 0 10px #04060c,0 0 20px #04060c}
+#hum_ svg{width:19px;height:19px;margin-top:-4px;fill:currentColor;filter:drop-shadow(0 0 5px #04060c)}
+@media(hover:hover){#hum_:hover{color:var(--lamp)}}
+#hum_:focus-visible{outline:2px solid var(--lamp);outline-offset:-4px}
+.playing #hum_ .go_,body:not(.playing) #hum_ .stop_{display:none}
+@media(min-aspect-ratio:5/4){.hall #hum_{bottom:auto;top:calc(100% + 8px)}}
+@media(min-aspect-ratio:5/4) and (max-height:620px){.hall #hum_{top:calc(100% - 20px);bottom:auto;left:auto;right:calc(100% + 6px);transform:none}}
 </style>
 <section id="hello" class="dark" aria-label="The building, at night" hidden>
   <div id="pic" aria-hidden="true"></div>
@@ -445,6 +456,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
     <div class="cap_"><h2>Where to?</h2><button id="bellx" type="button">Close</button></div>
     <ol id="bells"></ol>
     <p id="tease_"></p>
+    <button id="hum_" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop_" d="M6 5h4.4v14H6zM13.6 5H18v14h-4.4z"/><path class="go_" d="M7 4.5v15l12-7.5z"/></svg><span>Music: Studio Guimard</span></button>
   </nav>
   <form id="scribe" hidden>
     <label for="line_">Type anything. The building writes it.</label>
@@ -928,7 +940,8 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
 
 <script src="show.js?f9ce81"></script>
 <script src="lights.js?ba558d"></script>
-<script src="film.js?16005e"></script>
+<script src="band.js?6e6d27"></script>
+<script src="film.js?41a076"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -1135,7 +1148,7 @@ world.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')world.style.
 
 /* ---------- the music: a record on the street, a shelf of them behind the front door ---------- */
 const deck=$('deck'),arm=$('arm'),slip=$('slip'),hand=$('hand'),yt=id=>'https://www.youtube.com/watch?v='+id;
-const tape=$('song'),song={off(){},far:false,blind:false,use(t,u){tape.src=u},get paused(){return tape.paused},play:()=>tape.play(),pause:()=>tape.pause(),get duration(){return tape.duration},get currentTime(){return tape.currentTime},set currentTime(t){tape.currentTime=t},get seekable(){return tape.seekable},set src(u){tape.src=u},addEventListener:(...a)=>tape.addEventListener(...a)};
+const tape=$('song'),song={off(){},far:false,blind:false,use(t,u){tape.loop=!!t.hall;try{tape.volume=1}catch(e){}tape.src=u},get paused(){return tape.paused},play:()=>tape.play(),pause:()=>tape.pause(),get duration(){return tape.duration},get currentTime(){return tape.currentTime},set currentTime(t){tape.currentTime=t},get seekable(){return tape.seekable},set src(u){tape.src=u},addEventListener:(...a)=>tape.addEventListener(...a)};
 const MINE=RECORDS.flatMap(r=>r.tracks.map(t=>({title:t[0],file:t[3],by:r.by||(r.tracks.length>1&&r.title!==t[0]?'from '+r.title:'')||r.note||'',rec:r.id})));let TRACKS=MINE; // what plays now: my songs, or one of my playlists
 let cur=0,on=null,ready=false,trips=0,flying=0;
 const spins=[...document.querySelectorAll('.disc')].map(d=>d.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity}));for(const s of spins){s.playbackRate=.14;if(calm.matches)s.pause()}
@@ -1173,10 +1186,10 @@ async function start(){ // the file goes straight to the speaker: no filters, no
 function play(i,by){ // by: 'hand' when somebody has just put the record down
   const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec;if(id&&!same&&by!=='hand')fly(id);paint();start();
 }
-const own=()=>{if(TRACKS!==MINE){TRACKS=MINE;list=0;cur=0;ready=false;tell_()}},toggle=()=>{if(on&&TRACKS[cur].rec&&TRACKS[cur].rec!==on)return play(cur);song.paused?start():song.pause()},skip=n=>{if(body.classList.contains('started'))play(cur+n);else{put(cur+n);platter(TRACKS[cur].rec);paint()}};
+const own=()=>{if(TRACKS!==MINE){TRACKS=MINE;list=0;cur=0;ready=false;tell_()}},toggle=()=>{if(on&&TRACKS[cur].rec&&TRACKS[cur].rec!==on)return play(cur);song.paused?start():song.pause()},skip=n=>{if(TRACKS[cur].hall){own();n=n>0?0:-1}if(body.classList.contains('started'))play(cur+n);else{put(cur+n);platter(TRACKS[cur].rec);paint()}};
 function platter(id){if(!id)return;on=id;dress(deck,id)}
 function paint(){
-  const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);$('now').textContent=t.title;$('by').textContent=t.by||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);sign.title=word;if(navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.clip?t.by:'Off the Record'});
+  const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);$('now').textContent=t.title;$('by').textContent=t.by||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);sign.title=word;if(navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.clip||t.hall?t.by:'Off the Record'});
   const lit=yes||body.classList.contains('started');for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',lit&&TRACKS===MINE&&+n.dataset.t===cur&&on===t.rec);for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',lit&&TRACKS===MINE&&n.dataset.rec===on);
   if(!calm.matches)for(const a of spins)a.updatePlaybackRate(yes?1:.14);sweep();
 }
@@ -1295,7 +1308,7 @@ const TOWER=(()=>{
 /* ---------- the song's pulse: every song has a map of its beats, bars and drops, so the lights follow it on any device ---------- */
 const maps={},heart={t:0,w:0,beat:0,p:1,L:0,M:0,H:0,since:9,n:0,v:0,on:false,gap:.5,bar:0,k:0,lv:0,sect:0,dark:false,first:false,grow:0};
 const before=(a,t,f=x=>x)=>{let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;f(a[m])<=t?lo=m+1:hi=m}return lo-1};
-const unpack=j=>{let t=0;const e=s=>typeof s==='string'?Float32Array.from(s,c=>parseInt(c,36)/35):s;return{b:j.b.map(x=>(t+=x)/100),hits:j.n.map(([a,v])=>[a/100,v]),one:j.one,bars:j.bars,lv:[...j.lv].map(Number),drops:j.drops,l:e(j.l),m:e(j.m),h:e(j.h),vo:j.v?e(j.v):null,dark:j.dark}};
+const unpack=j=>{let t=0;const e=s=>typeof s==='string'?Float32Array.from(s,c=>parseInt(c,36)/35):s;return{b:j.b.map(x=>(t+=x)/100),hits:j.n.map(([a,v])=>[a/100,v]),one:j.one,bars:j.bars,lv:[...j.lv].map(Number),drops:j.drops,l:e(j.l),m:e(j.m),h:e(j.h),vo:j.v?e(j.v):null,dark:j.dark,score:j.score,len:j.len}};
 let ears=null,asked=0;const waiting={};
 async function study(f){ // a song from a playlist: fetch it once, keep it to play from, and listen to it all in the background
   const r=await fetch(f);if(!r.ok)throw r;const buf=await r.arrayBuffer();if(!kept[f]){kept[f]=URL.createObjectURL(new Blob([buf],{type:'audio/mp4'}));order.push(f);while(order.length>5){const o=order.shift();if(o!==TRACKS[cur].file){URL.revokeObjectURL(kept[o]);delete kept[o]}else order.push(o)}}
@@ -1333,7 +1346,7 @@ const raise=()=>coming??=(async()=>{ // the same picture, with a light in every 
   hang_();const a=[...pic_.children].find(i=>i.src.includes('main-')),w=pic_.wide?[...pic_.children].find(i=>i.src.includes('wide-')):null;await Promise.all([a,w].filter(Boolean).map(shown_));let cv=$('tower');if(raise.used){const n=cv.cloneNode();cv.replaceWith(n);cv=n}raise.used=true;
   const x=Building(cv,{a,w});cv.addEventListener('webglcontextlost',e=>{e.preventDefault();coming=null;B=null;if(on_)setTimeout(raise,500)});sharp=Math.min(devicePixelRatio||1,2);x.size(sharp);try{await document.fonts.load('100px Anton')}catch(e){}B=x;film=self.Film(x);film.spec.open=openAt;planned='';label();hello.classList.add('ready');
   const p=photo('main-panes'),r=photo('main-rooms');shown_(r).then(()=>x.late('rooms',r)).catch(()=>{});await shown_(p);x.late('panes',p);x.full=true;
-  fetch('dance.json').then(q=>q.json()).then(j=>film.crowd(j)).catch(()=>{});const c=['night','panes','rooms'].map(k=>photo('cafe-'+k));Promise.all(c.map(shown_)).then(()=>x.close(CLOSE,...c)).catch(()=>{});return x;
+  fetch('dance.json').then(q=>q.json()).then(j=>film.crowd(j)).catch(()=>{});const c=['night','panes','rooms'].map(k=>photo('cafe-'+k));Promise.all(c.map(shown_)).then(()=>x.close(CLOSE,...c)).catch(()=>{});if(!navigator.connection?.saveData)setTimeout(fetch_,900);return x;
 })().catch(e=>{coming=null;console.warn(e);return null});
 const reading=()=>pieces.filter(p=>!/music|jukebox/.test(p.dataset.room));
 function cells(){let k=0;return reading().slice().reverse().map(p=>({p,at:SPOTS[p.dataset.id]||MORE_[k++%MORE_.length]}))}
@@ -1357,10 +1370,11 @@ function hello_(){ // half a beat to a word, so it is all said before the music 
   return{a:D,w,cols,rows:9,n:rows,most,top:rows>6?8:rows>3?7:6,z:STOP-.06};
 }
 let opening=false;function dress_(T,W,H){ // plan the whole song: first with what is known, then again when its beats have been found
+  if(T.hall){const m=maps[T.file]?.ready,id='hall|'+gift;if(!m||planned===id)return;planned=id;const o=hello_(),P=(t,go)=>({t,go});film.hall({id,m,W,H,hello:o,cam:gift?['type',Math.max(9,o.most),o.n,o.top]:null,names:reading().slice(0,3).map(p=>P(p.dataset.title,p.dataset.id)),places:[P('Cafe','cafe'),P('Music','music'),P('Write on it','write')],quotes:quotes()});return}
   if((opening||thanks)&&!intro&&mode==='live'&&(T!==MINE[0]||!song.paused&&song.currentTime>0&&song.currentTime<FROM-1.5))opening=thanks=false;const F=W/H<.8?'t':W/H<1.25?'m':'w',m=maps[T.file]?.ready,id=[T.file,F,!!m,opening,thanks].join('|');if(planned===id)return;planned=id;const go=L=>{if(planned!==id||!film)return;const hi=opening?hello_():null;if(hi)L=L.filter(l=>l.a>(hi.party||hi.z+.2));film.write({key:key_(T),id,title:T.title,m,lines:L,quotes:quotes(),info:INFO(),dur:song.duration||200,W,H,hello:hi})};go([]);lyrics(T).then(go);
 }
 function turn(ms){
-  tf=requestAnimationFrame(turn);const dt=Math.min(.1,(ms-tw_)/1000||.016),t=ms/1000;tw_=ms;if(!B||B.lost())return;const h=listen(ms),T=TRACKS[cur],W=hello.clientWidth,H=hello.clientHeight,q={t,W,H,calm:calm.matches,h,at:h.t};let S,m='show';
+  tf=requestAnimationFrame(turn);const dt=Math.min(.1,(ms-tw_)/1000||.016),t=ms/1000;tw_=ms;if(!B||B.lost())return;const h=listen(ms),T=TRACKS[cur],W=hello.clientWidth,H=hello.clientHeight,q={t,W,H,calm:calm.matches,h,at:h.t};let S,m='show';if(T.hall){const n=maps[T.file]?.ready?.len||41;if(h.t<lapT-5)lap++;lapT=h.t;q.at=h.t+(lap<4?lap:2+lap%2)*n}turn.at=q.at;if(h.on)soon=0;
   if(++frames>14){slow=slow*.92+dt*.08;if(slow>.030&&sharp>.8&&frames%30===0){sharp*=.82;B.size(sharp);slow=.016}}
   if(intro){since+=dt;if(mode==='live'){if(song.paused||song.currentTime<FROM-.4){clock+=dt;feel(clock,maps[MINE[0].file]?.ready);h.on=true}else clock=h.t;q.at=h.t}if(!song.paused&&h.t>STOP-.26)try{tape.volume=Math.max(0,Math.min(1,(STOP-h.t)/.26))}catch(e){}if(mode==='live'&&q.at>=STOP-.012||since>=6.9)finish_(t)}
   if(finger&&mode!=='dark'){const f=B.cellAt(finger[0],finger[1],W,H);lights_.touch(f[0],f[1],h.on?1:.9)}
@@ -1371,38 +1385,51 @@ function turn(ms){
     const heard=!song.paused&&song.currentTime>FROM-.4?song.currentTime-FROM:null;wait_+=dt;if(!B.full||heard===null&&wait_<(intro?LEAD+.5:3.2))ru=Math.min(ru+dt,LEAD-.6);else if(heard===null)ru+=dt;else ru+=Math.max(.3*dt,Math.min(2.4*dt,heard-ru));
     S=film.rush({...q,u:ru,D:LEAD,gold:thanks});if(ru>=LEAD){mode='live';burst=0;clock=FROM+LEAD;hello.classList.remove('rushing');if(!intro)setTimeout(()=>{if(mode==='live')wake()},2600)}m='show'}
   else if(mode==='note'){S=film.noted(q)}
-  else if(h.on||intro||burst<1.6&&!song.paused){if(!film.plan)return;if(lastMode!=='s')lastMode='s';S=film.show(q);if(burst<1.6){burst+=dt;film.burst(S,burst,q.calm)}}
-  else{if(lastMode!=='h'){lastMode='h';film.quiet();film.go(t,q.calm?0:1.1)}S=film.home({...q,quotes:quotes(),still:!hello.classList.contains('resting')});m='home'}
+  else if((h.on||intro||burst<1.6&&!song.paused)&&(!T.hall||film.plan?.hall)){if(!film.plan)return;if(lastMode!=='s')lastMode='s';S=film.show(q);if(burst<1.6){burst+=dt;film.burst(S,burst,q.calm)}}
+  else{if(lastMode!=='h'){lastMode='h';film.quiet();film.go(t,q.calm?0:1.1)}S=film.home({...q,quotes:quotes(),still:!hello.classList.contains('resting')});m=soon?'show':'home'}
   if(mode==='note')lastMode='n';
-  const L=lights_.step(cue(h),dt,S,m);caption(mode==='live'&&!dive&&m==='show'?S.said:null);if(m==='home'){const id=S.said?.id||'';if(turn.tag!==id){turn.tag=id;for(const a of[...tags.children,...$('bells').querySelectorAll('a')])a.classList.toggle('now_',a.hash==='#'+id)}}B.draw(L,{view:S.view,mask:S.mask,dan:S.dan,night:S.night,dim:S.dim,bloom:S.bloom,t,snow:q.calm?0:1,hit:L.hit});
+  const L=lights_.step(cue(h),dt,S,m);caption(mode==='live'&&!dive&&!belled&&m==='show'?S.said:null);const id_=mode==='live'&&!dive&&(m==='show'&&S.tag||S.said?.id)||'';if(turn.tag!==id_){turn.tag=id_;for(const a of tags.children)a.classList.toggle('now_',a.hash==='#'+id_);for(const n of $('bells').querySelectorAll('[data-go]'))n.classList.toggle('now_',n.dataset.go===id_)}B.draw(L,{view:S.view,mask:S.mask,dan:S.dan,night:S.night,dim:S.dim,bloom:S.bloom,t,snow:q.calm?0:1,hit:L.hit});
   if(h.on&&!quiet_&&mode==='live')hush_();
 }
 /* the switch */
 const mark_=()=>{const m=maps[MINE[0].file]?.ready,n=thanks?8:7;if(!m||!m.drops.length)return;const D=m.b[m.bars[m.drops[0]]],i=before(m.b,D+.02);FROM=m.b[Math.max(0,i-n)];LEAD=D-FROM;STOP=m.b[i+8]??D+3.45},source_=()=>{const f=MINE[0].file;return(kept[f]||f)+'#t='+FROM.toFixed(2)};
 function flip(){ // the light climbs, and the song starts just before it drops
-  if(mode!=='dark')return;mark_();intro=!thanks;since=0;mode='rush';ru=wait_=0;opening=true;hello.classList.remove('dark');hello.classList.add('rushing');hello.classList.toggle('first',intro);$('switch').setAttribute('aria-checked','true');try{navigator.vibrate?.(18)}catch(e){}raise();
-  own();cur=0;ready=true;if(!tape.src.endsWith(source_().replace(/^.*\//,'')))song.use(MINE[0],source_());const fix=()=>{if(Math.abs(tape.currentTime-FROM)>1.2&&tape.currentTime<FROM-.5)try{tape.currentTime=FROM}catch(e){}};tape.addEventListener('loadedmetadata',fix,{once:true});tape.addEventListener('playing',fix,{once:true});hello.classList.remove('idle');start();if(intro){clearTimeout(over_);over_=setTimeout(()=>{if(intro)finish_(performance.now()/1000)},7600)}
+  if(mode!=='dark')return;mark_();intro=!thanks;since=0;mode='rush';ru=wait_=0;opening=true;hello.classList.remove('dark');hello.classList.add('rushing');hello.classList.toggle('first',intro);$('switch').setAttribute('aria-checked','true');try{navigator.vibrate?.(18)}catch(e){}raise();soon=0;clearTimeout(hall_.t);if(intro)fetch_();
+  own();cur=0;ready=true;if(!tape.src.endsWith(source_().replace(/^.*\//,'')))song.use(MINE[0],source_());const fix=()=>{if(!(intro||thanks))return;if(Math.abs(tape.currentTime-FROM)>1.2&&tape.currentTime<FROM-.5)try{tape.currentTime=FROM}catch(e){}};tape.addEventListener('loadedmetadata',fix,{once:true});tape.addEventListener('playing',fix,{once:true});hello.classList.remove('idle');start();if(intro){clearTimeout(over_);over_=setTimeout(()=>{if(intro)finish_(performance.now()/1000)},7600)}
 }
 function finish_(t){ // the music stops on the beat, the lights go down, the words stay up, and this is where to go
-  const o=film?hello_():null,at=mode==='live'?(song.paused?clock:heart.t):FROM+LEAD;intro=opening=false;clearTimeout(over_);song.pause();heart.on=false;try{tape.volume=1}catch(e){}burst=9;mode='live';lastMode='h';hello.classList.remove('rushing');if(!film){bell_(true,true);return}
+  const o=film?hello_():null,at=mode==='live'?(song.paused?clock:heart.t):FROM+LEAD;intro=opening=false;clearTimeout(over_);song.pause();heart.on=false;try{tape.volume=1}catch(e){}burst=9;mode='live';lastMode='h';hello.classList.remove('rushing');if(!film){bell_(true,true);return}hall_();
   film.hold({w:o.w.map(([x,s])=>[t+Math.max(-9,x-at),s]),cols:o.cols,top:o.top,z:gift?1e9:t+Math.max(0,o.w[o.w.length-1][0]-at)+6.5,cam:gift?['type',Math.max(9,o.most),o.n,o.top]:null},t);bell_(true);
 }
+/* ---- after the opening: a groove to choose by, played at Studio Guimard. It goes round until somebody goes somewhere */
+const HALL={title:'If Radiohead lived in the 70\u2019s',by:'Studio Guimard',file:'songs/hall.m4a',hall:true},inHall=()=>TRACKS[cur]===HALL;let soon=0,lap=0,lapT=0;
+function fetch_(){whole(HALL.file).catch(()=>{});chart(HALL.file)}
+function hall_(){ // one beat of dark, and then it starts
+  soon=1;lap=lapT=0;planned='';TRACKS=[HALL];cur=0;list=-1;ready=true;song.use(HALL,kept[HALL.file]||HALL.file);chart(HALL.file);tell_();clearTimeout(hall_.t);
+  hall_.t=setTimeout(()=>{if(!inHall())return;hall_.t=setTimeout(()=>soon=0,4000);if(document.hidden){hall_.back=true;return}song.play().catch(e=>{if(inHall()&&e?.name!=='AbortError')mine__()})},300);
+}
+function mine__(play_){ // my own songs again, from where the opening left them
+  soon=0;clearTimeout(hall_.t);hall_.back=false;if(!inHall())return;song.pause();own();const f=MINE[0].file,t=STOP,put_=()=>{if(TRACKS[cur]===MINE[0]&&Math.abs(tape.currentTime-t)>1.2&&tape.currentTime<1)try{tape.currentTime=t}catch(e){}};planned='';tape.preload='metadata';song.use(MINE[0],(kept[f]||f)+'#t='+t.toFixed(2));ready=true;tape.addEventListener('loadedmetadata',put_,{once:true});paint();if(play_){film?.hold(null,now_());soon=1;hall_.t=setTimeout(()=>soon=0,4000);start()}
+}
+function leave_(){ // the door closes behind them, and the music with it
+  if(!inHall()){soon=0;return}if(song.paused){mine__();return}const t0=performance.now(),f=()=>{if(!inHall()||song.paused){try{tape.volume=1}catch(e){}if(inHall())mine__();return}const u=(performance.now()-t0)/900;if(u>=1){mine__();return}try{tape.volume=(1-u)**1.5}catch(e){}setTimeout(f,30)};f();
+}
 /* ---- where to go: the buzzer by the door */
-const now_=()=>performance.now()/1000,recam=(d=1.1)=>film?.go(mode==='live'&&!song.paused?heart.t:now_(),calm.matches?0:d);
+const now_=()=>performance.now()/1000,recam=(d=1.1)=>film?.go(mode==='live'&&!song.paused?turn.at:now_(),calm.matches?0:d);
 function room_(){const[W,H]=size_();if(film)film.inset=belled?(W/H>=1.25?[Math.min(W*.6,bell.offsetWidth+Math.max(18,W*.026)*1.6),0]:[0,Math.min(H*.7,bell.offsetHeight+6)]):[0,0]} // what is left of the screen for the building
 function bell_(on,still){
   if(on===belled)return;belled=on;hello.classList.toggle('ringing',on);if(on){places_();bell.hidden=false;bell.classList.remove('off_')}else{hello.classList.remove('first');bell.classList.add('off_');setTimeout(()=>{if(!belled)bell.hidden=true},230)}
   room_();if(!still)recam();if(on)bell.focus({preventScroll:true});else if(B&&on_)label();
 }
 function places_(){ // everything I have written, then everywhere else
-  if(!pieces.length)return;const s=READ.store('read')||{},all=reading(),few=all.length>5&&!places_.all,L=[],row=(name,more,to,wide)=>{const link=typeof to==='string',n=el(link?'a':'button',link?{href:to}:{type:'button'}),c=el('span',{className:'card_'},el('b',{textContent:name}));if(more)c.append(el('i',{textContent:more}));n.append(c,el('span',{className:'knob_'}));n.style.setProperty('--i',L.length);if(!link)n.addEventListener('click',to);L.push(el('li',wide?{className:'wide_'}:{},n))},write=()=>{bell_(false,true);write_(true)};
-  if(gift)row('Write one back','',write,true);
+  if(!pieces.length)return;const s=READ.store('read')||{},all=reading(),few=all.length>5&&!places_.all,L=[],row=(name,more,to,wide,go)=>{const link=typeof to==='string',n=el(link?'a':'button',link?{href:to}:{type:'button'}),c=el('span',{className:'card_'},el('b',{textContent:name}));if(more)c.append(el('i',{textContent:more}));n.append(c,el('span',{className:'knob_'}));n.style.setProperty('--i',L.length);n.dataset.go=go||(link?to.slice(1):'');if(!link)n.addEventListener('click',to);L.push(el('li',wide?{className:'wide_'}:{},n))},write=()=>{bell_(false,true);write_(true)};
+  if(gift)row('Write one back','',write,true,'write');
   for(const p of few?all.slice(0,4):all)row(p.dataset.title,s[p.dataset.id]?'finished':([...p.querySelectorAll('.meta span')].map(x=>x.textContent).find(x=>/^\d+ min/.test(x))||'read'),"#"+p.dataset.id,true);
   if(few)row('Older pieces',all.length-4+' more',()=>{places_.all=true;places_();room_();recam()},true);
-  row('Light show',gift?'songs and dancing':'',()=>{bell_(false);if(song.paused)toggle()},!!gift);row('Music room','','#music');row('Café','',()=>{down()});if(!gift)row('Write on it','',write);
+  row('Light show',gift?'songs and dancing':'',()=>{bell_(false);if(inHall()||soon)mine__(true);else if(song.paused)toggle()},!!gift,'show');row('Music room','','#music');row('Café','',()=>{down()},false,'cafe');if(!gift)row('Write on it','',write,false,'write');
   $('bells').replaceChildren(...L);turn.tag='';const[a,b]=done_();$('tease_').textContent=a>=b?'You have read them all. Press Encore.':a?`${a} of ${b} read. A surprise waits.`:'Read them all for a surprise.';$('encore').hidden=a<b;
 }
-$('bellx').addEventListener('click',()=>bell_(false));$('reads').addEventListener('click',()=>bell_(true));
+$('hum_').addEventListener('click',()=>toggle());for(const e of['playing','pause'])song.addEventListener(e,()=>$('hum_').setAttribute('aria-label',(song.paused?'Play':'Pause')+' the music, by Studio Guimard'));$('bellx').addEventListener('click',()=>bell_(false));$('reads').addEventListener('click',()=>bell_(true));
 $('switch').addEventListener('click',flip);
 /* the controls step aside while the building plays, and come back when you move */
 function hush_(){clearTimeout(quiet_);quiet_=setTimeout(()=>{if(song.paused||$('crate').open||belled||mode!=='live'||bar.matches(':focus-within,:hover')&&matchMedia('(hover:hover)').matches&&document.activeElement?.matches(':focus-visible')){quiet_=0;return}hello.classList.add('quiet')},3400)}
@@ -1417,14 +1444,14 @@ function open_(first){ // step back across the road
   if(film&&!dive&&mode!=='dark')film.jump?.();raise().then(b=>{if(b&&on_){b.size(sharp);label()}});if(!tf)tf=requestAnimationFrame(turn);if(!first)$('play').focus({preventScroll:true});paint();
 }
 function close_(to){
-  if(!on_)return;on_=false;if(intro){intro=opening=false;clearTimeout(over_)}hello.classList.remove('first');if(belled)bell_(false,true);caption(null);cancelAnimationFrame(tf);tf=0;finger=null;clearTimeout(quiet_);quiet_=0;$('guide').append($('player'));hello.hidden=true;hello.classList.remove('quiet');room.inert=false;moveIn();setTimeout(ahead,1500);if(!to){street.inert=!!open;if(!open)run(true);$('lights').focus({preventScroll:true})}
+  if(!on_)return;on_=false;leave_();if(intro){intro=opening=false;clearTimeout(over_)}hello.classList.remove('first');if(belled)bell_(false,true);caption(null);cancelAnimationFrame(tf);tf=0;finger=null;clearTimeout(quiet_);quiet_=0;$('guide').append($('player'));hello.hidden=true;hello.classList.remove('quiet');room.inert=false;moveIn();setTimeout(ahead,1500);if(!to){street.inert=!!open;if(!open)run(true);$('lights').focus({preventScroll:true})}
 }
 /* ---- glides: down to the café, in through a window, and back out */
 const box_=(c,r)=>{const q=B.cell(c,r);return[q[3][0],q[3][1],q[2][0]-q[3][0],q[0][1]-q[3][1]]},ride=(from,to,ms,each,m,done)=>new Promise(ok=>{let t0=0;const S=()=>film.still(m);dive={m,step(t){t0||=t;const u=Math.min(1,(t-t0)/ms),e=film.ease(u),v=film.between(from,to,e),s=S();s.view=v;s.night=0;each(e,v,u);if(u>=1){dive=null;setTimeout(ok,0)}return s}}});
 function awning(W,H){ // where the camera has to be for the café over here to lie exactly on the café down there
   const P=SCENE.P,I=world.querySelector('.all').getBoundingClientRect(),at=p=>{const [a,b,c]=P.map(r=>r[0]*p[0]+r[1]*p[1]+r[2]*p[2]+r[3]);return[I.left+a/c*I.width,I.top+b/c*I.height]},L=at([-7.35,-3.35,3.88]),R=at([4.95,-3.35,3.88]),l=Building.see(-7.35,-3.35,3.88),r=Building.see(4.95,-3.35,3.88),w=(r[0]-l[0])*W/(R[0]-L[0]),h=w*Building.K.asp*H/W;return[(l[0]+r[0])/2-(L[0]+R[0])/2/W*w,(l[1]+r[1])/2-(L[1]+R[1])/2/H*h,w,h];
 }
-let gliding=false;async function down(){if(gliding)return;if(!B||!film||calm.matches){close_();return}gliding=true;const [W,H]=size_();if(belled)bell_(false,true);hello.classList.add('gliding');moveIn();run(true);await ride(B.view.slice(),awning(W,H),1250,(e,v,u)=>{hello.style.opacity=u<.62?1:Math.max(0,1-(u-.62)/.36)},song.paused?'home':'show');close_();hello.style.opacity='';hello.classList.remove('gliding');gliding=false}
+let gliding=false;async function down(){if(gliding)return;if(!B||!film||calm.matches){close_();return}gliding=true;leave_();const [W,H]=size_();if(belled)bell_(false,true);hello.classList.add('gliding');moveIn();run(true);await ride(B.view.slice(),awning(W,H),1250,(e,v,u)=>{hello.style.opacity=u<.62?1:Math.max(0,1-(u-.62)/.36)},song.paused?'home':'show');close_();hello.style.opacity='';hello.classList.remove('gliding');gliding=false}
 async function up(){if(gliding)return;if(!B||!film||calm.matches){open_();return}gliding=true;hello.style.opacity=0;const [W,H]=[innerWidth,innerHeight],a=awning(W,H);open_();hello.style.opacity=0;hello.classList.add('gliding');await ride(a,Building.fit(W,H),1250,(e,v,u)=>{hello.style.opacity=Math.min(1,u/.34)},song.paused?'home':'show');hello.style.opacity='';hello.classList.remove('gliding');film.land(Building.fit(W,H));gliding=false}
 const door_b=()=>{const a=Building.see(6.12,0,3.3),b=Building.see(7.68,0,.34);return[a[0],a[1],b[0]-a[0],b[1]-a[1]]},hole_=p=>{if(p.dataset.id==='music')return door_b();const c=cells().find(q=>q.p===p);return c?box_(c.at[0],c.at[1]):null},through=([x,y,w,h],W,H)=>{const a=W/H/Building.K.asp,vh=Math.min(h,w/a)*.97,vw=vh*a;return{b:[x,y,w,h],v:[x+w/2-vw/2,y+h/2-vh/2,vw,vh]}};
 function frame_(b,v,e,W,H){ // the real room stands inside the painted window, and grows with it
@@ -1434,7 +1461,7 @@ function frame_(b,v,e,W,H){ // the real room stands inside the painted window, a
 const loose=()=>{for(const k of['transform','transformOrigin','clipPath','opacity','transition','zIndex','willChange'])room.style[k]='';bars_.hidden=true};
 async function into(p){ // glide in through the window with this piece behind it
   was_=p.dataset.id;const c=hole_(p);if(!c||!B||!film||!B.view||mode==='dark'||calm.matches){close_(true);return}
-  const [W,H]=size_(),T=through(c,W,H);if(belled)bell_(false,true);hello.classList.add('gliding');room.style.transition='none';room.style.zIndex=10;room.style.willChange='transform';bars_.hidden=false;frame_(T.b,B.view,0,W,H);await ride(B.view.slice(),T.v,1300,(e,v)=>frame_(T.b,v,e,W,H),song.paused?'home':'show');loose();hello.classList.remove('gliding');close_(true);
+  leave_();const [W,H]=size_(),T=through(c,W,H);if(belled)bell_(false,true);hello.classList.add('gliding');room.style.transition='none';room.style.zIndex=10;room.style.willChange='transform';bars_.hidden=false;frame_(T.b,B.view,0,W,H);await ride(B.view.slice(),T.v,1300,(e,v)=>frame_(T.b,v,e,W,H),song.paused?'home':'show');loose();hello.classList.remove('gliding');close_(true);
 }
 async function out_(p){ // and back out of it
   const id=was_;if(!id)return false;was_=null;const c=hole_(p);open_();if(!c||!B||!film||calm.matches)return true;
@@ -1457,13 +1484,13 @@ $('snap_').addEventListener('click',async()=>{ // the building with their words 
 function meet(){const g=location.hash.match(/^#say=(.*)$/);if(g)try{gift=decodeURIComponent(g[1].replace(/\+/g,' ')).slice(0,90).trim();if(!cleanEnough(gift)||!Typer.clean(gift).trim())gift='';if(gift){$('for_').hidden=false;$('for_').textContent='Somebody left you a message.'}history.replaceState(null,'',location.pathname+location.search)}catch(e){gift=''}tape.preload=navigator.connection?.saveData?'metadata':'auto';if(!ready)put(0);tape.src=source_();chart(TRACKS[0].file);lyrics(MINE[0]);open_(true)}
 skip_.addEventListener('click',down);$('shop').addEventListener('click',()=>{if(mode==='live')down()});$('disc').addEventListener('click',()=>{if(mode==='live')$('play').click()});$('lights').addEventListener('click',()=>{if(song.paused)$('play').click();if(open){was_=open;location.hash='';return}up()}); // from a room, it leaves the room first
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on_||mode==='note')return;hang_();if(B&&pic_.wide&&!B.wide){const w=pic_.firstChild;B.wide=true;shown_(w).then(()=>B.late('wide',w)).catch(()=>{})}if(B){B.size(sharp);if(belled)room_();label()}},120)});
-addEventListener('visibilitychange',()=>{if(!on_)return;if(document.hidden){cancelAnimationFrame(tf);tf=0}else if(!tf)tf=requestAnimationFrame(turn)});
+addEventListener('visibilitychange',()=>{if(document.hidden){if(inHall()&&!song.paused){hall_.back=true;song.pause()}}else if(hall_.back){hall_.back=false;if(inHall()&&song.paused)song.play().catch(()=>{})}if(!on_)return;if(document.hidden){cancelAnimationFrame(tf);tf=0}else if(!tf)tf=requestAnimationFrame(turn)});
 addEventListener('keydown',e=>{if(!on_||$('crate').open||e.metaKey||e.ctrlKey||e.altKey||e.target===line_&&e.key!=='Escape')return;if(mode==='dark'){if(/^( |Enter)$/.test(e.key)&&!/BUTTON|A/.test(e.target.tagName)){e.preventDefault();flip()}return}if(mode==='note'){if(e.key==='Escape')write_(false);return}if(/INPUT|BUTTON|A/.test(e.target.tagName)&&e.key===' ')return;if(e.key===' '){e.preventDefault();toggle();wake()}else if(e.key==='ArrowRight'){opening=false;skip(1);wake()}else if(e.key==='ArrowLeft'){opening=false;skip(-1);wake()}else if(e.key==='Escape')belled?bell_(false):down()});
 /* ---- whoever reads everything gets the building to themselves */
 const done_=()=>{const s=READ.store('read')||{},R=reading();return[R.filter(p=>s[p.dataset.id]).length,R.length]},keyed=()=>{const[a,b]=done_();return b>0&&a>=b};
 function key(end){const k=$('key_');places_();if(!end){k.hidden=true;return}if(!keyed()||key.said)return;key.said=true;k.firstElementChild.textContent='That was the last light.';k.lastElementChild.textContent='You have read everything. Come outside, there is something for you.';k.hidden=false}
 async function encore(){ // the lights climb again in gold, the building says thank you, and everybody comes to the window
-  if(!B||!film)return;if(mode!=='live')return;thanks=true;hello.classList.remove('resting','quiet');song.pause();mode='dark';flip();
+  if(!B||!film)return;if(mode!=='live')return;mine__();thanks=true;hello.classList.remove('resting','quiet');song.pause();mode='dark';flip();
 }
 let thanks=false;$('encore').addEventListener('click',encore);$('key_').addEventListener('click',()=>{$('key_').hidden=true;was_=open;const go=()=>{if(on_&&!dive&&!gliding&&mode==='live'){setTimeout(encore,350)}else setTimeout(go,120)};location.hash='';setTimeout(go,900)});
 return hello.at_=()=>({mode,ru:+ru.toFixed(2),burst:+burst.toFixed(2),planned,sharp:+sharp.toFixed(2),pages:film?.plan?.pages.length,sc:film?.plan?.sc.length}),{meet,open:open_,close:close_,into,key,out:out_,get from(){return was_},settle(){},heart,feel,pulse,listen,chart,maps,skyline(){},label,flip,get stage(){return on_?mode:null},get building(){return B},get film(){return film},lights:lights_,cells,get state(){return{mode,ru,burst,planned,sharp}}};
@@ -1477,9 +1504,9 @@ async function tune(i,at){ // turn to a list and start it
   const L=LISTS[i];try{if(!L.tracks)await fetchLists()}catch(e){}if(!L.tracks){$('now').textContent='The playlists didn’t load';setTimeout(paint,2400);return}
   list=i;TRACKS=L.tracks;on=null;play(at??0);tell_();
 }
-function tell_(){[...lists_.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===list));if(crate.open)fill_()}
+function tell_(){$('hello').classList.toggle('hall',!!TRACKS[cur]?.hall);[...lists_.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===list));if(crate.open)fill_()}
 LISTS.forEach((L,i)=>{const b=el('button',{type:'button',textContent:L.name});b.setAttribute('aria-pressed',i===0);b.addEventListener('click',()=>i===list&&body.classList.contains('started')?openCrate(i):tune(i));lists_.append(b);const t=b.cloneNode(true);t.addEventListener('click',()=>{look_=i;find_.value='';fill_()});$('tabs').append(t)});
-async function openCrate(i=list){look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();rows_.querySelector('[aria-current]')?.scrollIntoView({block:'center'})}
+async function openCrate(i=Math.max(0,list)){look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();rows_.querySelector('[aria-current]')?.scrollIntoView({block:'center'})}
 async function fill_(){ // the songs in a list, with a box to find one
   const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_===0;$('note_').replaceChildren(...look_===0?['All of them in full.']:['Up to ninety seconds of each song, from ',go('Apple Music',L.link),'. For whole songs, sign in at the ',go('jukebox','#jukebox'),'.']);
   if(!L.tracks){rows_.replaceChildren(el('li',{textContent:'Getting the list…'}));try{await fetchLists()}catch(e){rows_.replaceChildren(el('li',{textContent:'The list didn’t load. Close this and try again.'}));return}if(LISTS[look_]!==L)return}
