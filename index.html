@@ -334,6 +334,7 @@ body:has(.idling) :is(#hub,#back){opacity:0;pointer-events:none}
 #shut_{border:0;background:var(--ink);color:#f4e8cf;font:700 17px/1.3 var(--type);padding:12px 16px 8px;cursor:pointer}
 #shut_:hover{background:#a8261a}
 #about_{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 18px 12px}
+#whole_{margin:-6px 18px 6px;gap:0 11px;font-size:clamp(13px,3.7vw,15px);letter-spacing:-.02em}
 #note_{margin:0;font-size:15px;line-height:1.4}
 #mix_{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;border:2px solid var(--ink);background:none;color:var(--ink);font:700 17px/1 var(--type);padding:5px 13px 2px 10px;cursor:pointer}
 #mix_ svg{width:21px;height:21px;margin-top:-3px;fill:currentColor}
@@ -518,7 +519,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 #screen{position:absolute;overflow:hidden;container-type:size;background:radial-gradient(120% 100% at 50% 0,#2a1008,#0b0504 72%)}
 #screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.11) 0 17%,rgba(255,255,255,.035) 27%,rgba(255,255,255,0) 27.4%);box-shadow:inset 0 0 1.2em rgba(0,0,0,.75),inset 0 .25em .5em rgba(0,0,0,.8)}
 #tell{position:absolute;inset:0 0 auto;height:17cqh;margin:0;display:grid;place-items:center;font:700 clamp(13px,5.3cqw,24px)/1 var(--type);color:#ffb25c;text-shadow:0 0 .55em rgba(255,110,24,.95);white-space:nowrap}
-#strips{position:absolute;inset:17cqh 4cqw 4.5cqh;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:2.8cqh;transition:filter .25s}
+#strips{position:absolute;inset:17cqh 4cqw 4.5cqh;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:1.8cqh;transition:filter .25s}
 .strip{position:relative;display:flex;align-items:center;gap:4cqw;padding:0 4cqw;border:0;background:linear-gradient(#fbf1d6,#ecdcb4);color:#2a1508;font:700 clamp(16px,7.2cqw,30px)/1 var(--type);text-align:left;cursor:pointer;box-shadow:0 .12em .3em rgba(0,0,0,.6)}
 .strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:7%;background:#c4210f}
 .strip::before{top:0}.strip::after{bottom:0}
@@ -543,6 +544,8 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 @media(hover:hover){.pp.mx:hover{background:rgba(42,21,8,.16)}.pp.mx[aria-pressed=true]:hover{background:#2a1508}}
 .pp svg{width:1.05em;height:1.05em;fill:currentColor}
 #tv.mine .row{flex:1;align-items:center;border-top:1px dashed rgba(42,21,8,.45)}
+.whole_{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font:700 15px/1.3 var(--type)}.whole_[hidden]{display:none}.whole_ a{color:#8f1a0e;padding:10px 0 8px;text-underline-offset:3px}
+#tv.mine .whole_{position:sticky;bottom:0;margin-top:.4em;background:#f3e6c4;box-shadow:0 2em 0 #f3e6c4;border-top:1px dashed rgba(42,21,8,.5);font-size:clamp(11.5px,4.3cqw,15px);gap:0 .7em;flex-wrap:nowrap;white-space:nowrap;letter-spacing:-.03em}#tv.mine .whole_ span{display:none}#tv.mine .whole_::before{content:'Full:'}
 #tv.mine .cue{font-size:clamp(15px,5.6cqw,24px);line-height:1.1;padding:.2em 0 0}
 #tv.card{justify-content:center;text-align:center}
 #tv.card p{margin:0 0 6cqh;font-size:clamp(14px,4.6cqw,19px);line-height:1.35}
@@ -802,7 +805,7 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
         <h2 tabindex="-1">Jukebox</h2>
         <p>Press a letter, or a name here. Whatever you pick plays on the whole building.</p>
         <ol id="menu"></ol>
-        <p class="more">Favourites, Waterloo and 100 days play up to ninety seconds of each song. If you have Apple Music, the last line on the screen plays them whole.</p>
+        <p class="more">My playlists and the two albums play up to ninety seconds of each song. To hear a whole one, open it in Spotify, YouTube Music or Apple Music from the links on the screen.</p>
       </article>
 
       <div id="keep" role="group" aria-label="Keep this line" hidden><button type="button" class="pic_">Make a picture</button><button type="button" class="copy_">Copy</button></div>
@@ -850,7 +853,10 @@ const ROOMS={
 const PLAYLISTS=[
   {name:'Favourites',link:'https://music.apple.com/ca/playlist/favourites/pl.u-11zBJoms8oyAb3V'},
   {name:'Waterloo',link:'https://music.apple.com/ca/playlist/waterloo/pl.u-38oWjreCPa0vLA7'},
-  {name:'100 days',link:'https://music.apple.com/ca/playlist/100-days/pl.u-e98lolluzbr2dmY'}
+  {name:'100 days',link:'https://music.apple.com/ca/playlist/100-days/pl.u-e98lolluzbr2dmY'},
+  // albums I like
+  {name:'Chiaroscuro',by:'Ocean Alley',link:'https://music.apple.com/ca/album/chiaroscuro/1762577463'},
+  {name:'Caress Your Soul',by:'Sticky Fingers',link:'https://music.apple.com/ca/album/caress-your-soul/1549350815'}
 ];
 
 // My records, newest first, in the order they stand on the shelf.
@@ -1422,7 +1428,7 @@ return{meet,again,raise,open:open_,close:stop_,stand,into,out:out_,down,up,key,e
 /* ---------- the songs: one sheet with all five lists. It opens over any screen, and whatever is picked plays on all of them. Apple lets a page play up to ninety seconds of the songs in a playlist ---------- */
 const crate=$('crate'),rows_=$('rows'),find_=$('find');let look_=0,asking=null,lost_=0;
 const APPLE='https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview',addr=c=>{if(!c)return'';const [n,u,m,tail]=c.split('|');return `${APPLE}${n}/v4/${u.slice(0,2)}/${u.slice(2,4)}/${u.slice(4,6)}/${u.slice(0,8)}-${u.slice(8,12)}-${u.slice(12,16)}-${u.slice(16,20)}-${u.slice(20)}/mzaf_${m}.${tail||'plus.aac.ep.m4a'}`};
-const fetchLists=()=>asking??=fetch('playlists.json?76e5a7').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{for(const p of j){const L=LISTS.find(l=>l.name===p.name);if(L)L.tracks=p.songs.map(s=>({id:s[0],title:s[1],by:s[2],file:addr(s[3]),rec:null,clip:true}))}}).catch(e=>{asking=null;throw e});
+const fetchLists=()=>asking??=fetch('playlists.json?f23326').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{for(const p of j){const L=LISTS.find(l=>l.name===p.name);if(L)L.tracks=p.songs.map(s=>({id:s[0],title:s[1],by:s[2],file:addr(s[3]),rec:null,clip:true}))}}).catch(e=>{asking=null;throw e});
 function tell_(){if(crate.open)fill_()}
 LISTS.forEach((L,i)=>{const t=el('button',{type:'button',textContent:L.name});t.addEventListener('click',()=>{look_=i;find_.value='';fill_();t.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'})});$('tabs').append(t)});
 function openCrate(i=Math.max(0,list)){fetchLists().catch(()=>{});look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
@@ -1433,6 +1439,12 @@ async function fill_(){ // the songs in a list, with a box to find one when the 
   const out=[];L.tracks.forEach((t,i)=>{if(q&&!(t.title+' '+(t.by||'')).toLowerCase().includes(q))return;const b=el('button',{type:'button'},el('b',{textContent:t.title}),el('span',{textContent:t.by||''}));if(L.tracks===TRACKS&&i===cur&&ready)b.setAttribute('aria-current','true');b.t_=t;b.addEventListener('click',()=>{pick(L.tracks,i);crate.close()});out.push(el('li',{},b))});
   rows_.replaceChildren(...out.length?out:[el('li',{textContent:'No song by that name here.'})]);rows_.scrollTop=0;
 }
+/* everybody hears it here. The whole song is one press away, in the app they already have: it opens at this song, and the music here stops */
+const APPS=[['Spotify',t=>'https://open.spotify.com/search/'+encodeURIComponent(t.title+' '+t.by)],['YT Music',t=>'https://music.youtube.com/search?q='+encodeURIComponent(t.title+' '+t.by)],['Apple Music',t=>'https://music.apple.com/ca/song/'+t.id]];
+function hear_(n){const t=TRACKS[cur],on=!!t?.clip;n.hidden=!on;if(on)[...n.querySelectorAll('a')].forEach((a,i)=>{a.href=APPS[i][1](t);a.setAttribute('aria-label',t.title+', the whole song, in '+APPS[i][0])})}
+function whole_(){const n=el('div',{className:'whole_'},el('span',{textContent:'Full song:'}),...APPS.map(([k])=>{const a=el('a',{textContent:k,target:'_blank',rel:'noopener'});a.addEventListener('click',()=>song.pause());return a}));hear_(n);return n}
+song.addEventListener('playing',()=>document.querySelectorAll('.whole_').forEach(hear_));
+{const n=whole_();n.id='whole_';n.firstChild.textContent='Full song:';$('about_').after(n)}
 {const b=mixer_(()=>LISTS[look_].tracks);b.id='mix_';b.append('Shuffle');$('note_').after(b)}
 song.addEventListener('playing',()=>{ // the song that plays is marked, also while the sheet is open
   if(!crate.open||LISTS[look_].tracks!==TRACKS)return;const t=TRACKS[cur];for(const b of rows_.querySelectorAll('button'))b.t_===t?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(mix)rows_.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})});
@@ -1559,7 +1571,7 @@ $('machine').addEventListener('click',()=>ask.focus());
 
 /* ---------- the jukebox in the café: put a coin in, press a letter, and it plays one of my playlists ---------- */
 const J=SCENE.rooms.juke,juke=$('juke'),tell=$('tell'),strips=$('strips'),tv=$('tv'),slot=$('slot'),dome=$('dome'),lab=$('lab');
-const CHOICES=[...PLAYLISTS.map((p,i)=>({name:p.name,link:p.link,l:i+2})),{name:'Background Score',l:1}],LETTERS='ABCD',TINT=['#c4210f','#1c6a70','#d8982a','#46366b'];
+const mine_=PLAYLISTS.map((p,i)=>({name:p.name,by:p.by,link:p.link,l:i+2})),CHOICES=[...mine_.slice(0,3),{name:'Background Score',l:1},...mine_.slice(3)],LETTERS='ABCDEF',TINT=['#c4210f','#1c6a70','#d8982a','#46366b','#2f6b4f','#8a3f1d']; // the first four have a key on the machine, the albums have a name to press
 let paid=false,picked=-1,air=null,level=.2,pulse_=0,note_=0,grab=null,let_go=0,due=-1;
 const spot_=(n,[a,b,c,d])=>n.style.cssText=`left:${a*100}%;top:${b*100}%;width:${(c-a)*100}%;height:${(d-b)*100}%`;
 const embed=l=>{const u=new URL(l);u.hostname='embed.music.apple.com';u.search='';u.hash='';return u.href};
@@ -1569,7 +1581,7 @@ const letters=J.keys.map((b,i)=>{const k=el('button',{type:'button',className:'k
 const cards=CHOICES.map((c,i)=>{const n=el('button',{type:'button',className:'strip'},el('b',{textContent:LETTERS[i]}),el('span',{textContent:c.name}));n.addEventListener('click',()=>press_(i));strips.append(n);return n});
 const coins=[0,1,2].map(i=>{const c=el('button',{type:'button',className:'coin',title:'Drag it into the slot'}),d=J.coin*2.3;c.setAttribute('aria-label','Put a coin in the slot');c.style.cssText=`left:${(J.ledge[i]-d/2)*100}%;top:${(J.ledge[3]-d*1.6)*100}%;width:${d*100}%`;juke.append(c);return c});
 CHOICES.forEach((c,i)=>{ // the same list, typed on the page
-  const b=el('button',{type:'button',className:'order',textContent:c.name}),li=el('li',{},el('div',{className:'row'},b,el('span',{className:'len',textContent:LETTERS[i]})));b.addEventListener('click',()=>press_(i));$('menu').append(li);
+  const b=el('button',{type:'button',className:'order',textContent:c.name}),li=el('li',{},el('div',{className:'row'},b,el('span',{className:'len',textContent:LETTERS[i]})),...c.by?[el('p',{textContent:'Album, '+c.by+'.'})]:[]);if(0)el('li',{},el('div',{className:'row'},b,el('span',{className:'len',textContent:LETTERS[i]})));b.addEventListener('click',()=>press_(i));$('menu').append(li);
 });
 const lines=[...$('menu').children];
 const platter_=$('spin').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity});platter_.playbackRate=.07;if(calm.matches)platter_.pause();
@@ -1590,7 +1602,7 @@ const mx_=L=>{const b=mixer_(()=>L.tracks,'pp mx');b.setAttribute('aria-label','
 async function choose(i){ // the list goes to the player that the whole site shares, and its songs come up on the screen
   const c=CHOICES[i],L=LISTS[c.l];paid=false;picked=i;quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   try{if(!L.tracks)await fetchLists()}catch(e){}if(picked!==i)return;if(!L.tracks){idle();speak('That list didn’t load',2800);return}
-  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[Object.assign(el('button',{type:'button',className:'full_',textContent:'Whole songs, with Apple Music'}),{onclick:()=>full_(i)})]:[]);tv.scrollTop=0;
+  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[Object.assign(el('button',{type:'button',className:'full_',textContent:'Whole songs, with Apple Music'}),{onclick:()=>full_(i)}),whole_()]:[]);tv.scrollTop=0;
   pick(L.tracks,0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
 }
 function full_(i){ // Apple's own player, for people who are signed in there
@@ -1603,7 +1615,7 @@ document.addEventListener('securitypolicyviolation',e=>{ // some places that hos
 song.addEventListener('playing',()=>{if(picked>=0&&LISTS[CHOICES[picked].l].tracks!==TRACKS){quiet();idle()}}); // one thing plays at a time
 function idle(){picked=-1;juke.classList.remove('on');body.classList.remove('jukeon');show('strips');relabel();speak('Press a letter')}
 function press_(i){ // any letter or name plays at once. The coin goes in by itself
-  const k=letters[i];k.classList.add('down');setTimeout(()=>k.classList.remove('down'),180);if(open!=='jukebox'&&room.classList.contains('off'))return;
+  const k=letters[i];k?.classList.add('down');setTimeout(()=>k?.classList.remove('down'),180);if(open!=='jukebox'&&room.classList.contains('off'))return;
   if(!paid){const c=coins.find(c=>!c.busy);if(c){c.free=true;flip(c)}}$('pages').scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});choose(i);
 }
 /* the coins: drag one to the slot, or click it and it flips in by itself */
