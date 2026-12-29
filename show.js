@@ -75,6 +75,7 @@ self.Building = function (cv, pic, made) { // pic: {a, b, c, w}: the dark street
     api.room = () => { if (!pp) return; on(0, fx); set(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fx, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null) };
     api.bind = () => T.forEach((t, i) => t && on(i, t)); api.on = on;
   } else { flat = cv.getContext('2d'); api.close = api.people = api.glyphs = () => { }; api.late = (k, im) => { pic[{ rooms: 'b', panes: 'c', wide: 'w' }[k]] = im }; api.type = n => typed = n }
+  api.nudge = () => { if (!gl || gl.isContextLost()) return; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); gl.flush() };
   api.see = see; api.cell = (c, r) => { const x = X0 + (c + .5) * SP, y = c > 9 && c < 17 ? 0 : YS, z = GF + r * FL; return [see(x - .85, y, z + .46), see(x + .85, y, z + .46), see(x + .85, y, z + 2.96), see(x - .85, y, z + 2.96)] };
   api.fit = Building.fit; api.at = (c, r) => [X0 + (c + .5) * SP, GF + r * FL + 1.71];
   api.shot = shot;
