@@ -779,10 +779,10 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
 <dialog id="print" aria-label="Your picture"><img alt=""><div><button type="button" class="send">Send it</button><a download="off-the-record.jpg">Save it</a><button type="button" class="link">Copy the link</button><button type="button" class="shut">Close</button></div></dialog>
 <audio id="song" preload="none"></audio>
 
-<script src="show.js?fd038b"></script>
+<script src="show.js?9be224"></script>
 <script src="lights.js?3e8b66"></script>
 <script src="band.js?fc406a"></script>
-<script src="film.js?4005c0"></script>
+<script src="film.js?55f911"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -886,7 +886,7 @@ function aim(){ // on a narrow screen the street is wider than the view: start b
 }
 
 /* ---------- life on the street ---------- */
-const lc=$('life'),lx=lc.getContext('2d'),pic={},load=(k,s)=>{const i=new Image();i.src=s;pic[k]=i;i.decode().catch(()=>{})};
+const lc=$('life'),lx=lc.getContext('2d'),pic={},load=async(k,s)=>{try{const b=await createImageBitmap(await(await fetch(s)).blob());b.complete=true;b.naturalWidth=b.width;b.naturalHeight=b.height;pic[k]=b}catch(e){const i=new Image();i.src=s;pic[k]=i}};
 let moved=false;const moveIn=()=>{if(moved)return;moved=true;for(const b of SCENE.loops)load(b.src,b.src);for(const d of SCENE.doors)load(d.src,d.src);for(const s of['people','cow','extra'])load(s,s+'.webp');board.pic=new Image();board.pic.src='board.webp';board.box=BOARD.box};
 const ok=k=>pic[k]&&pic[k].complete&&pic[k].naturalWidth;
 const Y0=SCENE.strip[1],Y1=SCENE.strip[3];let LW=0,LH=0;
@@ -1082,7 +1082,7 @@ function paint(){
   if(!calm.matches)for(const a of spins){if(yes&&!document.hidden)a.play();else a.pause()}sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
-song.addEventListener('ended',()=>play(cur+1));
+song.addEventListener('ended',()=>TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
 if(navigator.mediaSession)try{navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1));navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>song.pause())}catch(e){}
 song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
@@ -1278,8 +1278,8 @@ function turn(ms){
   const plays=h.on&&(mode==='show'||!song.soft);if(plays&&mode!=='dark'&&mode!=='intro')dress_(T,W,H);
   const id=mode==='dark'||mode==='intro'?'intro':mode==='note'?'note':plays&&film.plan&&planned&&film.plan.id===planned?planned+mode:'home';if(id!==src_){if(src_&&src_!=='intro'&&!dive)film.go(t,q.calm?0:1.4);if(src_){Z.on.set(P_.on);Z.col.set(P_.col);fade_=0}if(id==='home'&&src_&&src_!=='intro')film.quiet();src_=id}
   if(mode==='dark'){S=film.dark(q);k='night'}else if(mode==='intro')S=intro_(q,dt);else if(id==='note')S=film.noted(q);else if(id!=='home')S=film.show({...q,fixed:mode!=='show'});
-  else{S=film.home({...q,band:m?.score&&amp>.012?bands[T.file]??=Band(m):null,amp,T:q.at,said:!q.calm&&!hub.matches(':hover'),names:NAMES(),quotes:quotes()});k='home'}
-  if(fade_<1&&(id!=='intro'||thanks)){fade_=Math.min(1,fade_+dt/.9);const e=film.sm(fade_);for(let i=0;i<351;i++){const a=Z.on[i]*(1-e),b=S.on[i]*e,s=a+b;if(s>.001)for(let j=i*3,n=j+3;j<n;j++)S.col[j]=(Z.col[j]*a+S.col[j]*b)/s;S.on[i]=s}}P_.on.set(S.on);P_.col.set(S.col);if(dive)S.view=dive.step(ms);
+  else{S=film.home({...q,band:m?.score&&amp>.012?bands[T.file]??=Band(m):null,amp,T:q.at,said:!q.calm,names:NAMES(),quotes:quotes()});k='home'}
+  if(T.file!==turn.f){if(turn.f&&id==='home'&&fade_>=1){Z.on.set(P_.on);Z.col.set(P_.col);fade_=0}turn.f=T.file}if(fade_<1&&(id!=='intro'||thanks)){fade_=Math.min(1,fade_+dt/.9);const e=film.sm(fade_);for(let i=0;i<351;i++){const a=Z.on[i]*(1-e),b=S.on[i]*e,s=a+b;if(s>.001)for(let j=i*3,n=j+3;j<n;j++)S.col[j]=(Z.col[j]*a+S.col[j]*b)/s;S.on[i]=s}}P_.on.set(S.on);P_.col.set(S.col);if(dive)S.view=dive.step(ms);
   const L=lights_.step(cue(h),dt,S,k);caption(!dive&&(mode==='show'||mode==='live')?S.said:null);const lit=!dive&&(mode==='show'||mode==='live')&&(S.tag||S.said?.id)||'';if(turn.tag!==lit){turn.tag=lit;for(const n of document.querySelectorAll('#tags a,#bells a'))n.classList.toggle('now_',!!lit&&n.hash==='#'+lit)}
   B.draw(L,{view:S.view,mask:S.mask,dan:S.dan,night:S.night,dim:S.dim,bloom:S.bloom,t,snow:q.calm?0:1,hit:L.hit});
 }
@@ -1365,7 +1365,7 @@ const APPLE='https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview',addr
 const fetchLists=()=>asking??=fetch('playlists.json?76e5a7').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{for(const p of j){const L=LISTS.find(l=>l.name===p.name);if(L)L.tracks=p.songs.map(s=>({id:s[0],title:s[1],by:s[2],file:addr(s[3]),rec:null,clip:true}))}}).catch(e=>{asking=null;throw e});
 function tell_(){if(crate.open)fill_()}
 LISTS.forEach((L,i)=>{const t=el('button',{type:'button',textContent:L.name});t.addEventListener('click',()=>{look_=i;find_.value='';fill_();t.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'})});$('tabs').append(t)});
-function openCrate(i=Math.max(0,list)){look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
+function openCrate(i=Math.max(0,list)){fetchLists().catch(()=>{});look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
 const ABOUT=['My own songs, all of them in full.','These play quietly while you look around. Pick one to hear it properly.'];
 async function fill_(){ // the songs in a list, with a box to find one when the list is long
   const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_<2;$('note_').textContent=ABOUT[look_]||'Up to ninety seconds of each song, from Apple Music.';
@@ -1781,7 +1781,7 @@ addEventListener('visibilitychange',()=>{run(here_.k==='cafe');runRoom(!!open)})
 
 /* ---------- getting around. Every place has its own address, one brass plate goes everywhere, and there is one way back ---------- */
 let open=null,here_={k:'home',id:''},going_=false,shut_up=false,trail=null;const wait=ms=>new Promise(r=>setTimeout(r,calm.matches?0:ms)),hub=$('hub'),back=$('back'),menu_=$('menu_'),bells=$('bells'),drawer=$('drawer');
-const place_at=()=>{let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}const p=pieces.find(a=>a.dataset.id===id);return p?{k:'room',id,p}:/^(show|write|cafe)$/.test(id)?{k:id,id}:{k:'home',id:''}},same_=(a,b)=>a.k===b.k&&a.id===b.id,name_=p=>p.dataset.id==='music'?'Music room':p.dataset.id==='jukebox'?'Jukebox':p.dataset.title;
+const place_at=(h=location.hash)=>{let id='';try{id=decodeURIComponent(h.slice(1))}catch(e){}const p=pieces.find(a=>a.dataset.id===id);return p?{k:'room',id,p}:/^(show|write|cafe)$/.test(id)?{k:id,id}:{k:'home',id:''}},same_=(a,b)=>a.k===b.k&&a.id===b.id,name_=p=>p.dataset.id==='music'?'Music room':p.dataset.id==='jukebox'?'Jukebox':p.dataset.title;
 function push(a,scale){ // the camera moves in on one window, or on the front door
   const x=a.offsetLeft+a.offsetWidth/2,y=a.offsetTop+a.offsetHeight/2;world.style.transformOrigin=`${x}px ${y}px`;
   const dx=look.scrollLeft+look.clientWidth/2-x,dy=look.clientHeight/2-y-world.offsetTop;
@@ -1800,14 +1800,18 @@ function plate_(on){ // open or closed. At home it stays open, unless you close 
   plate_.open=on;hub.classList.toggle('open',on);menu_.textContent=on?'Close':'Menu';menu_.setAttribute('aria-expanded',on);drawer.inert=!on;if(on)wake_()}
 plate_.open=false;plate_.tall=()=>$('player').offsetHeight+drawer.firstElementChild.scrollHeight+(parseFloat(getComputedStyle(hub).paddingTop)||0)*2;const wake_=()=>TOWER.wake();
 menu_.addEventListener('click',()=>{const on=!plate_.open;if(on)fill_plate();plate_(on);if(here_.k==='home'){shut_up=!on;TOWER.room();TOWER.recam()}});
-bells.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&here_.k!=='home'&&(a.getAttribute('aria-current')||a.hash===location.hash))plate_(false)});
+bells.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash==='#show')song.wake();if(a&&here_.k!=='home'&&(a.getAttribute('aria-current')||a.hash===location.hash))plate_(false)});
 addEventListener('pointerdown',e=>{if(plate_.open&&here_.k!=='home'&&!e.target.closest('#hub,dialog'))plate_(false)},true);
 $('card_').addEventListener('click',()=>openCrate());
 const encore_=()=>{const go=()=>here_.k==='show'&&!going_?TOWER.encore():setTimeout(go,120);if(here_.k!=='show')location.hash='show';plate_(false);go()};$('key_').addEventListener('click',encore_);
 /* one way back: out of a room to wherever you came in from, and from anywhere else to the building */
 function mark(){let s=history.state;if(!s||s.d===undefined){const l=trail||{d:-1,o:-1,h:-1},k=place_at().k,d=l.d+1;s={d,o:k==='room'?l.o:d,h:k==='home'?d:l.h};history.replaceState(s,'')}trail=s}
-function goBack(){const s=history.state||{},to=here_.k==='room'?s.o:s.h;if(plate_.open&&here_.k!=='home')plate_(false);if(to>=0&&to<s.d){history.go(to-s.d);return}history.replaceState({d:0,o:0,h:0},'',location.pathname+location.search);trail=history.state;route()}
-
+function goBack(){ // the browser knows where we have been: go to the last place outside, never off the site. Two quick taps are still one way back
+  if(goBack.sent)return;const inside=here_.k==='room',N=self.navigation;let n=0;if(plate_.open&&here_.k!=='home')plate_(false);
+  if(N?.entries){const E=N.entries(),i=N.currentEntry?.index??0;for(let j=i-1;j>=0;j--){let u;try{u=new URL(E[j].url)}catch(e){break}if(u.pathname!==location.pathname)break;const k=place_at(u.hash).k;if(k==='home'||inside&&k!=='room'){n=j-i;break}}}
+  else{const s=history.state||{},to=inside?s.o:s.h;if(to>=0&&to<s.d)n=to-s.d}
+  if(n<0){goBack.sent=setTimeout(()=>goBack.sent=0,900);history.go(n);return}history.replaceState({d:0,o:0,h:0},'',location.pathname+location.search);trail=history.state;route();
+}
 back.addEventListener('click',goBack);$('leave').addEventListener('click',goBack);$('lampoff').addEventListener('click',async()=>{room.classList.add('off');await wait(460);goBack()});
 /* furnishing a room, before anybody sees it */
 function furnish(p){
@@ -1815,7 +1819,7 @@ function furnish(p){
   pieces.forEach(a=>a.hidden=a!==p);read=far=speed=0;specks=[];last_=null;hand.hidden=slip.hidden=true;for(const n of wall.querySelectorAll('.out'))n.classList.remove('out');wall.style.translate=wall.style.scale='';log.replaceChildren();said++;
 }
 function enter_(p){ // gives back a promise: the picture of the room is here
-  furnish(p);READ.enter(p);room.classList.remove('off');room.hidden=false;room.inert=false;pages.scrollTop=0;sizeRoom();READ.arrived(p);TOWER.key(false);runRoom(true);return Promise.race([$('bright').decode().catch(()=>{}),wait(1500)]);
+  furnish(p);if(p.dataset.id==='jukebox')fetchLists().catch(()=>{});READ.enter(p);room.classList.remove('off');room.hidden=false;room.inert=false;pages.scrollTop=0;sizeRoom();READ.arrived(p);TOWER.key(false);runRoom(true);return Promise.race([$('bright').decode().catch(()=>{}),wait(1500)]);
 }
 async function travel(from,to){
   const home=k=>k==='home'||k==='show'||k==='write',p=to.p;open=to.k==='room'?to.id:null;if(from.k!=='room'&&from.k!==to.k)goBack.k=from.k;body.dataset.at=to.k;hush();body.classList.remove('down');song.at(p?(/music|jukebox/.test(p.dataset.room)?'music':'room'):to.k);
@@ -1829,7 +1833,7 @@ async function travel(from,to){
   else{await TOWER.up(to.k);run(false)}
 }
 function settle_(p){if(!pages.scrollTop)p.querySelector('h2').focus({preventScroll:true})}
-async function route(){mark();if(going_)return;going_=true;body.classList.add('going');try{for(let to;!same_(to=place_at(),here_);){const from=here_;here_=to;await travel(from,to)}}finally{going_=false;body.classList.remove('going')}}
+async function route(){clearTimeout(goBack.sent);goBack.sent=0;mark();if(going_)return;going_=true;body.classList.add('going');try{for(let to;!same_(to=place_at(),here_);){const from=here_;here_=to;await travel(from,to)}}finally{going_=false;body.classList.remove('going')}}
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;const T=e.target,typing=/INPUT|TEXTAREA/.test(T.tagName);
@@ -1845,6 +1849,7 @@ const ro=new ResizeObserver(()=>{aim();size();sizeParty();lookUp()});ro.observe(
 const ahead=()=>{if(ahead.done||navigator.connection?.saveData)return;ahead.done=true;for(const r in ROOMS)if(!ROOMS[r].flat||pieces.some(p=>p.dataset.room===r))for(const s of['','-off'])new Image().src=ROOMS[r].pic+s+'.webp'};
 if(document.fonts)document.fonts.load('40px "Reenie Beanie"','bored?').then(()=>{if(room.dataset.room==='train'&&!room.hidden)breathe()}).catch(()=>{});
 addEventListener('load',()=>setTimeout(ahead,here_.k==='home'?3200:900));
+paint();
 { // where people come in
   const at=place_at();body.dataset.at=at.k;TOWER.meet.k=at.k;street.inert=at.k!=='cafe';back.classList.add('off_');drawer.inert=true;
   if(at.k==='home'||at.k==='show'||at.k==='write'){here_=at;TOWER.meet(at.k);mark();song.at('home');fill_plate();plate_(at.k==='home');back.classList.toggle('off_',at.k==='home');back.inert=at.k==='home';TOWER.room()}
