@@ -1,77 +1,127 @@
-/* The building. One picture of the whole block at night, seen from across the road, and a colour in every window.
-   Building(canvas, pictures) gives back {draw, size, spot, cellAt, on}. The lights are worked out in lights(), further down. */
+/* The building. Pictures of the whole block at night, seen from across the road, a colour in every window, a projector on the bricks, and a sky that joins in.
+   Building(canvas, pictures) draws one moment. Lights() decides what the windows do. film.js decides everything else. */
 (() => {
-const COLS = 27, ROWS = 20, SP = 2.3, GF = 5.5, FL = 3.35, X0 = -31.05, CY = -24, CZ = 1.62, YS = .45;
+const COLS = 27, ROWS = 20, SP = 2.3, GF = 5.5, FL = 3.35, X0 = -31.05, YS = .45, RAD = Math.PI / 180;
 // two pictures from the same spot across the road: a tall one, tilted up, for phones, and a wide one with the houses next door
-const CAMS = { tall: { asp: .5625, pit: 32.75, tan: Math.tan(48.25 * Math.PI / 180), sh: 0, over: 1.22 }, wide: { asp: 2.1, pit: 20, tan: 1.13, sh: .149, over: 1.10 } };
-const floors = c => c < 0 || c > 26 ? 0 : c < 10 ? 13 : c < 17 ? 20 : 15, MID = 13;
+const CAMS = { tall: { asp: .5625, pos: [0, -24, 1.62], pit: 32.75, yaw: 0, tan: Math.tan(48.25 * RAD), sh: 0, over: 1.22 }, wide: { asp: 2.1, pos: [0, -24, 1.62], pit: 20, yaw: 0, tan: 1.13, sh: .149, over: 1.10 } };
+for (const k in CAMS) { const K = CAMS[k], c = Math.cos(K.pit * RAD), s = Math.sin(K.pit * RAD), cy = Math.cos(K.yaw * RAD), sy = Math.sin(K.yaw * RAD); K.r = [cy, sy, 0]; K.f = [-sy * c, cy * c, s]; K.u = [sy * s, -cy * s, c] }
+const floors = c => c < 0 || c > 26 ? 0 : c < 10 ? 13 : c < 17 ? 20 : 15, MID = 13, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
-const FS = (TAN, SIN, COS, SH) => `precision highp float;varying vec2 v;
-uniform sampler2D uA,uB,uC,uF,uG;uniform vec4 uView,uRec;uniform vec3 uMast,uAir;uniform float uAsp,uRooms,uT,uSnow,uHit,uDim,uCut;
-const float COLS=${COLS}.,ROWS=${ROWS}.;
+const FS = `precision highp float;varying vec2 v;
+uniform sampler2D uA,uB,uC,uS,uF,uG,uP,uD;
+uniform vec4 uPw,uView,uRec,uWarp,uWav,uTurn,uPj,uPr,uDan,uSkA,uSkB,uMoon,uBeam,uDro,uFw0,uFw1,uFw2;uniform vec3 uMast,uAir,uR,uU,uFr,uPos,uK,uTint;
+uniform float uRooms,uT,uFall,uSnow,uHit,uDim,uCut,uLake,uDroK,uScr,uPer,uPw2;
+const float COLS=${COLS}.,ROWS=${ROWS}.,SP=${SP.toFixed(2)},GF=${GF.toFixed(2)},FL=${FL.toFixed(2)},X0=${X0.toFixed(2)};
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec2 wall(vec3 d,float y){float t=(y-(${CY.toFixed(1)}))/d.y;return vec2((d.x*t-(${X0.toFixed(2)}))/${SP.toFixed(2)},(${CZ.toFixed(2)}+d.z*t-${GF.toFixed(2)})/${FL.toFixed(2)});}
+vec2 proj(vec3 w){w-=uPos;float D=dot(w,uFr);return vec2(.5+dot(w,uR)/D/(2.*uK.z*uK.x),.5-dot(w,uU)/D/(2.*uK.x)+uK.y*.5);}
+// the building bends: where a place on it came from before it moved. uWarp: sway, height, wave, sliding floors
+vec2 bend(vec2 w){float far=smoothstep(64.,38.,abs(w.x));if(w.y>GF)w.y=GF+(w.y-GF)/mix(1.,uWarp.y,far);float k=clamp((w.y-3.)/70.,0.,1.3);
+  w.x-=far*(uWarp.x*k*sqrt(k)*30.+uWav.z*sin(k*3.1416)*10.+uWarp.z*sin(w.y*.17-uWav.x)*k*9.);
+  float r=floor((w.y-GF)/FL);if(uWarp.w>.01&&r>=0.&&abs(w.x)<48.)w.x-=SP*floor((h1(vec2(r,uWav.y))*2.-1.)*uWarp.w+.5);return w;}
 vec3 glow(vec2 c){return texture2D(uG,vec2(clamp(c.x,.2,COLS-.2)/COLS,clamp(c.y,.2,ROWS-.2)/ROWS)).rgb;}
-float flakes(vec2 p,float k,float sp){p.y-=uT*sp;p.x+=sin(uT*.5+p.y*1.1+k*4.)*.16;vec2 g=floor(p),f=p-g-.5;float r=h1(g+k*17.);if(r<.56)return 0.;vec2 q=vec2(h1(g+k*3.1),h1(g+k*5.7+9.))-.5;return smoothstep(.020+.034*r*r,.0,length(f-q*.7));}
-void main(){
-  vec2 p=uView.xy+v*uView.zw;float side=smoothstep(-.02,.10,p.x)*smoothstep(1.02,.90,p.x);if(uView.z<=1.)side=1.;
-  vec2 q=clamp(p,.001,.999);vec2 n=vec2((p.x*2.-1.)*uAsp,1.-p.y*2.+${(2 * SH).toFixed(4)})*${TAN.toFixed(5)};
-  vec3 d=vec3(n.x,${COS.toFixed(6)}-n.y*${SIN.toFixed(6)},${SIN.toFixed(6)}+n.y*${COS.toFixed(6)});
-  vec3 A=texture2D(uA,q).rgb,C=texture2D(uC,q).rgb,g;vec2 c=wall(d,0.);if(c.x<10.||c.x>=17.)c=wall(d,${YS.toFixed(2)});
-  float rm=uRooms;if(c.x>=0.&&c.x<COLS&&c.y>=0.&&c.y<ROWS)rm=texture2D(uG,(floor(c)+.5)/vec2(COLS,ROWS)).a*2.; // every room has its own switch, and the ones with a piece in them burn brighter
+float flakes(vec2 p,float k,float sp){p.y-=uFall*sp;p.x+=sin(uT*.5+p.y*1.1+k*4.)*.16;vec2 g=floor(p),f=p-g-.5;float r=h1(g+k*17.);if(r<.56)return 0.;vec2 q=vec2(h1(g+k*3.1),h1(g+k*5.7+9.))-.5;return smoothstep(.020+.034*r*r,.0,length(f-q*.7));}
+// one place on the front of the building, with whatever is lit there. q: where in the picture, c: which window, w: metres
+vec3 face(vec2 q,vec2 c,vec2 w,float sky){
+  vec3 A=texture2D(uA,q).rgb,C=texture2D(uC,q).rgb;float in_=step(0.,c.x)*step(c.x,COLS)*step(0.,c.y)*step(c.y,ROWS),rm=uRooms;vec2 ce=(floor(c)+.5)/vec2(COLS,ROWS);
+  if(in_>.5)rm=texture2D(uG,ce).a*2.; // every room has its own switch, and the ones with a piece in them burn brighter
   if(rm>.003)A=1.-(1.-A)*(1.-min(texture2D(uB,q).rgb*rm,vec3(.97)));
-  float zb=${CZ.toFixed(2)}+d.z*24./d.y;
-  if(zb<0.){float t=-${CZ.toFixed(2)}/d.z,yg=${CY.toFixed(1)}+d.y*t,s=-yg/d.y;vec2 m=vec2((d.x*(t+s)-(${X0.toFixed(2)}))/${SP.toFixed(2)},(-d.z*s-${GF.toFixed(2)})/${FL.toFixed(2)});g=(glow(vec2(m.x,.6))*1.4+glow(vec2(m.x-.8,1.8))+glow(vec2(m.x+.8,3.))+glow(vec2(m.x,5.)))*.25*1.5;}
-  else if(c.y<0.)g=(glow(vec2(c.x-1.,.5))+glow(vec2(c.x+1.,.5)))*.5;
-  else g=glow(c);
-  float on=smoothstep(.60,.90,min(C.r,min(C.g,C.b)));vec4 f=texture2D(uF,(floor(c)+.5)/vec2(COLS,ROWS));if(c.y<0.||c.y>=ROWS||c.x<0.||c.x>=COLS)f=vec4(0.);
-  vec3 o=1.-(1.-A)*(1.-min(C*(1.-on)*g*1.35,vec3(.92)));
-  float seen=dot(A,vec3(.3,.55,.15));vec2 in_=fract(c);
-  vec2 w_=vec2((in_.x-.5)*2.7,(in_.y-.137)/.746);float lamp=exp(-1.5*dot(vec2(w_.x*.72,(w_.y-.80)*1.15),vec2(w_.x*.72,(w_.y-.80)*1.15))),fold=.965+.035*sin((in_.x+h1(floor(c)))*46.)*step(.45,h1(floor(c)+7.));vec3 lit=f.rgb*(.66+.44*lamp+.30*seen)*fold+vec3(1.,.93,.80)*dot(f.rgb,vec3(.33))*lamp*.085+A*.05;o=mix(o,lit,on*f.a); // a lamp near the ceiling, and curtains
-  o+=g*.050*(1.-on*f.a)*(c.y>ROWS-.6?exp(-(c.y-ROWS+.6)*.55):1.);
-  float sky=smoothstep(.02,.0,dot(C,vec3(1.)))*step(0.,c.y);o+=uAir*(.050*exp(-3.2*length((p-vec2(.5,.45))*vec2(uAsp*1.1,1.)))+.012);
-  vec2 e=(p-uRec.xy)*vec2(uAsp,1.);float r=length(e)/uRec.z;o+=vec3(1.,.10,.06)*(uHit*(.55*exp(-pow(abs(r-1.),1.)*2.6)+.22*exp(-r*.55)));
-  e=(p-uMast.xy)*vec2(uAsp,1.);r=length(e);o+=vec3(1.,.09,.05)*uMast.z*(.9*exp(-r*620.)+.16*exp(-r*90.));
-  if(uSnow>0.){vec2 w=v*vec2(uView.z*uAsp,uView.w)*3.;float k=flakes(w*3.1,1.,1.05)*.85+flakes(w*5.6,2.,1.45)*.6+flakes(w*10.,3.,1.9)*.40;o+=k*uSnow*(vec3(.30,.35,.44)+uAir*.9);}
-  o*=side*uDim;o+=(h1(gl_FragCoord.xy+fract(uT)*61.)-.5)*.018;float al=1.;
-  if(uCut>.5){vec2 k=wall(d,-.70);float z=k.y*${FL.toFixed(2)}+${GF.toFixed(2)};al=smoothstep(9.94,9.98,k.x)*smoothstep(17.06,17.02,k.x)*smoothstep(73.65,73.40,z);o=mix(o,vec3(.105,.170,.300),.20+.16*smoothstep(12.,0.,c.y))*al;}
-  gl_FragColor=vec4(o,al);}`;
-self.Building = function (cv, pic) { // pic: {a, b, c, cam}: the dark street, the light of the rooms, every window lit, and which of the two views
-  const K = CAMS[pic.cam], TAN = K.tan, SIN = Math.sin(K.pit * Math.PI / 180), COS = Math.cos(K.pit * Math.PI / 180);
+  vec3 g=glow(c);float on=smoothstep(.60,.90,min(C.r,min(C.g,C.b)));vec4 f=texture2D(uF,ce)*in_;
+  vec3 o=1.-(1.-A)*(1.-min(C*(1.-on)*g*1.35,vec3(.92)));float seen=dot(A,vec3(.3,.55,.15));vec2 k=fract(c),e=vec2((k.x-.5)*2.7,(k.y-.137)/.746),l=vec2(e.x*.72,(e.y-.80)*1.15);
+  float lamp=exp(-1.5*dot(l,l)),fold=.965+.035*sin((k.x+h1(floor(c)))*46.)*step(.45,h1(floor(c)+7.));vec3 lit=f.rgb*(.66+.44*lamp+.30*seen)*fold+vec3(1.,.93,.80)*dot(f.rgb,vec3(.33))*lamp*.085+A*.05; // a lamp near the ceiling, and curtains
+  if(uDan.x>0.&&f.a>.1){float who=floor(h1(floor(c)+uDan.z)*12.),fr=mod(floor(uDan.y+h1(floor(c)+9.3)*20.),20.);vec2 m=vec2(e.x*.5*sign(h1(floor(c)+4.1)-.5)+.5,1.-e.y);if(m.y>0.&&m.y<1.)lit*=1.-.93*step(1.-uDan.x,h1(floor(c)*1.7+uDan.z+3.))*texture2D(uD,(vec2(fr,who)+clamp(m,.02,.98))/vec2(20.,12.)).r;} // somebody dancing behind it
+  o=mix(o,lit,on*f.a);
+  if(uPj.x>.002){vec2 m=(q-uPw.xy)/uPw.zw;m.x=.5+(m.x-.5)*mix(1.,dot(vec3(0.,0.,w.y)-uPos,uFr)/abs(uPw2),uPer);if(m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.){vec4 P=texture2D(uP,m);float b=dot(A,vec3(.33));vec3 r=mix(vec3(.17)+A*2.3,vec3(.44)+A*1.0,smoothstep(.3,.8,C.g));o=o*(1.-uPj.x*uPj.y*(1.-P.a)-uPj.x*.80*P.a)+P.rgb*r*uPj.x*uPj.z;}} // the projector across the road
+  return o+g*.050*(1.-on*f.a)*(1.-sky)*(c.y>ROWS-.6?exp(-(c.y-ROWS+.6)*.55):1.);}
+vec3 burst(vec4 b,vec2 p){if(b.z<0.||b.z>2.4)return vec3(0.);vec2 d=(p-b.xy)*vec2(uK.z,1.);d.y-=.045*b.z*b.z;float R=.20*(1.-exp(-b.z*2.4)),a=atan(d.y,d.x),r=length(d),n=34.,i=floor((a/6.2832+.5)*n),x=(i+.5)/n*6.2832-3.1416,j=R*(.70+.30*h1(vec2(i,b.w)));vec2 u=vec2(cos(x),sin(x));float l=clamp(dot(d,u),j*(.55+.35*min(1.,b.z)),j),s=length(d-u*l),z=exp(-b.z*1.5);vec3 c=mix(uTint,vec3(1.,.93,.72),.25+.5*h1(vec2(floor(b.w),3.)));if(fract(b.w*.5)>.4)c=mix(vec3(1.,.96,.88),uTint,.35);
+  return c*(exp(-s*s*160000.)*2.2+exp(-s*s*9000.)*.28)*(l/max(j,.001))*z*(.7+.3*sin(b.z*40.+i*3.))+vec3(1.,.92,.78)*exp(-r*r*(500.+2500.*b.z))*exp(-b.z*8.)*3.;}
+vec3 heaven(vec2 p,vec2 sc,vec3 A){ // the sky: its colour, a record for a moon, searchlights, fireworks, and words behind the tower
+  vec3 o=mix(A,mix(uSkB.rgb,uSkA.rgb,smoothstep(.46,.0,p.y)),uSkA.a);
+  if(uMoon.w>0.){vec2 d=(p-uMoon.xy)*vec2(uK.z,1.);float r=length(d)/uMoon.z,a=atan(d.y,d.x);if(uSkB.a>.5){float cut=step(.0,d.y)*step(fract(d.y/uMoon.z*7.-uT*.12),.10+.42*d.y/uMoon.z);vec3 m=mix(vec3(1.,.84,.30),vec3(1.,.22,.42),smoothstep(-.8,.9,d.y/uMoon.z));o=mix(o,m,uMoon.w*smoothstep(1.,.985,r)*(1.-cut));o+=uMoon.w*vec3(1.,.42,.22)*exp(-max(r-1.,0.)*2.6)*.42*step(1.,r);}else{if(r<1.){float gr=.5+.5*sin(r*190.),sh=pow(abs(cos(a-.7)),26.)+.6*pow(abs(cos(a+.95)),40.);vec3 m=vec3(.018)+vec3(.05,.055,.065)*gr*.35+vec3(.75,.80,.9)*sh*(.25+.35*gr)*step(.36,r);m=mix(m,vec3(.80,.12,.08)*(.75+.25*cos(a*2.+uT*3.4)),smoothstep(.345,.335,r));m=mix(m,vec3(.01),smoothstep(.040,.030,r));o=mix(o,m,uMoon.w);}
+    float g=abs(r-1.02);o+=uMoon.w*vec3(1.,.10,.06)*(exp(-g*g*2600.)*1.5+exp(-g*9.)*.30+exp(-max(r-1.,0.)*2.2)*.10);}}
+  if(uPr.z>0.){vec2 m=(sc-uPr.xy)/uPr.zw;if(m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.){vec4 P=texture2D(uP,m);o=o*(1.-P.a*uPj.w)+P.rgb*uPj.w;}}
+  o+=burst(uFw0,p)+burst(uFw1,p)+burst(uFw2,p);return o;}
+float beam(vec2 p,vec2 a,float t){vec2 d=(p-a)*vec2(uK.z,1.),n=vec2(sin(t),-cos(t));float s=dot(d,n),x=abs(d.x*n.y-d.y*n.x);return s<0.?0.:exp(-pow(x/(.0035+.050*s),2.))*exp(-s*2.1);}
+void main(){
+  vec2 s=v-.5;if(uTurn.z>.5){if(uTurn.z<1.5)s.x=-abs(s.x);else if(uTurn.z<2.5)s.x=abs(s.x);else s.y=abs(s.y)*2.-.5;}
+  float as=uView.z*uK.z/uView.w;s.x*=as;s=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x)*s;s.x/=as;vec2 p=uView.xy+(s+.5)*uView.zw;
+  for(int i=0;i<5;i++){if(float(i)>=uDroK)break;vec2 e=(p-uDro.xy)/uDro.zw;if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.)p=e;else break;} // the same picture again, on the front of the building
+  float side=smoothstep(-.02,.10,p.x)*smoothstep(1.02,.90,p.x);if(uView.z<=1.)side=1.;vec2 q=clamp(p,.001,.999);
+  vec2 n=vec2((p.x*2.-1.)*uK.z,1.-p.y*2.+uK.y)*uK.x;vec3 d=uR*n.x+uFr+uU*n.y;float dy=max(d.y,.001),t=-uPos.y/dy,zb=uPos.z+d.z*t;vec3 o;vec2 w,c;float S=0.,al=1.;
+  if(zb>=0.){w=bend(vec2(uPos.x+d.x*t,zb));float yp=0.;c.x=(w.x-X0)/SP;if(c.x<10.||c.x>=17.){yp=${YS.toFixed(2)};t=(yp-uPos.y)/dy;w=bend(vec2(uPos.x+d.x*t,uPos.z+d.z*t));}
+    c=vec2((w.x-X0)/SP,(w.y-GF)/FL);if(abs(uWarp.x)+abs(uWarp.y-1.)+uWarp.z+uWarp.w+abs(uWav.z)>.0005){q=proj(vec3(w.x,yp,w.y));q.x=abs(q.x);q.x=1.-abs(1.-q.x);q=clamp(q,.001,.999);}
+    S=texture2D(uS,q).r;o=face(q,c,w,S);if(S>.004)o=mix(o,heaven(p,v,texture2D(uA,q).rgb),S);
+    if(uCut>.5){vec2 k=c;float z=w.y;al=smoothstep(9.94,9.98,k.x)*smoothstep(17.06,17.02,k.x)*smoothstep(73.65,73.40,z);o=mix(o,vec3(.105,.170,.300),.20+.16*smoothstep(12.,0.,c.y))*al;}
+  }else{ // the wet road gives it all back
+    float tg=-uPos.z/d.z;vec2 G=uPos.xy+d.xy*tg;float sR=-G.y/dy;vec2 m=vec2(G.x+d.x*sR,-d.z*sR);c=vec2((m.x-X0)/SP,(m.y-GF)/FL);vec3 g=(glow(vec2(c.x,.6))*1.4+glow(vec2(c.x-.8,1.8))+glow(vec2(c.x+.8,3.))+glow(vec2(c.x,5.)))*.375;
+    vec3 A=texture2D(uA,q).rgb;o=1.-(1.-A)*(1.-min(texture2D(uC,q).rgb*g*1.35,vec3(.92)))+g*.05;if(uCut>.5)al=0.;
+    if(uLake>.01){m.x+=(sin(G.y*3.1+uT*2.1)+sin(G.y*7.3-uT*3.3+G.x*.6)*.5)*.10*sR*.3;m.y+=sin(G.x*1.7+G.y*5.+uT*2.6)*.10*sR*.22;m=bend(m);vec2 r=clamp(proj(vec3(m.x,0.,m.y)),.001,.999);float R=texture2D(uS,r).r;vec3 f=face(r,vec2((m.x-X0)/SP,(m.y-GF)/FL),m,R);if(R>.01)f=mix(f,heaven(r,vec2(-9.),texture2D(uA,r).rgb),R);o=mix(o,f*.72+A*.12,uLake*.9);}
+  }
+  if(uBeam.w>.01){float b=0.;for(int i=0;i<4;i++){float k=float(i);b+=beam(p,proj(vec3(-27.+k*18.,6.,GF+uWarp.y*((k<.5?50.:k<1.5?73.:56.)-GF))),uBeam.x*sin(uBeam.z*(.7+.23*k)+k*2.1)+uBeam.y*(k-1.5));}o+=uBeam.w*b*mix(vec3(.75,.85,1.),uTint,.55)*(.25+.75*S);}
+  o+=uAir*(.050*exp(-3.2*length((p-vec2(.5,.45))*vec2(uK.z*1.1,1.)))+.012);
+  vec2 e=(p-uRec.xy)*vec2(uK.z,1.);float r=length(e)/uRec.z;o+=vec3(1.,.10,.06)*(uHit*(.55*exp(-pow(abs(r-1.),1.)*2.6)+.22*exp(-r*.55)));
+  e=(p-uMast.xy)*vec2(uK.z,1.);r=length(e);o+=vec3(1.,.09,.05)*uMast.z*(.9*exp(-r*620.)+.16*exp(-r*90.));
+  if(uSnow>0.){vec2 w3=v*vec2(uScr,1.)*3.;float k=flakes(w3*3.1,1.,1.05)*.85+flakes(w3*5.6,2.,1.45)*.6+flakes(w3*10.,3.,1.9)*.40;o+=k*uSnow*(vec3(.30,.35,.44)+uAir*.9);}
+  o*=side*uDim;o+=(h1(gl_FragCoord.xy+fract(uT)*61.)-.5)*.018;gl_FragColor=vec4(o,al);}`;
+// the second look: bright places bleed, colours split on the hits, and moving lights leave a trail
+const PV = '#version 300 es\nin vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}', PF = `#version 300 es
+precision highp float;in vec2 v;out vec4 O;uniform sampler2D uX,uY;uniform vec4 uFx;uniform vec4 uTr; // uFx: split, bloom, flash, tear. uTr: how much stays, zoom, turn, time
+float h(float n){return fract(sin(n)*43758.5453);}
+void main(){vec2 u=v;if(uFx.w>.01){float b=floor(u.y*26.),q=h(b+floor(uTr.w*18.)*7.1);if(q>1.-uFx.w*.55)u.x+=(h(b*3.7+floor(uTr.w*18.))-.5)*.16*uFx.w;}
+  vec2 d=(u-.5)*uFx.x;vec3 c=uFx.x>.0004?vec3(texture(uX,u+d).r,texture(uX,u).g,texture(uX,u-d).b):texture(uX,u).rgb;
+  vec3 b=max(textureLod(uX,u,3.).rgb-.30,0.)*.50+max(textureLod(uX,u,4.6).rgb-.20,0.)*.50+max(textureLod(uX,u,6.2).rgb-.18,0.)*.40;c=1.-(1.-min(c,1.))*(1.-min(b*uFx.y,.9));
+  if(uTr.x>.01){vec2 t=v-.5;float s=sin(uTr.z),k=cos(uTr.z);t=mat2(k,s,-s,k)*t*uTr.y+.5;vec3 f=texture(uY,t).rgb;c=max(c,f*uTr.x);}
+  c=mix(c,vec3(1.,.97,.92),uFx.z);O=vec4(c,1.);}`;
+self.Building = function (cv, pic) { // pic: {cam, a, b, c, s}: the dark street, the light of the rooms, every window lit, the sky
   const o = { preserveDrawingBuffer: false, antialias: false, alpha: true, powerPreference: 'high-performance' }, gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o), two = gl && 'texStorage2D' in gl;
-  const F = new Uint8Array(COLS * ROWS * 4), G = new Uint8Array(COLS * ROWS * 4), glow = new Float32Array(COLS * ROWS * 3); let W = 2, H = 2, view = null, U = null, flat = null;
-  const api = { COLS, ROWS, MID, floors, asp: K.asp, gl: !!gl, lost: () => gl && gl.isContextLost() };
+  const F = new Uint8Array(COLS * ROWS * 4), G = new Uint8Array(COLS * ROWS * 4); let W = 2, H = 2, view = null, U = null, flat = null, pr, pp, PU, fbo, fx, fy, shots = {}, cur = pic.cam, K = CAMS[cur], had = 0;
+  const api = { COLS, ROWS, MID, floors, get asp() { return K.asp }, gl: !!gl, two, lost: () => gl && gl.isContextLost() };
+  const blank = () => { const c = document.createElement('canvas'); c.width = c.height = 2; return c };
   if (gl) {
-    const sh = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(h)); return h }, pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS(TAN, SIN, COS, K.sh))); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+    const sh = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(h)); return h }, make = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k) } return [p, u] };
+    [pr, U] = make(VS, FS); if (two) try { [pp, PU] = make(PV, PF) } catch (e) { pp = null }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    U = {}; for (const n of ['uA', 'uB', 'uC', 'uF', 'uG', 'uView', 'uRec', 'uMast', 'uAir', 'uAsp', 'uRooms', 'uT', 'uSnow', 'uHit', 'uDim', 'uCut']) U[n] = gl.getUniformLocation(pr, n);
-    const tex = (u, min, mag) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, mag], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x) }, M = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-    [pic.a, pic.b, pic.c].forEach((im, u) => { tex(u, two ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR); let s = im; if (Math.max(im.naturalWidth, im.naturalHeight) > M) { const k = M / Math.max(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas'); c.width = im.naturalWidth * k; c.height = im.naturalHeight * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s = c } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, s); if (two) gl.generateMipmap(gl.TEXTURE_2D) });
-    tex(3, gl.NEAREST, gl.NEAREST); tex(4, gl.LINEAR, gl.LINEAR); ['uA', 'uB', 'uC', 'uF', 'uG'].forEach((n, i) => gl.uniform1i(U[n], i)); gl.uniform1f(U.uAsp, K.asp);
-  } else flat = cv.getContext('2d');
+    const M = gl.getParameter(gl.MAX_TEXTURE_SIZE), tex = (u, min, mag, t = gl.createTexture()) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, mag], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t };
+    const load = (u, im) => { const t = tex(u, two ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR); let s = im || blank(); const w = s.naturalWidth || s.width, h = s.naturalHeight || s.height; if (Math.max(w, h) > M) { const k = M / Math.max(w, h), c = document.createElement('canvas'); c.width = w * k; c.height = h * k; c.getContext('2d').drawImage(s, 0, 0, c.width, c.height); s = c } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, s); if (two) gl.generateMipmap(gl.TEXTURE_2D); return t };
+    api.add = (cam, p) => { shots[cam] = [p.a, p.b, p.c, p.s].map((im, i) => load(i, im)) }; api.add(cur, pic);
+    const tF = tex(4, gl.NEAREST, gl.NEAREST), tG = tex(5, gl.LINEAR, gl.LINEAR), tP = tex(6, gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, blank()); const tD = tex(7, gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, blank());
+    api.screen = c => { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tP); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false) }; api.dancers = c => { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tD); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (two) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D) } };
+    gl.useProgram(pr); ['uA', 'uB', 'uC', 'uS', 'uF', 'uG', 'uP', 'uD'].forEach((n, i) => gl.uniform1i(U[n], i));
+    if (pp) { fbo = gl.createFramebuffer(); fx = gl.createTexture(); fy = gl.createTexture(); gl.useProgram(pp); gl.uniform1i(PU.uX, 0); gl.uniform1i(PU.uY, 1) }
+    api.bind = () => { shots[cur].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t) }); for (const [i, t] of [[4, tF], [5, tG], [6, tP], [7, tD]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t) } };
+    api.room = () => { if (!pp) return; for (const [t, m] of [[fx, 1], [fy, 0]]) { tex(0, m ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null) } gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fx, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); had = 0 };
+  } else { flat = cv.getContext('2d'); api.add = () => { }; api.screen = c => { api.pjc = c }; api.dancers = () => { } }
   // a place in the world, to a place in the picture (0 to 1)
-  const see = (x, y, z) => { const D = (y - CY) * COS + (z - CZ) * SIN, h = -(y - CY) * SIN + (z - CZ) * COS; return [.5 + x / D / (2 * K.asp * TAN), .5 - h / D / (2 * TAN) + K.sh] };
+  const see = (x, y, z) => { const v = [x - K.pos[0], y - K.pos[1], z - K.pos[2]], D = dot(v, K.f); return [.5 + dot(v, K.r) / D / (2 * K.asp * K.tan), .5 - dot(v, K.u) / D / (2 * K.tan) + K.sh] };
   api.see = see; api.cell = (c, r) => { const x = X0 + (c + .5) * SP, y = c > 9 && c < 17 ? 0 : YS, z = GF + r * FL; return [see(x - .85, y, z + .46), see(x + .85, y, z + .46), see(x + .85, y, z + 2.96), see(x - .85, y, z + 2.96)] };
-  api.fit = (w, h, zoom = 1, fx = .5, fy = .5) => { // which part of the picture is on the screen
-    const [pw, ph] = Building.frame(pic.cam, w, h), vw = w / pw, vh = h / ph, x = (1 - vw) / 2, y = (1 - vh) * .40; return [x + (fx - x) * (1 - 1 / zoom), y + (fy - y) * (1 - 1 / zoom), vw / zoom, vh / zoom];
-  };
-  api.size = scale => { const w = Math.max(2, Math.round(cv.clientWidth * scale)), h = Math.max(2, Math.round(cv.clientHeight * scale)); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h } };
+  api.fit = (w, h) => { const [pw, ph] = Building.frame(cur, w, h), vw = w / pw, vh = h / ph; return [(1 - vw) / 2, (1 - vh) * .40, vw, vh] }; // which part of the picture is on the screen
+  api.shot = (w, h, X, Z, wide, tall, max = 2.4) => { // the part of the picture that holds a piece of the building, this many metres wide and tall
+    const v = api.fit(w, h), a = see(X, 0, Z - tall / 2), b = see(X, 0, Z + tall / 2), l = see(X - wide / 2, 0, Z), r = see(X + wide / 2, 0, Z), z = Math.max(1, Math.min(max, v[2] / (r[0] - l[0]), v[3] / (a[1] - b[1]))), vw = v[2] / z, vh = v[3] / z, cl = (c, s, lo, hi) => Math.max(lo, Math.min(hi - s, c - s / 2));
+    return [cl((l[0] + r[0]) / 2, vw, Math.max(0, v[0]), Math.min(1, v[0] + v[2])), cl((a[1] + b[1]) / 2, vh, Math.max(0, v[1]), Math.min(1, v[1] + v[3])), vw, vh] };
+  api.size = scale => { const w = Math.max(2, Math.round(cv.clientWidth * scale)), h = Math.max(2, Math.round(cv.clientHeight * scale)); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; if (gl && !gl.isContextLost()) api.room() } };
   api.toScreen = (p, w, h) => { const v = api.fit(w, h); return [(p[0] - v[0]) / v[2] * w, (p[1] - v[1]) / v[3] * h] };
-  api.cellAt = (sx, sy, w, h, zoom) => { // which window is under a finger
-    const v = view || api.fit(w, h), p = [v[0] + sx / w * v[2], v[1] + sy / h * v[3]], nx = (p[0] * 2 - 1) * K.asp * TAN, ny = (1 - p[1] * 2 + 2 * K.sh) * TAN, d = [nx, COS - ny * SIN, SIN + ny * COS], at = y => { const t = (y - CY) / d[1]; return [(d[0] * t - X0) / SP, (CZ + d[2] * t - GF) / FL] }; let c = at(0); if (c[0] < 10 || c[0] >= 17) c = at(YS); return [c[0], c[1], p[0], p[1]];
+  api.cellAt = (sx, sy, w, h, vv) => { // which window is under a finger
+    const v = vv || view || api.fit(w, h), p = [v[0] + sx / w * v[2], v[1] + sy / h * v[3]], nx = (p[0] * 2 - 1) * K.asp * K.tan, ny = (1 - p[1] * 2 + 2 * K.sh) * K.tan, d = [0, 1, 2].map(i => K.r[i] * nx + K.f[i] + K.u[i] * ny), at = y => { const t = (y - K.pos[1]) / d[1]; return [(K.pos[0] + d[0] * t - X0) / SP, (K.pos[2] + d[2] * t - GF) / FL] }; let c = at(0); if (c[0] < 10 || c[0] >= 17) c = at(YS); return [c[0], c[1], p[0], p[1]];
   };
-  const rec = see(7.06, -.1, 4.5), rr = see(7.76, -.1, 4.5), mast = see(4.3, 1.2, 73.45 + 11.65);
-  api.draw = (L, s) => { // L: {col, on} for every window; s: {rooms, t, snow, hit, zoom, fx, fy, dim}
-    const n = COLS * ROWS; let ar = 0, ag = 0, ab = 0;
-    for (let i = 0; i < n; i++) { const a = L.on[i], j = i * 4, k = i * 3; F[j] = L.col[k]; F[j + 1] = L.col[k + 1]; F[j + 2] = L.col[k + 2]; F[j + 3] = a * 255; ar += L.col[k] * a; ag += L.col[k + 1] * a; ab += L.col[k + 2] * a }
-    view = s.view || api.fit(cv.clientWidth || W, cv.clientHeight || H, s.zoom, s.fx, s.fy);
+  api.depth = y => { const t = (1 - 2 * y + 2 * K.sh) * K.tan, dy = K.f[1] + K.u[1] * t; return -K.pos[1] / Math.max(.05, dy) }; // how far away the wall is, at a height in the picture
+  const Z4 = [0, 0, 0, 0], OFF = [0, 0, -1, 0];
+  api.draw = (L, s) => { // L: {col, on} for every window; s: what film.js says about this moment
+    const n = COLS * ROWS; let ar = 0, ag = 0, ab = 0; if (s.shot && shots[s.shot] && s.shot !== cur) { cur = s.shot; K = CAMS[cur] }
+    for (let i = 0; i < n; i++) { const a = L.on[i], j = i * 4, k = i * 3; F[j] = L.col[k]; F[j + 1] = L.col[k + 1]; F[j + 2] = L.col[k + 2]; F[j + 3] = a * 255 * (L.level ?? 1); ar += L.col[k] * a; ag += L.col[k + 1] * a; ab += L.col[k + 2] * a }
+    view = s.view || api.fit(cv.clientWidth || W, cv.clientHeight || H);
     if (!gl) return paint2d(L, s);
     if (gl.isContextLost()) return;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { let R = 0, g = 0, b = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const cc = c + x, rr_ = r + y; if (cc < 0 || rr_ < 0 || cc >= COLS || rr_ >= ROWS) continue; const q = (x ? 1 : 2) * (y ? 1 : 2) * (x || y ? 1 : 2), i = rr_ * COLS + cc, a = L.on[i] * q; R += L.col[i * 3] * a; g += L.col[i * 3 + 1] * a; b += L.col[i * 3 + 2] * a; w += q } const j = (r * COLS + c) * 4; G[j] = R / w; G[j + 1] = g / w; G[j + 2] = b / w; G[j + 3] = Math.min(255, L.room[r * COLS + c] * (L.bright[r * COLS + c] || 1) * 127.5) }
-    gl.viewport(0, 0, W, H); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, F); gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, G);
-    gl.uniform4f(U.uView, ...view); gl.uniform4f(U.uRec, rec[0], rec[1], (rr[0] - rec[0]) * K.asp, 0); gl.uniform3f(U.uMast, mast[0], mast[1], (s.t % 2.4) < 1.1 ? 1 : .12); gl.uniform3f(U.uAir, ar / n / 255, ag / n / 255, ab / n / 255);
-    gl.uniform1f(U.uRooms, s.rooms); gl.uniform1f(U.uT, s.t % 900); gl.uniform1f(U.uSnow, s.snow); gl.uniform1f(U.uHit, s.hit); gl.uniform1f(U.uDim, s.dim ?? 1); gl.uniform1f(U.uCut, s.cut || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const post = pp && !s.cut, x = s.post || {}; gl.useProgram(pr); api.bind(); gl.bindFramebuffer(gl.FRAMEBUFFER, post ? fbo : null); gl.viewport(0, 0, W, H);
+    gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, F); gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, G);
+    const v4 = (k, a) => gl.uniform4f(U[k], a[0], a[1], a[2], a[3]), v3 = (k, a) => gl.uniform3f(U[k], a[0], a[1], a[2]), v1 = (k, a) => gl.uniform1f(U[k], a), rec = see(7.06, -.1, 4.5), rr = see(7.76, -.1, 4.5), mast = see(4.3, 1.2, 85.1), T = s.turn || Z4;
+    v4('uView', view); v4('uRec', [rec[0], rec[1], (rr[0] - rec[0]) * K.asp, 0]); v3('uMast', [mast[0], mast[1], s.warped ? 0 : (s.t % 2.4) < 1.1 ? 1 : .12]); v3('uAir', [ar / n / 255, ag / n / 255, ab / n / 255]); v3('uR', K.r); v3('uU', K.u); v3('uFr', K.f); v3('uPos', K.pos); v3('uK', [K.tan, 2 * K.sh, K.asp]);
+    v4('uTurn', [Math.cos(T[0]), Math.sin(T[0]), T[1] || 0, 0]); v4('uWarp', s.warp || [0, 1, 0, 0]); v4('uWav', s.wav || Z4); v4('uPj', s.pj || Z4); v4('uPw', s.pw || [0, 0, 1, 1]); v1('uPer', s.per ?? .22); v1('uPw2', api.depth(s.pw ? s.pw[1] + s.pw[3] / 2 : .5)); v4('uPr', s.pr || Z4); v4('uDan', s.dan || Z4); v4('uSkA', s.skA || Z4); v4('uSkB', s.skB || Z4); v4('uMoon', s.moon || Z4); v4('uBeam', s.beam || Z4); v3('uTint', s.tint || [1, 1, 1]); v4('uDro', s.dro || Z4); v1('uDroK', s.dro ? 5 : 0); for (let i = 0; i < 3; i++) v4('uFw' + i, s.fw?.[i] || OFF);
+    v1('uRooms', s.rooms); v1('uT', s.t % 900); v1('uFall', (s.fall ?? s.t) % 900); v1('uSnow', s.snow); v1('uHit', s.hit); v1('uDim', s.dim ?? 1); v1('uCut', s.cut || 0); v1('uLake', s.lake || 0); v1('uScr', W / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (post) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pp); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fx); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fy);
+      const tr = had && x.trail || 0; gl.uniform4f(PU.uFx, x.split || 0, x.bloom ?? .5, x.flash || 0, x.tear || 0); gl.uniform4f(PU.uTr, tr, x.zoom || 1, x.spin || 0, s.t % 60); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (x.trail > .01) { gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, W, H); had = 1 } else had = 0;
+    }
   };
   function paint2d(L, s) { // where there is no graphics chip to ask: the picture, and a flat colour in each window
     const [x, y, w, h] = view, X = p => (p[0] - x) / w * W, Y = p => (p[1] - y) / h * H; flat.globalCompositeOperation = 'source-over'; flat.globalAlpha = 1; flat.fillStyle = '#050810'; flat.fillRect(0, 0, W, H); flat.drawImage(pic.a, -x / w * W, -y / h * H, W / w, H / h); if (s.rooms > .01) { flat.globalCompositeOperation = 'screen'; flat.globalAlpha = s.rooms; flat.drawImage(pic.b, -x / w * W, -y / h * H, W / w, H / h); flat.globalCompositeOperation = 'source-over' }
@@ -79,7 +129,6 @@ self.Building = function (cv, pic) { // pic: {a, b, c, cam}: the dark street, th
   }
   return api;
 };
-
 Building.CAMS = CAMS; Building.frame = (cam, w, h) => { const K = CAMS[cam]; let ph = h, pw = h * K.asp; if (pw < w) { ph = Math.min(w / K.asp, h * K.over); pw = ph * K.asp } return [pw, ph] }; // how big the picture is drawn on a screen of w by h
 
 /* ---------- what the windows do ---------- */
@@ -106,7 +155,19 @@ const P = {
   rain: (c, r, q) => { const len = 4, sp = 1 + Math.floor(rnd(c, 7) * 2), y = 24 - mod(q.b * sp + Math.floor(rnd(c, 3) * 27) + Math.floor(q.u * sp), 27), d = r - y; return d >= 0 && d < len && rnd(c, 11) < .7 ? Math.floor(rnd(c, 5) * 3) : -1 },
   heart: (c, r, q) => heart.has(c + ',' + r) ? (q.k & 1 ? 2 : 0) : -1,
   word: (c, r, q) => q.word.has(c + ',' + r) ? 2 : q.v > 2 ? 1 : -1,
-  dark: () => -1
+  dark: () => -1,
+  // the building has a face: skin, eyes that look around and blink, a mouth that follows the voice, and a hat
+  mood: (c, r, q) => {
+    const x = c - MID, X = Math.abs(x), t = q.b + q.u, blink = q.b % 14 === 5 && q.u < .55 || q.b % 23 === 11 && q.u < .4, ox = q.tall ? 4.1 : 5.6, look = Math.round(1.1 * Math.sin(Math.floor(t / 4) * 2.4)), top = q.tall ? 14 : 13;
+    if (r >= top) return r === top ? 0 : 1; // the hat
+    const ex = (x - look * .8) * Math.sign(x || 1) - ox, sx = x - look * .8 - Math.sign(x || 1) * ox, ey = r - 8.6; if (sx * sx / 3.4 + ey * ey / 6.6 < 1) return blink ? (r === 8 ? -1 : 2) : Math.round(sx) === -1 && (r === 9 || r === 10) || Math.round(sx) === 0 && r === 10 && false ? 3 : -1;
+    const v = q.voc, op = .25 + 2.5 * v, hw = (q.tall ? 4.6 : 6.4) - v * .9, my = 3.1 - .4 * v + (1 - v * .6) * .075 * x * x, d = 1 - x * x / (hw * hw); if (d > 0) { const e = (r - my) / (op * Math.sqrt(d) + .3); if (Math.abs(e) < 1) return op < .9 ? -1 : e > .45 ? 3 : e < -.15 && Math.abs(x) < hw * .6 ? 0 : -1 }
+    if (X > ox + 1.5 && X < ox + 4 && r > 3 && r < 6 && q.v > 1) return 0; return 2 },
+  // a staircase across the front, and somebody going up it one step at a time
+  steps: (c, r, q) => { const H = i => Math.min(floors(i) - 4, 1 + Math.floor(i * .46)), at = (q.b * (q.v > 2 ? 2 : 1)) % 27, h = H(c); if (Math.abs(c - at) < 1 && r > h && r <= h + 3) return 3; return r === h ? (c <= at ? 2 : 1) : r < h && c <= at ? (r + c) % 3 === 0 ? 0 : 1 : q.v > 2 && rnd(c, r, q.b % 61) < .07 ? 0 : -1 },
+  // two searchlights over a dark front, and the one window they are looking for
+  search: (c, r, q) => { const t = (q.b + q.u) * .5, ax = 13 + 12 * Math.sin(t * .83), ay = 7 + 5.5 * Math.cos(t * .61), bx = 13 - 12 * Math.sin(t * .57 + 1), by = 7 + 5 * Math.sin(t * .74 + 2), g = Math.floor(q.b / 16), gc = 2 + Math.floor(rnd(g, 3) * 23), gr = 2 + Math.floor(rnd(g, 9) * 9), a = Math.hypot(c - ax, r - ay), b = Math.hypot(c - bx, r - by); if (c === gc && r === gr) return 0; if (q.b % 16 > 11) return Math.hypot(c - gc, r - gr) < 1 + (q.b % 16 - 11) * 1.6 ? 2 : -1; return a < 2.7 || b < 2.7 ? 3 : -1 },
+  dim: (c, r, q) => { const v = rnd(c, r, q.b % 967); return v < .07 ? Math.floor(v / .07 * 3) : -1 }
 };
 /* the blocks that climb the building before the drop: a line of windows that moves up one step at a time and turns when it feels like it */
 function trail(seed, len, wide) {
@@ -119,15 +180,16 @@ function worm(L, seed, step, len, wide, tint) { const T = trails[seed + '|' + le
 const FULL = ['mosaic', 'solid', 'rows', 'mosaic', 'cols', 'cols', 'check', 'mosaic', 'rings', 'towers', 'slash', 'mosaic', 'solid', 'bars', 'rowsDown', 'blocks', 'diag', 'mosaic', 'fill', 'check'], SOME = ['half', 'colsGap', 'bars', 'rowsGap', 'big', 'checkGap', 'bars', 'heart', 'half', 'rain'], FEW = ['sparks', 'worms', 'sweep', 'sparks', 'heart', 'worms', 'rain', 'sparks'];
 self.Lights = function () {
   const n = COLS * ROWS, on = new Float32Array(n), col = new Float32Array(n * 3), idx = new Int8Array(n).fill(-1), fl = new Float32Array(n), warm = new Float32Array(n), to = new Float32Array(n), paint_ = new Float32Array(n), hue = new Uint8Array(n), keep = new Float32Array(n), bright = new Float32Array(n), room = new Float32Array(n).fill(1), wait = new Float32Array(n), st = { on, col, room, bright, rooms: 1, hit: 0, zoom: 1 }; let was = false, pal = PAL.vogue.map(rgb), next = 1.5, life = 0;
-  st.palette = name => { pal = (Array.isArray(name) ? name : PAL[name] || PAL.vogue).map(rgb) }; st.PAL = PAL;
+  const WHITE = [255, 244, 224]; pal.push(WHITE); st.level = 1; st.palette = name => { pal = [...(Array.isArray(name) ? name : PAL[name] || PAL.vogue).map(rgb), WHITE]; st.pal = pal }; st.pal = pal; st.PAL = PAL;
   st.home = list => { keep.fill(0); bright.fill(0); for (const [c, r, b] of list) if (b) bright[r * COLS + c] = b; else keep[r * COLS + c] = 1 }; // the windows with a piece behind them
   st.touch = (c, r, k = 1) => { for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const cc = Math.floor(c) + x, rr = Math.floor(r) + y; if (rr < 0 || rr >= floors(cc)) continue; const d = Math.hypot(cc + .5 - c, rr + .5 - r); if (d < .95) { const i = rr * COLS + cc; if (paint_[i] < .2) hue[i] = Math.floor(life * 5) % 3; paint_[i] = Math.max(paint_[i], Math.min(1.6, (.95 - d) / .35 * 1.6 * k)) } } };
   /* h: what the song is doing now {on, t, beat, u, bar, k, v, L, M, H, since, hit, dark, drop, seed, word} */
   st.step = (h, dt, calm) => {
     const up = 1 - Math.exp(-dt * 40), dn = 1 - Math.exp(-dt * 16); life += dt; st.rooms += ((h.on ? 0 : 1) - st.rooms) * Math.min(1, dt * (h.on ? 3.2 : 1.4));
     if (h.on !== was) { was = h.on; for (let i = 0; i < n; i++) wait[i] = h.on ? .05 + .85 * Math.random() : .4 + 6 * Math.random() }
-    let name = 'dark'; const q = { b: h.beat, k: h.k, u: h.u, n: h.bar, v: h.v, L: h.L, M: h.M, H: h.H, word: null };
-    if (h.on && !h.dark) { const s = h.seed | 0, m = h.sect | 0; name = h.v > 2 ? (h.first ? 'mosaic' : FULL[mod(m + (m ? s : 0), FULL.length)]) : h.v > 1 ? SOME[mod(m + s, SOME.length)] : h.v > 0 ? FEW[mod(m + s, FEW.length)] : 'worms'; if (h.word) { name = 'word'; q.word = word(h.word) } if (calm) { q.b = h.bar; q.k = mod(h.bar, 4); q.u = 0 } }
+    let name = 'dark'; const q = { b: h.beat, k: h.k, u: h.u, n: h.bar, v: h.v, L: h.L, M: h.M, H: h.H, voc: h.voc ?? h.M, tall: h.tall, word: null };
+    if (h.on && !h.dark) { const s = h.seed | 0, m = h.sect | 0; name = h.v > 2 ? (h.first ? 'mosaic' : FULL[mod(m + (m ? s : 0), FULL.length)]) : h.v > 1 ? SOME[mod(m + s, SOME.length)] : h.v > 0 ? FEW[mod(m + s, FEW.length)] : 'worms'; if (h.word) { name = 'word'; q.word = word(h.word) } if (h.pat && P[h.pat]) name = h.pat; if (calm) { q.b = h.bar; q.k = mod(h.bar, 4); q.u = 0 } }
+    st.level += ((h.pat === 'dimmed' ? .30 : 1) - st.level) * Math.min(1, dt * 7);
     const put = (c, r, v) => { mark[r * COLS + c] = v }, mark = st.mark ??= new Int8Array(n);
     if (name === 'worms') { mark.fill(-1); const g = Math.max(1, Math.round(.5 / h.gap)), a = Math.floor(h.beat / g), z = (h.seed | 0) + 1; worm(put, z, a, 5, false, -1); if (h.v > 0 || h.grow > 0) worm(put, z + 40, a + 11, 6, true, 1); if (h.v > 0 || h.grow > 1) { worm(put, z + 71, a + 5, 6, true, 2); worm(put, z + 23, a + 17, 9, false, 0) } }
     else { const f = P[name]; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) mark[r * COLS + c] = r < floors(c) ? f(c, r, q) : -1 }

@@ -278,8 +278,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 .idle #controls :is(#prev,#next){visibility:hidden}
 .idle #lists [aria-pressed=true]{color:#d6dbe6;font-weight:400;border-color:transparent}
 #said{left:50%;top:max(calc(env(safe-area-inset-top) + 8px),2.6vh);transform:translateX(-50%);width:max-content;max-width:min(860px,calc(100vw - 32px));color:var(--snow);text-align:center;text-decoration:none;font-weight:700;font-size:clamp(17px,.9vw + 1.2vh,28px);line-height:1.22;text-wrap:balance;text-shadow:0 1px 14px rgba(3,6,14,.95);opacity:0;transition:opacity .35s;pointer-events:none}
+#said:is(.bare,.low) b{font-size:1em}
 #said.on{opacity:1;pointer-events:auto}
 #said .q_{display:block}
+#said:is(.bare,.low) .q_{display:none}
+#said.low{top:auto!important;bottom:max(17vh,calc(env(safe-area-inset-bottom) + 118px))}
 #said b{color:var(--lamp);font-size:.8em;text-decoration:underline;text-underline-offset:4px}
 #hello:not(.idle) #words_ p{opacity:0}
 #hello.resting #words_ .big{opacity:1}
@@ -359,7 +362,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 <section id="hello" class="idle" aria-label="The building, at night" hidden>
   <div id="pic" aria-hidden="true"></div>
   <canvas id="tower" aria-hidden="true"></canvas>
-  <div id="words_"><p class="big">Every piece I write turns on a light.</p><p class="do">Press play and the windows flash. Pick a name to read.</p></div>
+  <div id="words_"><p class="big">Every piece I write turns on a light.</p><p class="do">Press play and the building sings. Pick a name to read.</p></div>
   <a id="said" href="#more" inert><span class="q_"></span><b></b></a>
   <button id="shop" type="button" aria-label="Go to the café" tabindex="-1"></button>
   <button id="disc" type="button" aria-label="Play or pause" tabindex="-1"></button>
@@ -837,7 +840,8 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
 <dialog id="print" aria-label="Your picture"><img alt=""><div><button type="button" class="send">Send it</button><a download="off-the-record.jpg">Save it</a><button type="button" class="link">Copy the link</button><button type="button" class="shut">Close</button></div></dialog>
 <audio id="song" preload="none"></audio>
 
-<script src="show.js?c35aea"></script>
+<script src="show.js?a1870c"></script>
+<script src="film.js?92a638"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -1204,7 +1208,7 @@ const TOWER=(()=>{
 /* ---------- the song's pulse: every song has a map of its beats, bars and drops, so the lights follow it on any device ---------- */
 const maps={},heart={t:0,w:0,beat:0,p:1,L:0,M:0,H:0,since:9,n:0,v:0,on:false,gap:.5,bar:0,k:0,lv:0,sect:0,dark:false,first:false,grow:0};
 const before=(a,t,f=x=>x)=>{let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;f(a[m])<=t?lo=m+1:hi=m}return lo-1};
-const unpack=j=>{let t=0;const e=s=>typeof s==='string'?Float32Array.from(s,c=>parseInt(c,36)/35):s;return{b:j.b.map(x=>(t+=x)/100),hits:j.n.map(([a,v])=>[a/100,v]),one:j.one,bars:j.bars,lv:[...j.lv].map(Number),drops:j.drops,l:e(j.l),m:e(j.m),h:e(j.h),dark:j.dark}};
+const unpack=j=>{let t=0;const e=s=>typeof s==='string'?Float32Array.from(s,c=>parseInt(c,36)/35):s;return{b:j.b.map(x=>(t+=x)/100),hits:j.n.map(([a,v])=>[a/100,v]),one:j.one,bars:j.bars,lv:[...j.lv].map(Number),drops:j.drops,l:e(j.l),m:e(j.m),h:e(j.h),vo:j.v?e(j.v):null,dark:j.dark}};
 let ears=null,asked=0;const waiting={};
 async function study(f){ // a song from a playlist: fetch it once, keep it to play from, and listen to it all in the background
   const r=await fetch(f);if(!r.ok)throw r;const buf=await r.arrayBuffer();if(!kept[f]){kept[f]=URL.createObjectURL(new Blob([buf],{type:'audio/mp4'}));order.push(f);while(order.length>5){const o=order.shift();if(o!==TRACKS[cur].file){URL.revokeObjectURL(kept[o]);delete kept[o]}else order.push(o)}}
@@ -1215,9 +1219,9 @@ async function study(f){ // a song from a playlist: fetch it once, keep it to pl
 }
 const order=[],chart=f=>f?maps[f]??=(/^https?:/.test(f)?study(f):fetch('pulse/'+f.replace(/^.*\//,'').replace(/\.\w+$/,'')+'.json').then(r=>{if(!r.ok)throw r;return r.json()}).then(unpack)).then(m=>maps[f].ready=m).catch(()=>{delete maps[f];return null}):Promise.resolve(null);
 function feel(t,m){ // what the song is doing t seconds in
-  const h=heart;h.t=t;if(!m){const g=.5;h.gap=g;h.beat=Math.max(0,t)/g;h.p=h.beat%1;h.L=h.M=h.H=.5;h.since=h.p*g;h.n=h.beat|0;h.v=4;h.bar=h.sect=Math.floor(h.beat/4);h.k=(h.beat|0)%4;h.lv=0;h.dark=h.first=false;h.grow=0;return h}
+  const h=heart;h.t=t;if(!m){const g=.5;h.gap=g;h.beat=Math.max(0,t)/g;h.p=h.beat%1;h.L=h.M=h.H=.5;h.since=h.p*g;h.n=h.beat|0;h.v=4;h.bar=h.sect=Math.floor(h.beat/4);h.k=(h.beat|0)%4;h.lv=0;h.dark=h.first=false;h.grow=0;h.voc=null;return h}
   const i=Math.max(0,Math.min(m.b.length-2,before(m.b,t))),a=m.b[i],b=m.b[i+1];h.gap=b-a;h.p=Math.max(0,Math.min(1,(t-a)/(b-a)));h.beat=i+h.p;
-  const j=before(m.hits,t,x=>x[0]);h.n=j;h.since=j<0?9:t-m.hits[j][0];h.v=j<0?0:m.hits[j][1];const e=Math.max(0,Math.min(m.l.length-1,Math.floor(t*20)));h.L=m.l[e];h.M=m.m[e];h.H=m.h[e];
+  const j=before(m.hits,t,x=>x[0]);h.n=j;h.since=j<0?9:t-m.hits[j][0];h.v=j<0?0:m.hits[j][1];const e=Math.max(0,Math.min(m.l.length-1,Math.floor(t*20)));h.L=m.l[e];h.M=m.m[e];h.H=m.h[e];h.voc=m.vo?m.vo[Math.min(m.vo.length-1,Math.floor(t*20))]:null;
   const n=Math.max(0,before(m.bars,i));h.bar=n;h.k=((i-m.one)%4+4)%4;h.lv=m.lv[n]??0;let d=-1,x=-1;for(const q of m.drops)if(q<=n)d=q;else{x=q;break}
   if(d<0){d=m.lv.findIndex(v=>v>1);if(d<0||d>n)d=0}h.sect=n-d;h.first=m.drops.includes(n);const far=x<0?1e9:m.bars[x]-i;h.dark=x>=0&&(m.dark&&far*h.gap<4?t>=m.dark:far===1&&h.gap>.3); // a breath in the dark before it drops
   h.grow=x<0?0:far<14?2:far<30?1:0;return h;
@@ -1230,17 +1234,17 @@ const pulse=()=>{const m=maps[TRACKS[cur].file]?.ready;return m?feel(song.curren
 song.addEventListener('playing',()=>{chart(TRACKS[cur].file).then(()=>{const n=TRACKS[(cur+1)%TRACKS.length];if(n&&!song.paused)setTimeout(()=>chart(n.file),1500)})}); // and the one after it, so it is ready in time
 
 /* ---------- the building, across the road ---------- */
-const hello=$('hello'),tw=$('tower'),pic_=$('pic'),said=$('said'),tags=$('tags'),bar=$('controls'),skip_=$('skip'),lights_=Lights();let B=null,coming=null,shape='',on_=false,tf=0,tw_=0,sharp=1,slow=0,frames=0,finger=null,quiet_=0,zoom=1,t0=0,spelled=null,settled=false;
-const SPOTS={'stay-bored':[12,0,2],more:[14,0,1.3],'first-line':[13,1,1.6]},MORE_=[[11,4],[15,4],[13,6],[11,8],[15,8],[13,10],[11,12],[15,12],[13,14],[11,16],[15,16],[13,18]],WORDS=['MORE','STAY','LOOK','PLAY'],PALS={'back-to-me':'vogue','every-step':'dusk',afterglow:'candy',lapata:'palm','p-m':'deep',emotions:'noir',sunset:'ember',time:'mint',dancing:'vogue'};
-const NIGHT={'tall':'?960ecc','wide':'?3657f6'},want_=()=>innerWidth/innerHeight<.62?'tall':'wide',photo=(s,k)=>{const i=new Image();i.decoding='async';i.src=`${s}-${k}.webp`+(k==='night'?NIGHT[s]:'?319ecd');return i};
+const hello=$('hello'),tw=$('tower'),pic_=$('pic'),said=$('said'),tags=$('tags'),bar=$('controls'),skip_=$('skip'),lights_=Lights();let B=null,film=null,coming=null,shape='',on_=false,tf=0,tw_=0,sharp=1,slow=0,frames=0,finger=null,quiet_=0,zoom=1,t0=0,spelled=null,settled=false;
+const SPOTS={'stay-bored':[12,0,2],more:[14,0,1.3],'first-line':[13,1,1.6]},MORE_=[[11,4],[15,4],[13,6],[11,8],[15,8],[13,10],[11,12],[15,12],[13,14],[11,16],[15,16],[13,18]],WORDS=['MORE','STAY','LOOK','PLAY'],PALS={'back-to-me':'vogue','every-step':'dusk',afterglow:'candy',lapata:'palm','p-m':'deep',emotions:'vogue',sunset:'ember',time:'mint','dancing-in-the-dark':'vogue'},key_=T=>T.clip?'other':T.file.replace(/^.*\//,'').replace(/\.\w+$/,''),colours=T=>PALS[T.clip?'':key_(T)]||['vogue','candy','vogue','deep','ember','vogue','dusk','palm','vogue','mint'][hash(T.title)%10];
+const NIGHT={'tall':'?960ecc','wide':'?3657f6'},want_=()=>innerWidth/innerHeight<.62?'tall':'wide',photo=(s,k)=>{const i=new Image();i.decoding='async';i.src=`${s}-${k}.webp`+(k==='night'?NIGHT[s]:'?b2225b');return i};
 function hang_(){ // the picture itself, there from the first second and for every browser
   const s=want_();if(pic_.dataset.s!==s){pic_.dataset.s=s;pic_.replaceChildren(...['night','rooms'].map((k,i)=>Object.assign(photo(s,k),{alt:'',className:'ab'[i]})))}
   const w=hello.clientWidth||innerWidth,h=hello.clientHeight||innerHeight,[pw,ph]=Building.frame(s,w,h);for(const i of pic_.children)i.style.cssText=`left:${(w-pw)/2}px;top:${-(ph-h)*.40}px;width:${pw}px;height:${ph}px`;
 }
 const raise=()=>{const s=want_();if(shape===s&&coming)return coming;shape=s;return coming=(async()=>{ // the same picture, with a light in every window
-    const [a,b]=pic_.dataset.s===s?[...pic_.children]:[photo(s,'night'),photo(s,'rooms')],c=photo(s,'panes');await Promise.all([a,b,c].map(i=>i.decode().catch(()=>i.complete&&i.naturalWidth?0:new Promise((ok,no)=>{i.onload=ok;i.onerror=no})))); // some phones refuse to decode a big picture ahead of time, and then show it anyway
+    const [a,b]=pic_.dataset.s===s?[...pic_.children]:[photo(s,'night'),photo(s,'rooms')],c=photo(s,'panes'),d=photo(s,'sky');await Promise.all([a,b,c,d].map(i=>i.decode().catch(()=>i.complete&&i.naturalWidth?0:new Promise((ok,no)=>{i.onload=ok;i.onerror=no})))); // some phones refuse to decode a big picture ahead of time, and then show it anyway
     if(shape!==s)return raise();
-    let cv=tw;if(raise.used){cv=tw.cloneNode();$('tower').replaceWith(cv)}raise.used=true;const x=Building(cv,{a,b,c,cam:s});x.cv=cv;sharp=Math.min(devicePixelRatio||1,2);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();coming=null;shape='';if(on_)setTimeout(raise,400)});B=x;x.size(sharp);label();return x;
+    let cv=tw;if(raise.used){cv=tw.cloneNode();$('tower').replaceWith(cv)}raise.used=true;const x=Building(cv,{a,b,c,s:d,cam:s});x.cv=cv;sharp=Math.min(devicePixelRatio||1,2);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();coming=null;shape='';if(on_)setTimeout(raise,400)});B=x;x.size(sharp);label();return x;
   })().catch(e=>{coming=null;shape='';return null})};
 const reading=()=>pieces.filter(p=>!/music|jukebox/.test(p.dataset.room));
 function cells(){let k=0;return reading().slice().reverse().map(p=>({p,at:SPOTS[p.dataset.id]||MORE_[k++%MORE_.length]}))}
@@ -1251,7 +1255,8 @@ function label(){ // a name under every window with a piece behind it, and the c
 }
 /* lines from the pieces, written across the sky while the building plays */
 function quotes(){const k=document.querySelectorAll('#paper .line').length;if(quotes.k===k)return quotes.l;quotes.k=k;const by=[],out=[];for(const p of reading()){const L=[];for(const b of p.querySelectorAll('.line')){const t=b.textContent.replace(/\s+/g,' ').trim();if(t.length<=78&&/^[A-Z]/.test(t))L.push({id:p.dataset.id,title:p.dataset.title,t})}if(L.length)by.push(L)}for(let i=0;by.some(L=>L[i]);i++)for(const L of by)if(L[i])out.push(L[i]);return quotes.l=out}
-function caption(q){if(q===spelled)return;spelled=q;said.classList.toggle('on',!!q);said.inert=!q;if(!q)return;said.href='#'+q.id;said.firstElementChild.textContent=q.t.replace(/[“”]/g,'');said.lastElementChild.textContent='Read '+q.title}
+function caption(q,how){ // the way from a line on the wall to the piece it comes from
+  if(q){said.classList.toggle('bare',how==='poster');said.classList.toggle('low',how==='sky')}if(q===spelled)return;spelled=q;said.classList.toggle('on',!!q);said.inert=!q;if(!q)return;said.href='#'+q.id;said.firstElementChild.textContent=q.t.replace(/[“”]/g,'');said.lastElementChild.textContent='Read '+q.title}
 said.addEventListener('click',()=>{if(spelled)READ.want(spelled.t)});
 const hash=s=>{let h=7;for(const c of s)h=h*31+c.charCodeAt(0)>>>0;return h};
 function cue(h){ // the same moment, in the words the lights use
@@ -1259,14 +1264,25 @@ function cue(h){ // the same moment, in the words the lights use
     bar:h.bar,k:h.k,v:h.lv,L:h.L,M:h.M,H:h.H,since:h.p*h.gap,hit:h.since<.4?h.v:0,dark:h.dark,first:h.first&&h.k===0,seed:s%19,sect:h.sect,grow:h.grow,word:h.lv>0&&!h.first&&h.sect%16===13?WORDS[(s+(h.sect>>4))%4]:null};
 }
 let dressed=null;
+/* my own words, with the moment each one is sung */
+const FACES={Anton:'anton',Monoton:'monoton',Shrikhand:'shrikhand','Rubik Mono One':'rubik-mono-one',Modak:'modak'},face_=n=>{const f=FACES[n];if(!f)return;FACES[n]=null;const F=new FontFace(n,`url(fonts/${f}.woff2)`);F.load().then(x=>document.fonts.add(x)).catch(()=>{})};
+const songbook={};let sung=null;
+function lyrics(T){sung=null;if(T.clip)return;const k=key_(T);(songbook[k]??=fetch('words/'+k+'.json').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{const L=j.map(([z,w],i)=>({i,a:w[0][0],z,w}));let at=0;const f=t=>{if(at>=L.length||L[at].a>t+.03)at=0;while(at<L.length-1&&L[at+1].a<=t+.03)at++;const l=L[at];if(!l||t<l.a-.03||t>l.z)return null;let n=0;while(n<l.w.length-1&&l.w[n+1][0]<=t+.02)n++;return{line:l,at:n}};f.near=(a,b)=>L.some(l=>l.a<b&&l.z>a);return f}).catch(()=>null)).then(f=>{if(key_(TRACKS[cur])===k)sung=f})}
+let wall_=null;
+function spoken(h,T){ // which line, and which word of it, for the songs without lyrics and the stretches where nobody sings
+  const Q=quotes();if(!h.on||!Q.length||h.lv<1&&!T.clip||calm.matches)return wall_=null;const s=Math.floor(h.sect/8),o=(h.sect%8)*4+h.k+h.p-8,id=T.title+s+'|'+(h.beat-o|0);if(o<0){wall_=null;return null}
+  if(!wall_||wall_.id!==id&&wall_.s!==s||wall_.T!==T||h.t<wall_.a-.5){if(spoken.T!==T){spoken.T=T;spoken.n=hash(T.title)}const q=Q[(spoken.n+=wall_?.late||wall_?.bad?0:1)%Q.length],W=q.t.replace(/[“”"]/g,'').split(/\s+/).filter(Boolean),n=W.length;let st=[.5,1,2].reduce((a,b)=>Math.abs(Math.log(b*h.gap/.46))<Math.abs(Math.log(a*h.gap/.46))?b:a);while(n*st>17)st/=2;const a=h.t-o*h.gap;wall_={id,s,T,q,a,i:1000+s*3+hash(q.t)%89,quote:q,w:W.map((w,i)=>[a+i*st*h.gap,w.replace(/[.,;:]+$/,i===n-1?m=>m[0]==='.'?'.':'':'').toUpperCase().replace(/'/g,'\u2019')]),z:a+(n*st+(n*st>12?4:6))*h.gap,late:o>2,bad:a<7.2||sung?.near(a-1,a+(n*st+4)*h.gap)}}
+  const l=wall_;if(l.bad||l.late||h.t>l.z)return null;let n=0;while(n<l.w.length-1&&l.w[n+1][0]<=h.t+.02)n++;return{line:l,at:n};
+}
 function turn(ms){
   tf=requestAnimationFrame(turn);const dt=Math.min(.1,(ms-tw_)/1000||.016);tw_=ms;if(!B||B.lost())return;const h=listen(ms),T=TRACKS[cur];
   if(++frames>14){slow=slow*.92+dt*.08;if(slow>.030&&sharp>.8&&frames%30===0){sharp*=.82;B.size(sharp);slow=.016}}
-  if(dressed!==T.file){dressed=T.file;lights_.palette(PALS[T.rec]||['vogue','candy','vogue','deep','ember','vogue','dusk','palm','vogue','mint'][hash(T.title)%10])}
+  if(dressed!==T.file){dressed=T.file;lights_.palette(colours(T));lyrics(T)}
   if(finger){const f=B.cellAt(finger[0],finger[1],hello.clientWidth,hello.clientHeight);lights_.touch(f[0],f[1],h.on?1:.9)}
-  const c=cue(h),L=lights_.step(c,dt,calm.matches),rise=h.on&&h.grow&&!h.dark?(h.grow>1?1.10:1.04):1;zoom+=(rise-zoom)*Math.min(1,dt*(rise<zoom?(h.first?30:3):.35));
-  const Q=quotes(),m=h.on&&Q.length&&h.lv>0?h.sect%12:-1;caption(m>=8&&m<11?Q[(hash(T.title)+Math.floor(h.sect/12))%Q.length]:null);
-  B.draw(L,{rooms:L.rooms,t:ms/1000,snow:calm.matches?0:1,hit:L.hit,zoom:zoom*(1+(h.on&&h.first&&!calm.matches?.012*Math.exp(-h.p*5):0)),fx:.5,fy:.46});
+  const c=cue(h),wd=hello.clientWidth,ht=hello.clientHeight;c.voc=h.voc;c.tall=wd<ht;film??=Film({fonts:face_,dance:()=>fetch('dance.json').then(r=>r.json())});
+  const say=spoken(h,T),words=sung||say?Object.assign(t=>sung?.(t)||say,{near:(a,b)=>!!(sung?.near(a,b)||wall_&&!wall_.bad&&!wall_.late&&wall_.a<b&&wall_.z>a),sung:!!sung}):null,S=film.step({t:ms/1000,at:song.currentTime,h,c,dt,song:key_(T),title:T.title,by:T.clip?T.by:'',len:song.duration||200,words,pal:lights_.pal,W:wd,H:ht,calm:calm.matches,B});c.pat=S.pat;if(S.said||S.pat)c.word=null;const L=lights_.step(c,dt,calm.matches);
+  caption(say&&S.said&&say.line===S.line?say.line.quote:null,S.how);
+  B.draw(L,{...S,rooms:L.rooms,snow:calm.matches?0:1,hit:L.hit});
   if(h.on&&!quiet_)hush_();
 }
 /* the controls step aside while the building plays, and come back when you move */
@@ -1292,7 +1308,7 @@ addEventListener('keydown',e=>{if(!on_||$('crate').open||e.metaKey||e.ctrlKey||e
 /* on a tall screen the top of the building stands behind the roofs, and it keeps playing */
 function settle(yes){settled=yes&&tallScreen.matches&&!calm.matches;if(!settled)return;raise().then(b=>{if(!b||on_||!settled)return;$('far').append(b.cv);b.size(Math.min(devicePixelRatio||1,1.6));$('far').classList.add('up_')})}
 let farT=0;function skyline(h,dt,ms){ // only the middle tower
-  if(!settled||on_||!B||B.cv.parentNode.id!=='far')return;farT+=dt;if(farT<(h.on?.030:.20))return;const d=farT;farT=0;const T=TRACKS[cur];if(dressed!==T.file){dressed=T.file;lights_.palette(PALS[T.rec]||'vogue')}const L=lights_.step(cue(h),Math.min(.1,d),false);B.draw(L,{rooms:L.rooms,t:ms/1000,snow:0,hit:0,view:behind(),cut:1})}
+  if(!settled||on_||!B||B.cv.parentNode.id!=='far')return;farT+=dt;if(farT<(h.on?.030:.20))return;const d=farT;farT=0;const T=TRACKS[cur];if(dressed!==T.file){dressed=T.file;lights_.palette(colours(T))}const L=lights_.step(cue(h),Math.min(.1,d),false);B.draw(L,{rooms:L.rooms,t:ms/1000,snow:0,hit:0,view:behind(),cut:1})}
 const behind=()=>{const c=B.cv,vh=.40,vw=vh*c.clientWidth/c.clientHeight/B.asp;return[.5-vw/2,.024,vw,vh]};
 return{meet,open:open_,close:close_,back:back_,settle,heart,feel,pulse,listen,chart,maps,skyline,label,get stage(){return on_?'free':null},get building(){return B},lights:lights_,cells};
 })();
