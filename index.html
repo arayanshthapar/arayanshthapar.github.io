@@ -19,6 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" as="image" href="main-night.webp?8d6fdc" fetchpriority="high">
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/courier-prime-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -207,6 +208,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 .wide #slide{display:inline}
 </style>
 <style>
+/* the letters on the building */
+@font-face{font-family:"Anton";src:url(fonts/anton.woff2) format("woff2");font-display:block}
 /* the building at night, from across the road. Nothing stands in front of it */
 #hello{position:fixed;inset:0;z-index:9;background:#050912;color:var(--snow);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #hello[hidden]{display:none}
@@ -938,10 +941,10 @@ body:is(.jukeon,.jukemine) #room[data-room=jukebox]>#player{display:none}
 <dialog id="print" aria-label="Your picture"><img alt=""><div><button type="button" class="send">Send it</button><a download="off-the-record.jpg">Save it</a><button type="button" class="link">Copy the link</button><button type="button" class="shut">Close</button></div></dialog>
 <audio id="song" preload="none"></audio>
 
-<script src="show.js?f9ce81"></script>
+<script src="show.js?9ea612"></script>
 <script src="lights.js?ba558d"></script>
 <script src="band.js?6e6d27"></script>
-<script src="film.js?41a076"></script>
+<script src="film.js?8d7615"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
