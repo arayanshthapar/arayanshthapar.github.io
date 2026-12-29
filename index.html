@@ -1462,14 +1462,16 @@ const glint=(()=>{const c=$('glints'),g=c.getContext('2d'),H=$('hearth'),P=SCENE
     S.forEach(([x,y,r,i])=>{const q=h.on?(.35+.65*Math.max(0,1-Math.abs((((i-h.beat*4)%8)+8)%8-1.5)/1.6)):.45+.4*Math.max(0,Math.sin(t*(.7+(i*37%11)/9)+i*2.4)),R=r*W*(1.7+q);g.globalAlpha=q;g.drawImage(dot,x*W-R,y*K-R,R*2,R*2)});
     g.globalCompositeOperation='source-over';for(let j=0;j<Q.length;j++)for(let k=0;k<5;k++){const u=((t*.20+k/5+j*.23)%1),x=Q[j][0]*W+Math.sin(u*6+j*2+k)*W*.0026*u*2,y=(Q[j][1]-u*.05)*K,R=W*(.0022+.006*u);g.globalAlpha=.13*Math.sin(u*3.14);g.fillStyle='#fff4e2';g.beginPath();g.arc(x,y,R,0,7);g.fill()}g.globalAlpha=1}})();
 /* one thing at a time: the people on one frame, the snow and the lights on the next. Drawn all at once they made a laptop stutter. While the camera moves, the picture holds still and only the camera works */
-let snowed=0,danced=0,lit_=0,pace_=.017,frame_=0,still_until=0;
+let snowed=0,danced=0,lit_=0,pace_=.017,frame_=0,even_=0,two_=0,still_until=0;
 function tick(t){
   raf=requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;const all=tick.fresh;tick.fresh=false;if(!all&&(t<still_until||street.classList.contains('zoomed')))return;
   const h=TOWER.stage?TOWER.heart:TOWER.listen(t);pace_+=(dt-pace_)*.05;frame_++;live(dt);snowed+=dt*(h.on?1+1.6*Math.exp(-h.since*4)*h.v/9:1);danced+=dt;lit_+=dt;
-  if(!all&&frame_%6>1&&document.body.classList.contains('going'))return;const both=all||pace_>.027;
+  if(!all&&frame_%6>1&&document.body.classList.contains('going'))return;
+  // a phone saving its battery shows thirty pictures a second whatever is drawn, so there both fit on every one. A machine that is only slow never gets that
+  if(++even_>150&&!two_&&pace_>.0318&&pace_<.0350)two_=1;else if(two_===1&&pace_>.0365)two_=2;const both=all||two_===1;
   if(both||frame_%2)scene();if(both||frame_%2===0){flakes(snowed);snowed=0;traffic(dt*2);if((tick.odd=!tick.odd)||all){party(h,danced);danced=0}if(!tick.odd||all){glint(t,h,lit_);lit_=0}}
 }
-function run(on){cancelAnimationFrame(raf);raf=0;tick.fresh=true;if(on&&!calm.matches&&!document.hidden)raf=requestAnimationFrame(tick)}
+function run(on){cancelAnimationFrame(raf);raf=0;tick.fresh=true;even_=0;if(on&&!calm.matches&&!document.hidden)raf=requestAnimationFrame(tick)}
 
 /* ---------- inside the rooms ---------- */
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},fx=$('fx'),fg=fx.getContext('2d'),fc=$('field'),ff=fc.getContext('2d'),pane=$('pane');
