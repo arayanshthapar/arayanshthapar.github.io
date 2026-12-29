@@ -333,7 +333,12 @@ body:has(.idling) :is(#hub,#back){opacity:0;pointer-events:none}
 #tabs [aria-pressed=true]{font-weight:700;border-color:#a8261a}
 #shut_{border:0;background:var(--ink);color:#f4e8cf;font:700 17px/1.3 var(--type);padding:12px 16px 8px;cursor:pointer}
 #shut_:hover{background:#a8261a}
-#note_{margin:9px 18px 10px;font-size:15px;line-height:1.4}
+#about_{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 18px 12px}
+#note_{margin:0;font-size:15px;line-height:1.4}
+#mix_{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;border:2px solid var(--ink);background:none;color:var(--ink);font:700 17px/1 var(--type);padding:5px 13px 2px 10px;cursor:pointer}
+#mix_ svg{width:21px;height:21px;margin-top:-3px;fill:currentColor}
+#mix_[aria-pressed=true]{background:#a8261a;border-color:#a8261a;color:#fff3da}
+@media(hover:hover){#mix_[aria-pressed=false]:hover{background:rgba(120,70,20,.16)}}
 #find{margin:0 18px 10px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:rgba(255,255,255,.28);color:var(--ink);font:400 17px/1.3 var(--type);padding:11px 10px 7px;-webkit-appearance:none;appearance:none}
 #find[hidden]{display:none}
 #find::placeholder{color:#5d4a38}
@@ -389,7 +394,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 <dialog id="crate" aria-label="Songs">
   <div class="top_"><h2>Songs</h2><button id="shut_" type="button">Close</button></div>
   <div id="tabs" role="group" aria-label="Lists of songs"></div>
-  <p id="note_"></p>
+  <div id="about_"><p id="note_"></p></div>
   <input id="find" type="search" placeholder="Find a song" aria-label="Find a song" autocomplete="off" hidden>
   <ol id="rows"></ol>
 </dialog>
@@ -533,6 +538,9 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 #tv.mine h3{display:flex;justify-content:space-between;align-items:center}
 .pp{flex:none;width:1.7em;height:1.7em;margin:-.3em 0;padding:0;border:0;border-radius:50%;background:#c4210f;color:#fff3da;display:grid;place-items:center;cursor:pointer;font-size:.72em}
 .pp:hover{background:#2a1508}
+.pp.mx{margin-left:auto;margin-right:.5em;background:none;color:#8f1a0e;box-shadow:inset 0 0 0 .09em currentColor}
+.pp.mx[aria-pressed=true]{background:#2a1508;color:#ffcf7a}
+@media(hover:hover){.pp.mx:hover{background:rgba(42,21,8,.16)}.pp.mx[aria-pressed=true]:hover{background:#2a1508}}
 .pp svg{width:1.05em;height:1.05em;fill:currentColor}
 #tv.mine .row{flex:1;align-items:center;border-top:1px dashed rgba(42,21,8,.45)}
 #tv.mine .cue{font-size:clamp(15px,5.6cqw,24px);line-height:1.1;padding:.2em 0 0}
@@ -812,7 +820,7 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
 <script src="show.js?3539ba"></script>
 <script src="lights.js?3e8b66"></script>
 <script src="band.js?fc406a"></script>
-<script src="film.js?90bae3"></script>
+<script src="film.js?e25834"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -848,7 +856,6 @@ const PLAYLISTS=[
 // My records, newest first, in the order they stand on the shelf.
 // Each track: [title, length, YouTube id, file]. A track with a file plays here; the others open on YouTube.
 const RECORDS=[ // only songs with a file of their own, so everyone hears them in full. The rest wait in records_all.js
-  {id:'back-to-me',art:5,title:'Back to Me',note:'New song',tracks:[['Back to Me','3:35','','songs/back-to-me.mp3']]},
   {id:'every-step',art:0,title:'Every Step',by:'with Jackson Taylor',year:2025,tracks:[['Every Step','4:22','','songs/every-step.mp3']]},
   {id:'afterglow',art:1,title:'Afterglow',by:'feat. Jaz',year:2025,tracks:[['Afterglow','3:47','','songs/afterglow.m4a']]},
   {id:'lapata',art:2,title:'Lapata',year:2025,tracks:[['Lapata','3:29','','songs/lapata.m4a']]},
@@ -1020,20 +1027,20 @@ world.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')world.style.
 const deck=$('deck'),arm=$('arm'),slip=$('slip'),hand=$('hand'),yt=id=>'https://www.youtube.com/watch?v='+id;
 /* ---------- one sound for the whole house. Songs play straight from their own files. The background score plays through a knob and a wall: it can come and go softly, and from inside a room it sounds as if it is next door ---------- */
 const tape=$('song'),SCORE=[
+  {title:'Come Together',by:'Surralism',len:'0:43',file:'songs/score-come-together.m4a',loop:[2.8184,41.324],dur:43.55,laps:2},
   {title:'If Radiohead lived in the 70’s',by:'Studio Guimard',len:'0:41',file:'songs/score-radiohead.m4a',loop:[0,40.672],dur:41.55,laps:3},
   {title:'If Daft Punk lived in the 70s',by:'Studio Guimard',len:'1:11',file:'songs/score-daft-punk.m4a',loop:[0,71.77],dur:71.77,laps:2},
-  {title:'Come Together',by:'Surralism',len:'0:43',file:'songs/score-come-together.m4a',loop:[2.8184,41.324],dur:43.55,laps:2},
   {title:'Dancing in the Dark',by:'A Bruce Springsteen cover',len:'2:30',file:'songs/dancing-in-the-dark.mp3',rec:'dancing'}
 ];
 const song=(()=>{
   const post=new EventTarget(),tell=n=>post.dispatchEvent(new Event(n)),TURNS=(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(e){return false}})(); // an iPhone does not let a page turn a song down
   const LEVEL={dark:[.42,20000],home:[.42,20000],write:[.40,20000],show:[.85,20000],cafe:[.42,12000],room:[.21,1000],music:[.5,20000]}; // how loud the score is in each place, and how much of it gets through the wall
-  let ctx=null,wall=null,knob=null,now=null,src=null,gain=null,t0=0,from=0,going=false,held=0,place='dark',soft=true,pend=null,stopping=0,slide=0,op=null,slept=false;const bufs={},order=[];
+  let ctx=null,wall=null,knob=null,now=null,src=null,gain=null,t0=0,from=0,going=false,held=0,place='dark',soft=true,pend=null,stopping=0,slide=0,front=false,slept=false;const bufs={},order=[];
   const load=f=>bufs[f]??=fetch(f).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(b=>{const O=self.OfflineAudioContext||self.webkitOfflineAudioContext;return new Promise((ok,no)=>{const p=new O(2,1,44100).decodeAudioData(b,ok,no);p?.then?.(ok,no)})}).then(b=>{order.push(f);while(order.length>3)delete bufs[order.shift()];return b}).catch(e=>{delete bufs[f];throw e});
   const wake=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!ctx){ctx=new(self.AudioContext||self.webkitAudioContext)({latencyHint:'playback'});wall=ctx.createBiquadFilter();wall.type='lowpass';wall.Q.value=.3;wall.frequency.value=20000;knob=ctx.createGain();knob.gain.value=LEVEL.home[0];wall.connect(knob).connect(ctx.destination)}if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx};
   const lag=()=>Math.min(.25,ctx.outputLatency||ctx.baseLatency||0),raw=()=>going?from+Math.max(0,ctx.currentTime-t0-lag()):held,looped=()=>soft&&now?.loop,pos=()=>{let p=raw();if(looped()&&p>now.loop[1]){const L=now.loop[1]-now.loop[0];p=now.loop[0]+(p-now.loop[0])%L}return p};
   function level(tc=.5){ // walk through the house, and the sound changes with you
-    const [v,f]=LEVEL[place]||LEVEL.home;if(ctx){const t=ctx.currentTime;knob.gain.setTargetAtTime(soft?v:Math.min(1,v*2.4),t,tc);wall.frequency.setTargetAtTime(soft?f:Math.max(f,3200),t,tc*.8)}
+    const [v,f]=front&&place!=='room'&&place!=='music'?[.80,20000]:LEVEL[place]||LEVEL.home;if(ctx){const t=ctx.currentTime;knob.gain.setTargetAtTime(soft?v:Math.min(1,v*2.4),t,tc);wall.frequency.setTargetAtTime(soft?f:Math.max(f,3200),t,tc*.8)}
     if(TURNS&&!now?.loop&&!tape.paused&&!stopping)fade(place==='room'?.5:1,900);
   }
   let over=null;const steady=()=>{clearInterval(slide);slide=0;const o=over;over=null;o?.()};function fade(to,ms){steady();const a=tape.volume,s=performance.now();return new Promise(ok=>{over=ok;slide=setInterval(()=>{const u=Math.min(1,(performance.now()-s)/ms);tape.volume=Math.max(0,Math.min(1,a+(to-a)*u));if(u>=1)steady()},16)})}
@@ -1043,16 +1050,11 @@ const song=(()=>{
     b.was.forEach((w,c)=>{const d=b.getChannelData(c);if(!on)return void d.set(w,A);for(let i=0;i<w.length;i++){const m=.5-.5*Math.cos(Math.PI*i/w.length);d[A+i]=w[i]*m+d[Z+i]*(1-m)}});return[A/r,Z/r]}
   function run(b,at,up,when){const t=Math.max(ctx.currentTime+.02,when||0),x=Math.max(0,Math.min(.1,b.duration-now.dur-.03)),ring=now.loop&&knit(b,now.loop,x,!!looped());src=ctx.createBufferSource();src.buffer=b;gain=ctx.createGain();gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(1,t+up);if(looped()){src.loop=true;[src.loopStart,src.loopEnd]=ring}else{const e=t+now.dur-at;if(e-1>t+up){gain.gain.setValueAtTime(1,e-1);gain.gain.linearRampToValueAtTime(.0001,e)}}const me=src;src.onended=()=>{if(src===me){going=false;held=0;src=gain=null;tell('ended')}};src.connect(gain).connect(wall);src.start(t,at+x);t0=t;from=at;going=true}
   function drop(ms){if(!src)return;const s=src,g=gain,t=ctx.currentTime;s.onended=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),t);g.gain.linearRampToValueAtTime(.0001,t+ms/1000);s.stop(t+ms/1000+.05);src=gain=null;going=false}
-  const api={off(){},far:false,blind:false,turns:TURNS,load,wake,get soft(){return soft},set soft(v){soft=v},get place(){return place},at(p){place=p;level()},level,get track(){return now},
-    use(t,u){if(op)op(500);const loud=going||!tape.paused;if(going)drop(soft?1400:500);const q=loud||!t.loop?quiet(t.loop?700:240):null;now=t;held=0;if(t.loop){pend=null;load(t.file).catch(()=>{})}else if(q)pend=q.then(()=>{if(now===t)tape.src=u;pend=null});else{pend=null;tape.src=u}},
+  const api={off(){},far:false,blind:false,turns:TURNS,load,wake,get front(){return front},set front(v){front=v},/* the opening song: it plays at one level from the switch into the café, and nothing touches it on the way */get soft(){return soft},set soft(v){soft=v},get place(){return place},at(p){place=p;level()},level,get track(){return now},
+    use(t,u){front=false;const loud=going||!tape.paused;if(going)drop(soft?1400:500);const q=loud||!t.loop?quiet(t.loop?700:240):null;now=t;held=0;if(t.loop){pend=null;load(t.file).catch(()=>{})}else if(q)pend=q.then(()=>{if(now===t)tape.src=u;pend=null});else{pend=null;tape.src=u}},
     get paused(){return now?.loop?!going:tape.paused||stopping>0&&!pend},
-    async play(up){const t=now;if(!t?.loop){if(pend)await pend;if(now!==t)return;stopping=0;steady();if(TURNS)tape.volume=place==='room'?.5:1;const was=tape.paused,p=tape.play();if(!was)tell('playing');return p}wake();const b=await load(t.file);if(now!==t||going)return;level(.05);run(b,held,up??(soft?2.2:.3));tell('playing')},
-    pause(){if(op)op(300);if(now?.loop){if(!going)return;held=pos();drop(320);tell('pause')}else if(!tape.paused){if(TURNS){quiet(160);tell('pause')}else tape.pause()}},
-    /* the opening: seven seconds of my song, and the score comes up underneath as it goes down */
-    opening(file,skip,out,score){const c=wake(),s0=performance.now();let start=null,dead=false,me=null,g=null;now=score;soft=true;place='home';held=0;level(.01);load(file).then(b=>{if(dead)return;const t=c.currentTime+.04,late=start===null?0:0,gone=Math.max(0,(performance.now()-s0)/1000-.12);me=c.createBufferSource();me.buffer=b;g=c.createGain();g.gain.setValueAtTime(gone>.2?.0001:1,t);if(gone>.2)g.gain.linearRampToValueAtTime(1,t+.25);const e=t-gone+out;if(e-1.1>t+.3){g.gain.setValueAtTime(1,e-1.1);g.gain.setTargetAtTime(.0001,e-1.1,.36)}me.connect(g).connect(c.destination);me.start(t,skip+gone);me.stop(e+1.4);start=t-gone}).catch(()=>{});
-      load(score.file).then(b=>{const go=()=>{if(dead||now!==score||going)return;const t=start??c.currentTime-(performance.now()-s0)/1000;run(b,0,1.5,t+out-1.06);tell('playing')};start===null&&(performance.now()-s0)<1500?setTimeout(go,300):go()}).catch(()=>{});
-      op=ms=>{dead=true;op=null;if(me){const t=c.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+ms/1000);me.stop(t+ms/1000+.05)}};setTimeout(()=>{if(!dead)op=null},(out+2)*1000);
-      return()=>start!==null&&c.state==='running'?c.currentTime-start-lag():(performance.now()-s0)/1000},
+    async play(up){const t=now;if(!t?.loop){if(pend)await pend;if(now!==t)return;stopping=0;steady();if(TURNS)tape.volume=place==='room'?.5:1;const was=tape.paused,p=tape.play();if(!was)tell('playing');return p}wake();const b=await load(t.file);if(now!==t||going)return;level(front?.02:soft?.5:.05);run(b,held,up??(front?.05:soft?2.2:.3));tell('playing')},
+    pause(){if(now?.loop){if(!going)return;held=pos();drop(320);tell('pause')}else if(!tape.paused){if(TURNS){quiet(160);tell('pause')}else tape.pause()}},
     get raw(){return now?.loop?raw():tape.currentTime},
     get laps(){return looped()&&going?Math.max(0,Math.floor((raw()-now.loop[0])/(now.loop[1]-now.loop[0]))):0},
     get duration(){return now?.loop?now.dur:tape.duration},get currentTime(){return now?.loop?pos():tape.currentTime},set currentTime(v){if(!now?.loop){tape.currentTime=v;return}held=Math.max(0,Math.min(now.dur-.2,v));if(going){const b=src.buffer;drop(60);run(b,held,.08)}},
@@ -1092,7 +1094,7 @@ async function rescue(){ // Safari only plays from a host that can send part of 
   const file=TRACKS[cur].file;
   try{
     if(kept[file])throw 0;named('Loading…');const u=await whole(file);if(TRACKS[cur].file!==file)return;
-    song.src=u;await song.play();const n=TRACKS[(cur+1)%TRACKS.length].file;if(n)whole(n).catch(()=>{});
+    song.src=u;await song.play();const n=TRACKS[after_()].file;if(n)whole(n).catch(()=>{});
   }catch(e){if(e&&e.name==='AbortError')return;named('That song didn’t load');setTimeout(paint,2600)}
 }
 async function start(){
@@ -1102,12 +1104,19 @@ async function start(){
 function play(i,by){ // by: 'hand' when somebody has just put the record down
   song.soft=false;const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec;if(id&&!same&&by!=='hand')fly(id);paint();start();
 }
-const turnTo=L=>{if(TRACKS===L)return;TRACKS=L;list=LISTS.findIndex(l=>l.tracks===L);cur=0;ready=false;tell_()},own=()=>turnTo(MINE),pick=(L,i,by)=>{turnTo(L);play(i,by)},pickRec=(id,by)=>{const i=MINE.findIndex(t=>t.rec===id);i>=0?pick(MINE,i,by):pick(SCORE,Math.max(0,SCORE.findIndex(t=>t.rec===id)),by)};
+/* shuffle: the songs of one list in a random order, each of them once before any comes again. It belongs to that list, and goes off when another one is picked */
+let mix=null;const deal_=(L,first)=>{const o=L.map((_,i)=>i).filter(i=>i!==first);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}mix={of:L,o:[first,...o]}};
+const other_=(L,not)=>L.length<2?0:(not+1+Math.floor(Math.random()*(L.length-1)))%L.length;
+const step_=n=>{if(!mix)return cur+n;let p=mix.o.indexOf(cur)+n;if(p>=mix.o.length){deal_(mix.of,other_(mix.of,cur));p=0}return mix.o[Math.max(0,p)]},after_=()=>mix?mix.o[mix.o.indexOf(cur)+1]??cur:(cur+1)%TRACKS.length;
+const mixed_=L=>!!mix&&!!L&&mix.of===L&&TRACKS===L&&!song.soft;
+function shuffle_(L){if(!L?.length)return;if(mixed_(L)){mix=null;paint();return}const i=other_(L,TRACKS===L&&!song.soft?cur:L.length-1);deal_(L,i);pick(L,i)}
+const mixer_=(get,cls)=>{const b=el('button',{type:'button',className:cls||''});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg>';b.dataset.mix='';b.list_=get;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>shuffle_(get()));return b};
+const turnTo=L=>{if(mix&&mix.of!==L)mix=null;if(TRACKS===L)return;TRACKS=L;list=LISTS.findIndex(l=>l.tracks===L);cur=0;ready=false;tell_()},own=()=>turnTo(MINE),pick=(L,i,by)=>{turnTo(L);if(mix&&mix.o[0]!==i)deal_(L,i);play(i,by)},pickRec=(id,by)=>{const i=MINE.findIndex(t=>t.rec===id);i>=0?pick(MINE,i,by):pick(SCORE,Math.max(0,SCORE.findIndex(t=>t.rec===id)),by)};
 /* the background score: three pieces that go round, one into the next, until somebody picks a song */
 const LOOPS=SCORE.filter(t=>t.loop).length;
-function ambient(i=0){turnTo(SCORE);song.soft=true;put((i+LOOPS)%LOOPS);paint();return start()}
+function ambient(i=0){mix=null;turnTo(SCORE);song.soft=true;put((i+LOOPS)%LOOPS);paint();return start()}
 setInterval(()=>{if(!song.soft||song.paused||!TRACKS[cur].loop)return;const t=TRACKS[cur],n=song.laps;if(n>=t.laps-1)song.load(SCORE[(cur+1)%LOOPS].file).catch(()=>{});if(n>=t.laps)ambient(cur+1)},1000);
-const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),skip=n=>song.soft?ambient(cur+n):play(cur+n);
+const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),skip=n=>song.soft?ambient(cur+n):play(step_(n));
 /* the name of what plays. When it is longer than its card, it rolls along slowly and back */
 const tune_=$('now'),roll_=()=>{const d=tune_.firstElementChild.offsetWidth-tune_.clientWidth;$('card_').classList.toggle('rolls',d>2);if(d>2){tune_.style.setProperty('--d',-d-12+'px');tune_.style.setProperty('--t',(2.6+d/24).toFixed(1)+'s')}};
 function named(t){const s=tune_.firstElementChild;if(s.textContent!==t){s.textContent=t;roll_()}}
@@ -1115,12 +1124,13 @@ new ResizeObserver(roll_).observe(tune_);if(document.fonts)document.fonts.ready.
 function platter(id){if(!id)return;on=id;dress(deck,id)}
 function paint(){
   const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(t.title);$('by').textContent=t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',t.title+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
+  for(const b of document.querySelectorAll('[data-mix]'))b.setAttribute('aria-pressed',mixed_(b.list_()));
   const picked_=ready&&!song.soft;for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',picked_&&LISTS[+(n.dataset.l||0)].tracks===TRACKS&&+n.dataset.t===cur);for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',picked_&&n.dataset.rec===t.rec);
   if(!calm.matches)for(const a of spins){if(yes&&!document.hidden)a.play();else a.pause()}sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
 song.addEventListener('playing',()=>still_(0));
-song.addEventListener('ended',()=>TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
+song.addEventListener('ended',()=>mix?play(step_(1)):TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
 if(navigator.mediaSession)try{navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1));navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>{still_(1);song.pause()})}catch(e){}
 song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
@@ -1257,11 +1267,11 @@ function listen(ms){ // the song's own clock, smoothed
   if(!h.on)h.at=c;else{h.at=(h.at??c)+dt;const e=c-h.at;h.at=Math.abs(e)>.30?c:h.at+e*.08}return feel(h.at,maps[TRACKS[cur].file]?.ready);
 }
 const pulse=()=>{const m=maps[TRACKS[cur].file]?.ready;return m?feel(song.currentTime,m):null};
-song.addEventListener('playing',()=>{chart(TRACKS[cur].file).then(()=>{const n=TRACKS[(cur+1)%(song.soft?LOOPS:TRACKS.length)];if(n&&!song.paused)setTimeout(()=>chart(n.file),1500)})}); // and the one after it, so it is ready in time
+song.addEventListener('playing',()=>{chart(TRACKS[cur].file).then(()=>{const n=song.soft?TRACKS[(cur+1)%LOOPS]:TRACKS[after_()];if(n&&!song.paused)setTimeout(()=>chart(n.file),1500)})}); // and the one after it, so it is ready in time
 
 /* ---------- the building, across the road ---------- */
-const hello=$('hello'),pic_=$('pic'),said=$('said'),tags=$('tags'),noteBox=$('scribe'),line_=$('line_'),lights_=Lights(),CUT=0; // the opening is the start of my song
-let B=null,film=null,coming=null,on_=false,tf=0,tw_=0,sharp=1,frames=0,finger=null,mode='dark',want_='home',dive=null,spelled=null,planned='',gift='',thanks=false,ru=0,clock_=null,hurry=false,FROM=0,LEAD=19.91,STOP=25.18,amp=0,src_='',fade_=1,quiet_=0;const bands={},Z={on:new Float32Array(351),col:new Float32Array(1053)},P_={on:new Float32Array(351),col:new Float32Array(1053)};
+const hello=$('hello'),pic_=$('pic'),said=$('said'),tags=$('tags'),noteBox=$('scribe'),line_=$('line_'),lights_=Lights(),THEME=()=>thanks?MINE[0]:SCORE[0]; // the opening plays to the first piece of the score, the thank-you to a song of mine
+let B=null,film=null,coming=null,on_=false,tf=0,tw_=0,sharp=1,frames=0,finger=null,mode='dark',want_='home',dive=null,spelled=null,planned='',gift='',thanks=false,ru=0,clock_=null,hurry=false,FROM=0,LEAD=19.32,STOP=24.82,amp=0,src_='',fade_=1,quiet_=0;const bands={},Z={on:new Float32Array(351),col:new Float32Array(1053)},P_={on:new Float32Array(351),col:new Float32Array(1053)};
 const SPOTS={'stay-bored':[12,0,2],more:[14,0,1.3],'first-line':[13,1,1.6]},MORE_=[[11,3],[15,3],[13,4],[11,5],[15,5],[13,7],[11,8],[15,8],[13,10],[11,11],[15,11]],key_=T=>T.clip?'other':T.file.replace(/^.*\//,'').replace(/\.\w+$/,''),now_=()=>performance.now()/1000;
 const VER='8d6fdc',CLOSE=[.345,.70,.32,.172],photo=k=>{const i=new Image();i.decoding='async';i.src=k+'.webp?'+VER;return i},shown_=i=>i.decode().catch(()=>i.complete&&i.naturalWidth?0:new Promise((ok,no)=>{i.onload=ok;i.onerror=no})),breath=()=>new Promise(r=>setTimeout(r,document.hidden?0:34)); // some phones refuse to decode a big picture ahead of time, and then show it anyway
 const bits=async k=>{try{const r=await fetch(k+'.webp?'+VER);if(!r.ok)throw r;return{bit:await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})}}catch(e){const i=photo(k);await shown_(i);return i}}; // a picture, unpacked while the page goes on
@@ -1297,9 +1307,9 @@ function cue(h){const q=h.gap<.36?2:1,k=song.soft&&mode!=='show'?.45:1;return{on
 /* my own words, with the moment each one is sung */
 const songbook={},lyrics=T=>T.clip||T.loop?Promise.resolve([]):songbook[key_(T)]??=fetch('words/'+key_(T)+'.json').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>j.map(([z,w])=>({a:w[0][0],z,w:w.map(([t,x])=>[t,Typer.clean(x)])}))).catch(()=>[]);
 function hello_(){ // half a beat to a word, so it is all said before the music goes down
-  const m=maps[MINE[0].file]?.ready,D=FROM+LEAD,i0=m?before(m.b,D+.02):0,at=x=>{const k=i0+Math.floor(x),a=m?.b[k],b=m?.b[k+1];return a===undefined||b===undefined?D+x*.434:a+(b-a)*(x-Math.floor(x))},lay=(w,top,z,x={})=>{const cols=Math.max(gift.length>44?15:11,...w.map(q=>q[1].length)),[rows,most]=Typer.rows(w,cols);return{a:D,w,cols,rows:9,n:rows,most,top:top||(rows>6?8:rows>3?7:6),z,...x}};
+  const m=maps[THEME().file]?.ready,D=FROM+LEAD,i0=m?before(m.b,D+.02):0,at=x=>{const k=i0+Math.floor(x),a=m?.b[k],b=m?.b[k+1];return a===undefined||b===undefined?D+x*.434:a+(b-a)*(x-Math.floor(x))},lay=(w,top,z,x={})=>{const cols=Math.max(gift.length>44?15:11,...w.map(q=>q[1].length)),[rows,most]=Typer.rows(w,cols);return{a:D,w,cols,rows:9,n:rows,most,top:top||(rows>6?8:rows>3?7:6),z,...x}};
   if(thanks)return lay(['YOU','READ','EVERY','WORD.','THANK','YOU','\u2665'].map((x,i)=>[at(2+i*.7),x]),0,at(14),{party:D+20});
-  return lay((gift?Typer.clean(gift).split(/\s+/).filter(Boolean).map(x=>x.slice(0,25)):['EVERY','PIECE','I','WRITE','TURNS','ON','A','LIGHT']).map((x,i)=>[at(1+i*(gift?.5:1)),x]),0,STOP-.06);
+  return lay((gift?Typer.clean(gift).split(/\s+/).filter(Boolean).map(x=>x.slice(0,25)):['EVERY','PIECE','I','WRITE','TURNS','ON','A','LIGHT']).map((x,i)=>[at(1+i*.5),x]),0,STOP-.06);
 }
 function dress_(T,W,H){ // plan the whole song: first with what is known, then again when its beats and words have been found
   const F=W/H<.8?'t':W/H<1.25?'m':'w',m=maps[T.file]?.ready,id=[T.file,F,!!m,thanks].join('|');if(planned===id)return;
@@ -1325,24 +1335,25 @@ function turn(ms){
   B.draw(L,{view:S.view,mask:S.mask,dan:S.dan,night:S.night,dim:S.dim,bloom:S.bloom,t,snow:q.calm?0:1,hit:L.hit});
 }
 /* ---- the switch. The whole start of my song, up to where I begin to sing: the light climbs the building with it, my line is written on it, and then the camera goes down to the café */
-const mark_=()=>{const m=maps[MINE[0].file]?.ready,D=m?.drops.length?m.b[m.bars[m.drops[0]]]:19.91;if(!thanks){FROM=0;LEAD=D;STOP=25.18;return}if(!m)return;const i=before(m.b,D+.02);FROM=m.b[Math.max(0,i-7)];LEAD=D-FROM;STOP=m.b[i+8]??D+3.45};
+const mark_=()=>{const m=maps[MINE[0].file]?.ready,D=m?.drops.length?m.b[m.bars[m.drops[0]]]:19.91;if(!thanks){FROM=0;LEAD=19.32;STOP=24.82;return}if(!m)return;const i=before(m.b,D+.02);FROM=m.b[Math.max(0,i-7)];LEAD=D-FROM;STOP=m.b[i+8]??D+3.45};
 function flip(){
   if(mode!=='dark')return;mark_();mode='intro';ru=0;hurry=false;intro_.w=null;intro_.t=0;hello.classList.remove('dark');hello.classList.add('rushing');hello.classList.toggle('kept',!thanks);$('switch').setAttribute('aria-checked','true');try{navigator.vibrate?.(18)}catch(e){}raise();plate_(want_==='home'&&!thanks&&!!gift,true);room_();
   if(thanks){clock_=()=>song.paused?ru:song.currentTime-FROM;return}
-  turnTo(SCORE);cur=0;ready=true;body.classList.add('started');chart(SCORE[0].file);clock_=song.opening('songs/opening.mp3',Math.max(0,FROM-CUT),STOP-FROM,SCORE[0]);try{sessionStorage.setItem('otr.lit',1)}catch(e){}paint();clearTimeout(flip.t);flip.t=setTimeout(()=>{if(mode==='intro'&&!B)land_()},(STOP-FROM)*1000+1200);
+  const s0=now_();turnTo(SCORE);song.soft=true;put(0);song.front=true;chart(SCORE[0].file);start();clock_=()=>song.paused?now_()-s0:song.raw;try{sessionStorage.setItem('otr.lit',1)}catch(e){}paint();clearTimeout(flip.t);flip.t=setTimeout(()=>{if(mode==='intro'&&!B)land_()},(STOP-FROM)*1000+1200);
 }
 function intro_(q,dt){
   const x=clock_(),end=STOP-FROM,n_=now_(),rd=Math.min(1,n_-(intro_.t||n_)),o=intro_.o=intro_.w?intro_.o:hello_();intro_.t=n_;ru=hurry?ru+dt*Math.max(4.2,(end-ru)*1.6):!B.full&&ru<LEAD-.6?Math.min(ru+dt,LEAD-.6):ru+Math.max(.3*dt,Math.min(Math.max(2.4*dt,(x-ru)*Math.min(1,rd*3)),x-ru)); // the picture keeps up with the song, on a slow machine too
   if(!thanks&&!gift&&want_==='home')street.classList.toggle('gone',ru>5&&ru<end-3&&!hurry); // nothing under the building is painted while it plays; it is back in time for the way down
   if(ru>3.2)hello.classList.add('lone'); // the switch has done its job
   intro_.w??={w:o.w.map(([s,w])=>[s-FROM,w]),cols:o.cols,top:o.top,last:o.w[o.w.length-1][0]-FROM};if(ru>end-(thanks||gift?1.3:.25))out_plate();if(ru>=end)land_(q.t);
-  return film.opening({...q,x:ru,D:LEAD,end,beat:thanks||!maps[MINE[0].file]?.ready?null:before(maps[MINE[0].file].ready.b,FROM+ru),since:thanks||!maps[MINE[0].file]?.ready?9:FROM+ru-maps[MINE[0].file].ready.b[Math.max(0,before(maps[MINE[0].file].ready.b,FROM+ru))],gold:thanks,still:thanks,words:intro_.w,cam:gift&&!thanks?['type',Math.max(9,o.most),o.n,o.top]:null});
+  const m=maps[THEME().file]?.ready,i=m&&!thanks?Math.max(0,before(m.b,FROM+ru)):0;
+  return film.opening({...q,x:ru,D:LEAD,end,beat:m&&!thanks?i:null,since:m&&!thanks?FROM+ru-m.b[i]:9,gap:m?.b[i+1]-m?.b[i]||.45,rise:2.14,gold:thanks,still:thanks,words:intro_.w,cam:gift&&!thanks?['type',Math.max(9,o.most),o.n,o.top]:null});
 }
 function out_plate(){hello.classList.remove('rushing','kept','lone');body.classList.add('awake')}
 function land_(t){ // the words stay up for a while, the people come home, and the score goes on
   clearTimeout(flip.t);out_plate();mode=want_==='show'?'show':want_==='write'?'note':'live';src_='intro';if(!film){label();return}const o=intro_.o,g=gift&&!thanks,last=o.w[o.w.length-1][0]-FROM;film.land(film.view);if(!thanks)film.hold({w:o.w.map(([s,w])=>[t-Math.max(.1,ru-(s-FROM)),w]),cols:o.cols,top:o.top,z:g?1e9:t+1.4,cam:g?['type',Math.max(9,o.most),o.n,o.top]:null},t);thanks=thanks&&mode==='show';planned='';label();if(mode==='note')write_(true);if(mode==='show')wake();if(want_==='home'&&!gift&&!thanks)route();else street.classList.add('gone')
 }
-function hurry_(){if(mode!=='intro'||hurry||thanks)return;ambient(0);if(want_!=='home'||gift||!film){hurry=true;return}land_(now_())} // seen it before? A tap goes straight on
+function hurry_(){if(mode!=='intro'||hurry||thanks)return;if(want_!=='home'||gift||!film){hurry=true;return}land_(now_())} // seen it before? A tap goes straight on
 $('switch').addEventListener('click',flip);$('skip_').addEventListener('click',hurry_);
 /* ---- where the camera stands: what the plate leaves of the screen */
 const recam=(d=1.2)=>film?.go(now_(),calm.matches?0:d);
@@ -1391,7 +1402,7 @@ $('snap_').addEventListener('click',async()=>{ // the building with their words 
 });
 /* ---- the first time, and coming back */
 function meet(k){const g=location.hash.match(/^#say=(.*)$/);if(g){try{gift=decodeURIComponent(g[1].replace(/\+/g,' ')).slice(0,90).trim()}catch(e){gift=''}if(!cleanEnough(gift)||!Typer.clean(gift).trim())gift='';if(gift){$('for_').hidden=false;$('for_').textContent='Somebody left you a message.'}history.replaceState(null,'',location.pathname+location.search)}
-  let lit=false;try{lit=!gift&&!!sessionStorage.getItem('otr.lit')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'}catch(e){}if(lit||k==='write')light_();if(lit)again();chart(MINE[0].file);chart(SCORE[0].file);if(!navigator.connection?.saveData){song.load('songs/opening.mp3').catch(()=>{});song.load(SCORE[0].file).catch(()=>{})}open_(k)}
+  let lit=false;try{lit=!gift&&!!sessionStorage.getItem('otr.lit')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'}catch(e){}if(lit||k==='write')light_();if(lit)again();chart(MINE[0].file);chart(SCORE[0].file);if(!navigator.connection?.saveData){song.load(SCORE[0].file).catch(()=>{})}open_(k)}
 function again(){ // back from the music page: if the music was on, it comes back on, at once or with the first touch
   let off=false;try{off=sessionStorage.getItem('otr.hush')==='1'}catch(e){}if(off)return;const c=song.wake(),E=['click','keydown'],stop=()=>{for(const n of E)removeEventListener(n,first,true)},go=()=>{stop();if(song.paused&&song.soft)ambient(0)},first=e=>{e.target.closest?.('#play,#disc,#sign,.row,.strip,.key,.sleeve,#rows,a[href="#show"]')?stop():go()};
   for(const n of E)addEventListener(n,first,true);let n=0;const look=()=>{if(!song.paused)stop();else if(c.state==='running')go();else if(n++<12)setTimeout(look,100)};look();
@@ -1404,7 +1415,7 @@ addEventListener('visibilitychange',()=>{if(!on_)return;if(document.hidden){canc
 const done_=()=>{const s=READ.store('read')||{},R=reading();return[R.filter(p=>s[p.dataset.id]).length,R.length]},keyed=()=>{const[a,b]=done_();return b>0&&a>=b};
 function key(end){$('key_').hidden=!end||!keyed()}
 async function encore(){ // the lights climb again in gold, the building says thank you, and everybody comes to the window
-  if(!B||!film)return;mark_();thanks=true;want_='show';mode='dark';film.quiet();planned='';song.soft=false;const f=MINE[0].file,fix=()=>{if(thanks&&TRACKS[cur]===MINE[0]&&tape.currentTime<FROM-.5)try{tape.currentTime=FROM}catch(e){}};turnTo(MINE);cur=0;song.use(MINE[0],(kept[f]||f)+'#t='+FROM.toFixed(2));ready=true;tape.addEventListener('loadedmetadata',fix,{once:true});tape.addEventListener('playing',fix,{once:true});flip();start();
+  if(!B||!film)return;thanks=true;mark_();want_='show';mode='dark';film.quiet();planned='';song.soft=false;const f=MINE[0].file,fix=()=>{if(thanks&&TRACKS[cur]===MINE[0]&&tape.currentTime<FROM-.5)try{tape.currentTime=FROM}catch(e){}};turnTo(MINE);cur=0;song.use(MINE[0],(kept[f]||f)+'#t='+FROM.toFixed(2));ready=true;tape.addEventListener('loadedmetadata',fix,{once:true});tape.addEventListener('playing',fix,{once:true});flip();start();
 }
 return{meet,again,raise,open:open_,close:stop_,stand,into,out:out_,down,up,key,encore,light:light_,recam,room:room_,reading,label,done:done_,wake,heart,feel,pulse,listen,chart,maps,flip,skip:hurry_,get gift(){return gift},get stage(){return on_?mode:null},get building(){return B},get film(){return film},lights:lights_,cells,get state(){return{mode,ru,planned,sharp,src:src_,amp,dive:!!dive,want:want_}}};
 })();
@@ -1417,15 +1428,18 @@ LISTS.forEach((L,i)=>{const t=el('button',{type:'button',textContent:L.name});t.
 function openCrate(i=Math.max(0,list)){fetchLists().catch(()=>{});look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
 const ABOUT=['My own songs, all of them in full.','These play quietly while you look around. Pick one to hear it properly.'];
 async function fill_(){ // the songs in a list, with a box to find one when the list is long
-  const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_<2;$('note_').textContent=ABOUT[look_]||'Up to ninety seconds of each song, from Apple Music.';
+  const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_<2;$('mix_').setAttribute('aria-pressed',mixed_(L.tracks));$('note_').textContent=ABOUT[look_]||'Up to ninety seconds of each song, from Apple Music.';
   if(!L.tracks){rows_.replaceChildren(el('li',{textContent:'Getting the list…'}));try{await fetchLists()}catch(e){rows_.replaceChildren(el('li',{textContent:'The list didn’t load. Close this and try again.'}));return}if(LISTS[look_]!==L)return}
-  const out=[];L.tracks.forEach((t,i)=>{if(q&&!(t.title+' '+(t.by||'')).toLowerCase().includes(q))return;const b=el('button',{type:'button'},el('b',{textContent:t.title}),el('span',{textContent:t.by||''}));if(L.tracks===TRACKS&&i===cur&&ready)b.setAttribute('aria-current','true');b.addEventListener('click',()=>{pick(L.tracks,i);crate.close()});out.push(el('li',{},b))});
+  const out=[];L.tracks.forEach((t,i)=>{if(q&&!(t.title+' '+(t.by||'')).toLowerCase().includes(q))return;const b=el('button',{type:'button'},el('b',{textContent:t.title}),el('span',{textContent:t.by||''}));if(L.tracks===TRACKS&&i===cur&&ready)b.setAttribute('aria-current','true');b.t_=t;b.addEventListener('click',()=>{pick(L.tracks,i);crate.close()});out.push(el('li',{},b))});
   rows_.replaceChildren(...out.length?out:[el('li',{textContent:'No song by that name here.'})]);rows_.scrollTop=0;
 }
+{const b=mixer_(()=>LISTS[look_].tracks);b.id='mix_';b.append('Shuffle');$('note_').after(b)}
+song.addEventListener('playing',()=>{ // the song that plays is marked, also while the sheet is open
+  if(!crate.open||LISTS[look_].tracks!==TRACKS)return;const t=TRACKS[cur];for(const b of rows_.querySelectorAll('button'))b.t_===t?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(mix)rows_.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})});
 find_.addEventListener('input',fill_);$('shut_').addEventListener('click',()=>crate.close());crate.addEventListener('click',e=>{if(e.target===crate)crate.close()});
 async function where_(t){ // Apple moves its files now and then: ask where this one is now, or go on to the next
-  if(t.asked===1)return;const on_=()=>TRACKS[cur]===t;if(on_()&&++lost_>8){lost_=0;song.pause();named('These songs aren’t loading');$('by').textContent='Try again in a minute';return}if(t.asked){clearTimeout(tape.t_);tape.t_=setTimeout(()=>{if(on_())play(cur+1)},900);return}t.asked=1;
-  try{const j=await(await fetch(`https://itunes.apple.com/lookup?id=${t.id}&country=ca`)).json(),u=j.results[0]?.previewUrl;if(!u)throw 0;t.asked=2;t.file=u;if(on_()){put(cur);start()}}catch(e){t.asked=2;if(on_())play(cur+1)}
+  if(t.asked===1)return;const on_=()=>TRACKS[cur]===t;if(on_()&&++lost_>8){lost_=0;song.pause();named('These songs aren’t loading');$('by').textContent='Try again in a minute';return}if(t.asked){clearTimeout(tape.t_);tape.t_=setTimeout(()=>{if(on_())play(step_(1))},900);return}t.asked=1;
+  try{const j=await(await fetch(`https://itunes.apple.com/lookup?id=${t.id}&country=ca`)).json(),u=j.results[0]?.previewUrl;if(!u)throw 0;t.asked=2;t.file=u;if(on_()){put(cur);start()}}catch(e){t.asked=2;if(on_())play(step_(1))}
 }
 tape.addEventListener('error',()=>{const t=TRACKS[cur];if(t.clip)where_(t)});
 song.addEventListener('playing',()=>lost_=0);
@@ -1572,10 +1586,11 @@ function swap(i){ // the old record goes down, the new one comes up
 }
 function quiet(){if(air){air.remove();air=null}}
 const pp_=()=>{const pp=el('button',{type:'button',className:'pp'},...[...$('play').children].map(n=>n.cloneNode(true)));pp.setAttribute('aria-label','Play or pause');pp.addEventListener('click',toggle);return pp};
+const mx_=L=>{const b=mixer_(()=>L.tracks,'pp mx');b.setAttribute('aria-label','Shuffle');b.title='Shuffle';return b};
 async function choose(i){ // the list goes to the player that the whole site shares, and its songs come up on the screen
   const c=CHOICES[i],L=LISTS[c.l];paid=false;picked=i;quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   try{if(!L.tracks)await fetchLists()}catch(e){}if(picked!==i)return;if(!L.tracks){idle();speak('That list didn’t load',2800);return}
-  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[Object.assign(el('button',{type:'button',className:'full_',textContent:'Whole songs, with Apple Music'}),{onclick:()=>full_(i)})]:[]);tv.scrollTop=0;
+  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[Object.assign(el('button',{type:'button',className:'full_',textContent:'Whole songs, with Apple Music'}),{onclick:()=>full_(i)})]:[]);tv.scrollTop=0;
   pick(L.tracks,0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
 }
 function full_(i){ // Apple's own player, for people who are signed in there
