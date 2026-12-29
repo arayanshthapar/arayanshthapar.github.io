@@ -56,7 +56,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 @keyframes peek{0%,70%{opacity:0}75%,93%{opacity:1}99%,100%{opacity:0}}
 /* the jukebox, inside the café by the door */
 #box{position:absolute;display:block;color:var(--snow);text-decoration:none}
-#box::before{content:"";position:absolute;inset:-46% -70% -4%;background:radial-gradient(closest-side,rgba(255,70,34,.62),rgba(255,40,16,.20) 55%,rgba(255,30,10,0));mix-blend-mode:screen;animation:hum 2.6s ease-in-out infinite alternate;pointer-events:none}
+#box::before{content:"";position:absolute;inset:-46% -70% -4%;background:radial-gradient(closest-side,rgba(255,70,34,.62),rgba(255,40,16,.20) 55%,rgba(255,30,10,0));will-change:opacity;animation:hum 2.6s ease-in-out infinite alternate;pointer-events:none}
 #box::after{content:"";position:absolute;inset:-8px -6px -14px}
 #box img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:filter .3s}
 #box:hover img,#box:focus-visible img{filter:brightness(1.35)}
@@ -88,7 +88,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #notes i{position:absolute;font:700 clamp(18px,2cqw,34px)/1 var(--type);color:#ffc2b8;text-shadow:0 0 12px rgba(255,30,16,.95);animation:drift 4.6s linear infinite;opacity:0}
 @keyframes drift{0%{transform:translate(0,0) rotate(-12deg);opacity:0}14%{opacity:1}100%{transform:translate(2.6cqw,-11cqw) rotate(16deg);opacity:0}}
 .empty{position:absolute;display:block}
-.empty::before{content:"";position:absolute;inset:4% 7%;background:radial-gradient(70% 60% at 62% 78%,rgba(255,190,104,.62),rgba(255,150,64,.24) 60%,rgba(255,140,60,.06));mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+.empty::before{content:"";position:absolute;inset:4% 7%;background:radial-gradient(70% 60% at 62% 78%,rgba(255,190,104,.62),rgba(255,150,64,.24) 60%,rgba(255,140,60,.06));opacity:0;transition:opacity .5s}
 .empty span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:.12em .6em .04em;background:rgba(9,11,16,.80);color:#c9cdd6;font-size:clamp(13px,1.1cqw,17px);line-height:1.5;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
 .empty:hover::before,.empty.seen::before{opacity:1;animation:candle 1.7s ease-in-out infinite alternate}
 .empty:hover span,.empty.seen span{opacity:1}
@@ -109,6 +109,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #how li{padding:6px 0 3px;border-top:1px dashed rgba(29,21,16,.38)}
 #how b{display:block;color:#8f1a0c}
 #street.zoomed #how{opacity:0}
+#street.gone,#street.gone *{visibility:hidden!important;animation-play-state:paused!important}
 #street .lit span{transition:opacity .25s}
 #street.zoomed .lit span{opacity:0}
 @media(max-width:1199px) and (min-aspect-ratio:4/5){#how b{display:inline}}
@@ -135,14 +136,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 .cat .eyes{animation:blink 5.3s infinite}
 @keyframes tail{0%,30%{transform:rotate(0)}100%{transform:rotate(-24deg)}}
 @keyframes blink{0%,93%,100%{opacity:1}95%,98%{opacity:0}}
-#sweep{position:absolute;left:0;top:28%;width:46%;height:72%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(50% 34% at 50% 74%,rgba(255,238,206,.34),rgba(255,226,180,.10) 60%,rgba(255,220,170,0)),radial-gradient(42% 60% at 50% 46%,rgba(255,236,206,.13),rgba(255,230,190,0))}
+#sweep{position:absolute;left:0;top:28%;width:46%;height:72%;pointer-events:none;opacity:0;background:radial-gradient(50% 34% at 50% 74%,rgba(255,238,206,.34),rgba(255,226,180,.10) 60%,rgba(255,220,170,0)),radial-gradient(42% 60% at 50% 46%,rgba(255,236,206,.13),rgba(255,230,190,0))}
 #sweep.go{animation:sweep 4.6s cubic-bezier(.35,.1,.6,.95) both}
 @keyframes sweep{0%{transform:translateX(-90%);opacity:0}12%,86%{opacity:1}100%{transform:translateX(215%);opacity:0}}
 #roof{position:absolute;overflow:visible;pointer-events:none}
 #roof .beacon{animation:beacon 2.2s infinite}
 @keyframes beacon{0%,54%,100%{opacity:.15}62%,80%{opacity:1}}
 #dance{position:absolute;left:0;top:0;width:100%;pointer-events:none}
-#glee{position:absolute;left:17%;top:54%;width:62%;height:40%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(50% 46% at 50% 44%,rgba(255,178,92,.62),rgba(255,140,60,.18) 62%,rgba(255,130,50,0))}
+#glee{position:absolute;left:17%;top:54%;width:62%;height:40%;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(50% 46% at 50% 44%,rgba(255,178,92,.62),rgba(255,140,60,.18) 62%,rgba(255,130,50,0))}
 .playing #sign .pulse{animation:none;opacity:var(--hit,.6)}
 .playing #sign .halo{opacity:calc(.45 + var(--hit,.6)*.75)}
 
@@ -262,7 +263,7 @@ body:not(.awake) #hub{translate:0 40px}
 #player{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:7px}
 #player button{border:0;cursor:pointer;color:inherit;font-family:var(--type);padding:0}
 #play{position:relative;width:56px;height:56px;margin:2px 5px 2px 4px;border-radius:50%;background:none;display:grid;place-items:center}
-#play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,0) 0 5%,rgba(255,255,255,.22) 11%,rgba(255,255,255,0) 18% 52%,rgba(255,255,255,.15) 60%,rgba(255,255,255,0) 68%),url(record.webp) center/100%;animation:spin_ 1.8s linear infinite paused}
+#play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,0) 0 5%,rgba(255,255,255,.22) 11%,rgba(255,255,255,0) 18% 52%,rgba(255,255,255,.15) 60%,rgba(255,255,255,0) 68%),url(record.webp) center/100%;will-change:transform;animation:spin_ 1.8s linear infinite paused}
 #play::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #ff3a2a;box-shadow:0 0 7px #ff1a0d,0 0 18px rgba(255,16,6,.75),inset 0 0 7px rgba(255,26,14,.9)}
 .playing #play::before{animation-play-state:running}
 @keyframes spin_{to{transform:rotate(360deg)}}
@@ -274,7 +275,7 @@ body:not(.awake) #hub{translate:0 40px}
 #now{font-size:16px;line-height:1.2}
 #now span{display:inline-block}
 .rolls #now{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
-.rolls #now span{animation:roll_ var(--t,5s) cubic-bezier(.45,0,.55,1) infinite alternate paused}
+.rolls #now span{animation:roll_ var(--t,5s) cubic-bezier(.45,0,.55,1) 4 alternate paused}
 .playing .rolls #now span{animation-play-state:running}
 @keyframes roll_{0%,20%{transform:none}84%,100%{transform:translateX(var(--d,0))}}
 #by{font-size:15px;line-height:1.25;letter-spacing:-.03em;color:#4a3420}
@@ -351,7 +352,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 /* the café, alive */
 #glints,#hearth{position:absolute;pointer-events:none}
 #glints{inset:0;width:100%;height:100%;z-index:1}
-#hearth{background:radial-gradient(60% 70% at 50% 58%,rgba(255,170,84,.62),rgba(255,130,50,.22) 55%,rgba(255,120,40,0) 100%);mix-blend-mode:screen;opacity:.3}
+#hearth{background:radial-gradient(60% 70% at 50% 58%,rgba(255,170,84,.62),rgba(255,130,50,.22) 55%,rgba(255,120,40,0) 100%);will-change:opacity;opacity:.3}
 @media(prefers-reduced-motion:reduce){#hub,#back,#drawer{transition:none}#now span{display:inline;animation:none!important}.rolls #now{text-overflow:ellipsis;-webkit-mask-image:none;mask-image:none}}
 </style>
 <section id="hello" class="dark" aria-label="The building, at night" hidden>
@@ -1275,8 +1276,11 @@ const raise=()=>coming??=(async()=>{ // the same picture, with a light in every 
   else{const g=k=>[...pic_.children].find(i=>i.src.includes(k)),a=g('main-'),w=wide?g('wide-'):null;await Promise.all([a,w].filter(Boolean).map(shown_));x=Building(cv,{a,w},null)}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();coming=null;B=null;hello.classList.remove('ready');if(on_)setTimeout(raise,500)});sharp=Math.min(devicePixelRatio||1,2);x.size(sharp);try{await document.fonts.load('100px Anton')}catch(e){}await breath();const f=self.Film(x);f.spec.open=openAt;await breath();B=x;film=f;planned='';src_='';label();room_();hello.classList.add('ready');
   const get=made?bits:async k=>{const i=photo(k);await shown_(i);return i};await breath();x.late('rooms',await get('main-rooms').catch(()=>null));await breath();x.late('panes',await get('main-panes'));x.full=true;if(!wide&&!pic_.wide){await breath();x.late('wide',await get('wide-night').catch(()=>null))}
+  if(mode==='dark'||mode==='intro')setTimeout(warm_,mode==='dark'?350:1200);
   fetch('dance.json').then(q=>q.json()).then(j=>film.crowd(j)).catch(()=>{});if(made){try{const c=[];for(const k of['night','panes','rooms'])c.push(await bits('cafe-'+k));await breath();x.close(CLOSE,...c)}catch(e){}}return x;
 })().catch(e=>{coming=null;console.warn(e);return null});
+/* the café gets ready behind the dark building, while there is time: its people are unpacked and drawn once, so nothing stops when the camera comes down */
+function warm_(){if(warm_.done||navigator.connection?.saveData)return;warm_.done=true;moveIn();needParty().catch(()=>{});fetchParty();const s=document.querySelector('#world>.all');s?.decode?.().catch(()=>{});let n=0;const once=()=>{if(here_.k!=='home'||calm.matches)return;try{live(.016);scene();flakes(.016);party(heart,.016)}catch(e){}if(++n<5)setTimeout(once,n<3?900:4000)};setTimeout(once,900)}
 const reading=()=>pieces.filter(p=>!/music|jukebox/.test(p.dataset.room));
 function cells(){let k=0;return reading().slice().reverse().map(p=>({p,at:SPOTS[p.dataset.id]||MORE_[k++%MORE_.length]}))}
 function label(){ // every window with a piece behind it is a way in, and so are the café and the record
@@ -1329,13 +1333,14 @@ function flip(){
 }
 function intro_(q,dt){
   const x=clock_(),end=STOP-FROM,n_=now_(),rd=Math.min(1,n_-(intro_.t||n_)),o=intro_.o=intro_.w?intro_.o:hello_();intro_.t=n_;ru=hurry?ru+dt*Math.max(4.2,(end-ru)*1.6):!B.full&&ru<LEAD-.6?Math.min(ru+dt,LEAD-.6):ru+Math.max(.3*dt,Math.min(Math.max(2.4*dt,(x-ru)*Math.min(1,rd*3)),x-ru)); // the picture keeps up with the song, on a slow machine too
+  if(!thanks&&!gift&&want_==='home')street.classList.toggle('gone',ru>5&&ru<end-3&&!hurry); // nothing under the building is painted while it plays; it is back in time for the way down
   if(ru>3.2)hello.classList.add('lone'); // the switch has done its job
   intro_.w??={w:o.w.map(([s,w])=>[s-FROM,w]),cols:o.cols,top:o.top,last:o.w[o.w.length-1][0]-FROM};if(ru>end-(thanks||gift?1.3:.25))out_plate();if(ru>=end)land_(q.t);
   return film.opening({...q,x:ru,D:LEAD,end,beat:thanks||!maps[MINE[0].file]?.ready?null:before(maps[MINE[0].file].ready.b,FROM+ru),since:thanks||!maps[MINE[0].file]?.ready?9:FROM+ru-maps[MINE[0].file].ready.b[Math.max(0,before(maps[MINE[0].file].ready.b,FROM+ru))],gold:thanks,still:thanks,words:intro_.w,cam:gift&&!thanks?['type',Math.max(9,o.most),o.n,o.top]:null});
 }
 function out_plate(){hello.classList.remove('rushing','kept','lone');body.classList.add('awake')}
 function land_(t){ // the words stay up for a while, the people come home, and the score goes on
-  clearTimeout(flip.t);out_plate();mode=want_==='show'?'show':want_==='write'?'note':'live';src_='intro';if(!film){label();return}const o=intro_.o,g=gift&&!thanks,last=o.w[o.w.length-1][0]-FROM;film.land(film.view);if(!thanks)film.hold({w:o.w.map(([s,w])=>[t-Math.max(.1,ru-(s-FROM)),w]),cols:o.cols,top:o.top,z:g?1e9:t+1.4,cam:g?['type',Math.max(9,o.most),o.n,o.top]:null},t);thanks=thanks&&mode==='show';planned='';label();if(mode==='note')write_(true);if(mode==='show')wake();if(want_==='home'&&!gift&&!thanks)route();
+  clearTimeout(flip.t);out_plate();mode=want_==='show'?'show':want_==='write'?'note':'live';src_='intro';if(!film){label();return}const o=intro_.o,g=gift&&!thanks,last=o.w[o.w.length-1][0]-FROM;film.land(film.view);if(!thanks)film.hold({w:o.w.map(([s,w])=>[t-Math.max(.1,ru-(s-FROM)),w]),cols:o.cols,top:o.top,z:g?1e9:t+1.4,cam:g?['type',Math.max(9,o.most),o.n,o.top]:null},t);thanks=thanks&&mode==='show';planned='';label();if(mode==='note')write_(true);if(mode==='show')wake();if(want_==='home'&&!gift&&!thanks)route();else street.classList.add('gone')
 }
 function hurry_(){if(mode!=='intro'||hurry||thanks)return;ambient(0);if(want_!=='home'||gift||!film){hurry=true;return}land_(now_())} // seen it before? A tap goes straight on
 $('switch').addEventListener('click',flip);$('skip_').addEventListener('click',hurry_);
@@ -1456,8 +1461,15 @@ const glint=(()=>{const c=$('glints'),g=c.getContext('2d'),H=$('hearth'),P=SCENE
   return(t,h,dt)=>{const w=Math.min(1700,Math.round(world.offsetWidth*Math.min(devicePixelRatio||1,1.6)));if(w!==W){W=w;K=w*.625;c.width=Math.ceil(W*(X1-X0));c.height=Math.ceil(K*(Y1-Y0));g.setTransform(1,0,0,1,-X0*W,-Y0*K)}t/=1000;e+=((h.on?.25+.75*Math.exp(-h.p*3.2)*(.4+.6*h.L):.30+.06*Math.sin(t*1.3))-e)*Math.min(1,dt*14);H.style.opacity=e.toFixed(3);g.clearRect(X0*W,Y0*K,c.width,c.height);g.globalCompositeOperation='lighter';
     S.forEach(([x,y,r,i])=>{const q=h.on?(.35+.65*Math.max(0,1-Math.abs((((i-h.beat*4)%8)+8)%8-1.5)/1.6)):.45+.4*Math.max(0,Math.sin(t*(.7+(i*37%11)/9)+i*2.4)),R=r*W*(1.7+q);g.globalAlpha=q;g.drawImage(dot,x*W-R,y*K-R,R*2,R*2)});
     g.globalCompositeOperation='source-over';for(let j=0;j<Q.length;j++)for(let k=0;k<5;k++){const u=((t*.20+k/5+j*.23)%1),x=Q[j][0]*W+Math.sin(u*6+j*2+k)*W*.0026*u*2,y=(Q[j][1]-u*.05)*K,R=W*(.0022+.006*u);g.globalAlpha=.13*Math.sin(u*3.14);g.fillStyle='#fff4e2';g.beginPath();g.arc(x,y,R,0,7);g.fill()}g.globalAlpha=1}})();
-function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;const h=TOWER.stage?TOWER.heart:TOWER.listen(t);live(dt);scene();flakes(dt*(h.on?1+1.6*Math.exp(-h.since*4)*h.v/9:1));traffic(dt);if(tick.odd=!tick.odd)party(h,dt*2);else glint(t,h,dt*2)} // the windows and the string lights take turns
-function run(on){cancelAnimationFrame(raf);raf=0;if(on&&!calm.matches&&!document.hidden)raf=requestAnimationFrame(tick)}
+/* one thing at a time: the people on one frame, the snow and the lights on the next. Drawn all at once they made a laptop stutter. While the camera moves, the picture holds still and only the camera works */
+let snowed=0,danced=0,lit_=0,pace_=.017,frame_=0,still_until=0;
+function tick(t){
+  raf=requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;const all=tick.fresh;tick.fresh=false;if(!all&&(t<still_until||street.classList.contains('zoomed')))return;
+  const h=TOWER.stage?TOWER.heart:TOWER.listen(t);pace_+=(dt-pace_)*.05;frame_++;live(dt);snowed+=dt*(h.on?1+1.6*Math.exp(-h.since*4)*h.v/9:1);danced+=dt;lit_+=dt;
+  if(!all&&frame_%6>1&&document.body.classList.contains('going'))return;const both=all||pace_>.027;
+  if(both||frame_%2)scene();if(both||frame_%2===0){flakes(snowed);snowed=0;traffic(dt*2);if((tick.odd=!tick.odd)||all){party(h,danced);danced=0}if(!tick.odd||all){glint(t,h,lit_);lit_=0}}
+}
+function run(on){cancelAnimationFrame(raf);raf=0;tick.fresh=true;if(on&&!calm.matches&&!document.hidden)raf=requestAnimationFrame(tick)}
 
 /* ---------- inside the rooms ---------- */
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},fx=$('fx'),fg=fx.getContext('2d'),fc=$('field'),ff=fc.getContext('2d'),pane=$('pane');
@@ -1818,7 +1830,7 @@ function sizeRoom(){if(room.hidden)return;const k=room.dataset.room,s=k==='bed'?
 const sw={x:0,y:0,X:0,Y:0};addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){sw.X=e.clientX/innerWidth-.5;sw.Y=e.clientY/innerHeight-.5}});
 function sway(dt){sw.t=(sw.t||0)+dt;const u=progress(),k=Math.min(1,dt*3);sw.x+=(sw.X+Math.sin(sw.t*.23)*.16-sw.x)*k;sw.y+=(sw.Y+(u-.5)*.7-sw.y)*k;wall.style.scale=(1.035+.03*u).toFixed(4);wall.style.translate=`${(-sw.x*1.7).toFixed(3)}% ${(-sw.y*1.5).toFixed(3)}%`}
 function typeTitle(p){const h=p.querySelector('h2');if(h)h.style.opacity='';if(!h||calm.matches||h.typing||h.children.length)return;const t=h.textContent;h.typing=1;h.setAttribute('aria-label',t);h.replaceChildren(...[...t].map(c=>{const s=document.createElement('span');s.textContent=c;s.style.opacity=0;s.setAttribute('aria-hidden','true');return s}));[...h.children].forEach((s,i)=>setTimeout(()=>s.style.opacity=1,120+i*75));setTimeout(()=>{h.textContent=t;h.removeAttribute('aria-label');h.typing=0},400+t.length*75)}
-let pulse__=0;function alive(dt){const k=room.dataset.room;if(k==='music'||k==='jukebox'){const h=TOWER.listen(performance.now()),v=h.on?Math.max(.8*Math.exp(-h.p*3)*(.35+.65*h.L),Math.exp(-h.since*5)*h.v/9):0;if(Math.abs(v-pulse__)>.012){pulse__=v;room.style.setProperty('--hit',v.toFixed(3))}}read+=(progress()-read)*Math.min(1,dt*2.5);if(k==='train')train(dt);else if(k==='neon'){voice(dt);if(pads.length){fg.clearRect(Math.floor((K[4]-.03)*GW),Math.floor((K[5]-.05)*GH),Math.ceil((K[2]-K[4]+.06)*GW),Math.ceil((K[1]-K[5]+.10)*GH));glowKeys(dt)}}else if(k==='jukebox')shimmer(dt);else if(ringing)ringing=strings(dt);else if(ROOMS[k].flat||k==='bed')flat(dt);if(k!=='music'&&k!=='jukebox')sway(dt)}
+let pulse__=0;function alive(dt){const k=room.dataset.room;if(k==='music'||k==='jukebox'){const h=TOWER.listen(performance.now()),v=h.on?Math.max(.8*Math.exp(-h.p*3)*(.35+.65*h.L),Math.exp(-h.since*5)*h.v/9):0;if(Math.abs(v-pulse__)>.012){pulse__=v;for(const n of['shade','deck'])$(n).style.setProperty('--hit',v.toFixed(3))}}read+=(progress()-read)*Math.min(1,dt*2.5);if(k==='train')train(dt);else if(k==='neon'){voice(dt);if(pads.length){fg.clearRect(Math.floor((K[4]-.03)*GW),Math.floor((K[5]-.05)*GH),Math.ceil((K[2]-K[4]+.06)*GW),Math.ceil((K[1]-K[5]+.10)*GH));glowKeys(dt)}}else if(k==='jukebox')shimmer(dt);else if(ringing)ringing=strings(dt);else if(ROOMS[k].flat||k==='bed')flat(dt);if(k!=='music'&&k!=='jukebox')sway(dt)}
 function beatRoom(t){rf=requestAnimationFrame(beatRoom);const dt=Math.min(.05,(t-rt)/1000||0);rt=t;alive(dt)}
 function runRoom(on){cancelAnimationFrame(rf);rf=0;if(on&&!calm.matches&&!document.hidden&&(ROOMS[room.dataset.room].flat||/bed|train|neon|music|jukebox/.test(room.dataset.room)))rf=requestAnimationFrame(beatRoom)}
 addEventListener('visibilitychange',()=>{run(here_.k==='cafe');runRoom(!!open)});
@@ -1871,13 +1883,15 @@ async function travel(from,to){
   const home=k=>k==='home'||k==='show'||k==='write',p=to.p;open=to.k==='room'?to.id:null;if(from.k!=='room'&&from.k!==to.k)goBack.k=from.k;body.dataset.at=to.k;hush();body.classList.remove('down');song.at(p?(/music|jukebox/.test(p.dataset.room)?'music':'room'):to.k);
   document.title=(p?name_(p)+' | ':to.k==='show'?'Light show | ':'')+'Off the Record';if(to.k==='home')fill_plate();plate_(to.k==='home'&&!shut_up);back.classList.toggle('off_',to.k==='cafe');back.inert=to.k==='cafe';street.inert=to.k!=='cafe';if(to.k!=='home')TOWER.light();if(to.k!=='home'&&!body.classList.contains('awake'))body.classList.add('awake');
   $('leave').textContent=goBack.k==='show'||goBack.k==='write'?'Back to the building':'Back to the café';if(to.k==='show'&&song.paused&&from.k!=='show')start();
+  clearTimeout(travel.t);if(from.k==='cafe'||to.k==='cafe')street.classList.remove('gone');
   if(from.k==='room'&&p){ // along the dark corridor, never through the street
     body.classList.add('between');try{room.classList.add('away');await Promise.all([wait(300),ripe(p)]);READ.leave();const seen=enter_(p);room.classList.add('away');await seen;room.classList.remove('away');settle_(p);await wait(360)}finally{body.classList.remove('between')}}
   else if(p){room.classList.add('away');const seen=enter_(p);if(home(from.k))await TOWER.into(p,seen);else{const a=link(to.id);if(a&&!calm.matches){street.classList.add('zoomed');world.style.transition='transform .95s cubic-bezier(.5,0,.75,.4)';world.style.transform=push(a,5)}await Promise.all([wait(430),seen]);room.classList.remove('away');await wait(360);run(false);world.style.transition='none';world.style.transform=''}settle_(p)}
-  else if(from.k==='room'){READ.leave();aim.done=true;if(home(to.k))await TOWER.out(from.p,to.k);else{moveIn();run(true);const a=link(from.id);street.classList.add('zoomed');if(a&&!calm.matches){world.style.transition='none';world.style.transform=push(a,3);world.offsetWidth;world.style.transition='transform 1.05s cubic-bezier(.16,.7,.25,1)';world.style.transform=''}room.classList.add('away');await wait(360);street.classList.remove('zoomed')}runRoom(false);room.hidden=true;room.classList.remove('off')}
+  else if(from.k==='room'){READ.leave();aim.done=true;if(home(to.k))await TOWER.out(from.p,to.k);else{moveIn();run(true);const a=link(from.id);street.classList.add('zoomed');if(a&&!calm.matches){world.style.transition='none';world.style.transform=push(a,3);await new Promise(r=>setTimeout(r,50));still_until=performance.now()+1000;world.style.transition='transform 1.05s cubic-bezier(.16,.7,.25,1)';world.style.transform=''}room.classList.add('away');await wait(360);street.classList.remove('zoomed')}runRoom(false);room.hidden=true;room.classList.remove('off')}
   else if(home(from.k)&&home(to.k))TOWER.stand(to.k);
   else if(to.k==='cafe'){moveIn();run(true);street.classList.remove('zoomed');await TOWER.down();setTimeout(ahead,1500)}
   else{await TOWER.up(to.k);run(false)}
+  if(to.k!=='cafe')travel.t=setTimeout(()=>street.classList.add('gone'),900); // out of sight, so nothing of it is painted
 }
 function settle_(p){if(!pages.scrollTop)p.querySelector('h2').focus({preventScroll:true})}
 async function route(){clearTimeout(goBack.sent);goBack.sent=0;mark();if(going_)return;going_=true;body.classList.add('going');try{for(let to;!same_(to=place_at(),here_);){const from=here_;here_=to;await travel(from,to)}}finally{going_=false;body.classList.remove('going')}}
@@ -1903,7 +1917,7 @@ paint();
   if(at.k==='home'||at.k==='show'||at.k==='write'){here_=at;TOWER.meet(at.k);mark();song.at('home');fill_plate();plate_(false);back.classList.toggle('off_',at.k==='home');back.inert=at.k==='home';TOWER.room()}
   else{here_={k:'none',id:'-'};mark();body.classList.add('awake');TOWER.light();if(at.k==='cafe'){moveIn();TOWER.again()}travel_(at)}
 }
-async function travel_(at){going_=true;here_=at;open=at.p?at.id:null;song.at(at.p?'room':'cafe');fill_plate();plate_(false);back.classList.toggle('off_',at.k==='cafe');back.inert=at.k==='cafe';$('leave').textContent='Back to the café';setTimeout(()=>TOWER.raise(),2600);if(at.p){const seen=enter_(at.p);room.classList.remove('away');settle_(at.p);document.title=name_(at.p)+' | Off the Record';await seen}else run(true);TOWER.chart(SCORE[0].file);going_=false;route()}
+async function travel_(at){going_=true;here_=at;street.classList.toggle('gone',at.k!=='cafe');open=at.p?at.id:null;song.at(at.p?'room':'cafe');fill_plate();plate_(false);back.classList.toggle('off_',at.k==='cafe');back.inert=at.k==='cafe';$('leave').textContent='Back to the café';setTimeout(()=>TOWER.raise(),2600);if(at.p){const seen=enter_(at.p);room.classList.remove('away');settle_(at.p);document.title=name_(at.p)+' | Off the Record';await seen}else run(true);TOWER.chart(SCORE[0].file);going_=false;route()}
 }
 </script>
 </body>
