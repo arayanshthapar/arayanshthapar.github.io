@@ -4,6 +4,7 @@
 const COLS = 27, ROWS = 13, N_ = COLS * ROWS, MID = 13, SP = 2.3, GF = 5.5, FL = 3.35, fl = Screens.fl, rnd = (a, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v) }, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x) }, ease = x => { x = cl(x); return x * x * x * (x * (x * 6 - 15) + 10) }, buf = () => ({ on: new Float32Array(N_), col: new Float32Array(N_ * 3) });
 /* every song has its own colours, and its own favourite things to do with the windows */
 const LOOK = {
+  'back-to-me': { pal: ['sunset', 'candy', 'neon', 'fire'], sv: ['rings', 'silk', 'blocks', 'lava', 'warp', 'heartbeat', 'bounce'] },
   'every-step': { pal: ['rose', 'sunset', 'gold', 'candy'], sv: ['silk', 'curtains', 'rain', 'lava', 'rings', 'bars'] },
   afterglow: { pal: ['candy', 'north', 'neon', 'rose'], sv: ['curtains', 'lava', 'silk', 'warp', 'spot', 'rings'] },
   lapata: { pal: ['ocean', 'north', 'gold', 'candy'], sv: ['spot', 'curtains', 'rain', 'pipes', 'rings', 'silk'] },

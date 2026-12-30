@@ -1078,7 +1078,7 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
 <script src="show.js?3539ba"></script>
 <script src="lights.js?3e8b66"></script>
 <script src="band.js?fc406a"></script>
-<script src="film.js?e25834"></script>
+<script src="film.js?9956cd"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -1117,6 +1117,7 @@ const PLAYLISTS=[
 // My records, newest first, in the order they stand on the shelf.
 // Each track: [title, length, YouTube id, file]. A track with a file plays here; the others open on YouTube.
 const RECORDS=[ // only songs with a file of their own, so everyone hears them in full. The rest wait in records_all.js
+  {id:'back-to-me',art:5,title:'Back to Me',note:'New song',tracks:[['Back to Me','3:35','','songs/back-to-me.mp3']]},
   {id:'every-step',art:0,title:'Every Step',by:'with Jackson Taylor',year:2025,tracks:[['Every Step','4:22','','songs/every-step.mp3']]},
   {id:'afterglow',art:1,title:'Afterglow',by:'feat. Jaz',year:2025,tracks:[['Afterglow','3:47','','songs/afterglow.m4a']]},
   {id:'lapata',art:2,title:'Lapata',year:2025,tracks:[['Lapata','3:29','','songs/lapata.m4a']]},
@@ -2159,7 +2160,7 @@ addEventListener('visibilitychange',()=>{run(here_.k==='cafe');runRoom(!!open)})
 
 /* ---------- the race track and the stadium: who drives, who plays, who watches, and everything written over the picture. Neither is loaded until somebody goes there ---------- */
 const ARENA=(()=>{
-  const FILE={race:'city/track.js?45c56c',stadium:'city/pitch.js?d1a1fc'},touch=matchMedia('(pointer:coarse)').matches,box={race:$('race_'),stadium:$('match_')},A={},D={},busy={};
+  const FILE={race:'city/track.js?fcd90c',stadium:'city/pitch.js?0b9c6f'},touch=matchMedia('(pointer:coarse)').matches,box={race:$('race_'),stadium:$('match_')},A={},D={},busy={};
   const QUOTES=['Stay bored.','But we are always the ones asking.','An echo can only look back.','It promises genius but delivers an echo.','That mystery is our head start.','The voice inside your head waits for nothing.','Hope can only look forward.'];
   let W={},raced=false,at=null,playing=false,paused=false,shown=null,lastSay=0,help=touch?2:1,kind='race',drove=false,over=0,cine=false,wasOn=false,tube=null;
   const S_=(n,t)=>{if(n.textContent!==t)n.textContent=t},T_=t=>t?`${Math.floor(t/60)?Math.floor(t/60)+':':''}${(t%60).toFixed(3).padStart(t>=60?6:5,'0')}`:'–',nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th'),clamp_=(v,a,b)=>Math.max(a,Math.min(b,v)),few=innerWidth*devicePixelRatio<900||(navigator.deviceMemory||8)<4;
@@ -2259,7 +2260,7 @@ const ARENA=(()=>{
 })();
 /* ---------- the city: a map, a car, a shop and a concert. Nothing of it is loaded until somebody goes there ---------- */
 const WORLD=(()=>{
-  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?bba03d',WEAR='city/wear.js?e0a355',STAGE='city/stage.js?47df58',CARS='city/cars.js?d06bc6',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
+  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?6dc780',WEAR='city/wear.js?0890de',STAGE='city/stage.js?49f28f',CARS='city/cars.js?d22fa2',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
   const JOBS=[['roam','Lost pages','Ten pages of mine blew across the city. Find them'],['soundcheck','Soundcheck','Pick up the band and reach the stage in time'],['batch','Fresh batch','Four orders, still warm from the oven']],isJob=id=>JOBS.some(j=>j[0]===id);
   const STOPS=[['cafe','Off the Record','The café and everything I write'],['rooftop','The Rooftop','Read above the city, under my covers and lines'],['half-baked','Half Baked','My clothes, fresh from the oven'],['showroom','Showroom','Four supercars, paid for by reading'],['tapestry','Tapestry Grounds','My full live set, with a crowd'],['race','Race track','Drive a formula car, or watch the race'],['stadium','Stadium','Watch the match, or play it yourself']],NAME=Object.fromEntries(STOPS.map(s=>[s[0],s[1]])),TITLE={rooftop:'The Rooftop',showroom:'Showroom',map:'City map',drive:'On the road','half-baked':'Half Baked',tapestry:'Live at TAPESTRY',race:'The Long Sentence, race track',stadium:'Estadio Primera Línea'},DOT={race:'#ff8a3a',stadium:'#7fe08a',rooftop:'#ffd27a',showroom:'#5fd0c0',cafe:'#ff3a2a','half-baked':'#e9a24a',tapestry:'#7f9bff'};
   let C=null,making=null,broken=false,to='rooftop',last='cafe',was=false;const link_=id=>id==='cafe'?'#':'#'+id;
