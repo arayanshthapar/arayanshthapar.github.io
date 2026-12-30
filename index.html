@@ -400,7 +400,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
     <button id="menu_" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
     <div id="line_at"><span id="at_">0:00</span><input id="seek_" type="range" min="0" max="1000" value="0" step="1" aria-label="Move through the song"><span id="len_">0:00</span></div>
     <div id="keys_">
-      <button id="mixall" type="button" aria-pressed="false" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg></button>
+      <button id="mixall" type="button" aria-pressed="false" aria-label="Shuffle everything" title="Shuffle everything"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg></button>
       <button id="prev" type="button" aria-label="Back: start of the song, or the song before" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
       <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h-2.6v14H19zM4 5v14l11-7z"/></svg></button>
       <button id="again" type="button" aria-pressed="false" aria-label="Repeat this song" title="Repeat this song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zM17 17H7v-3l-4 4 4 4v-3h12v-6h-2zM13 15V9h-1.1l-2 1v1.1h1.6V15z"/></svg></button>
@@ -1282,36 +1282,44 @@ async function start(){
 function play(i,by){ // by: 'hand' when somebody has just put the record down
   song.soft=false;const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec;if(id&&!same&&by!=='hand')fly(id);paint();start();
 }
+/* the shuffle on the player plays everything there is: my songs, the score, every playlist and album. A song that is in two lists comes once. My own songs are few, so one of them comes along about every fifth song, and a long list doesn't drown a short one */
+const ALL_=[],GROUPS=[];let every_=false;const twin_=(a,b)=>!!a&&!!b&&(a===b||!!a.id&&a.id===b.id),home_=t=>LISTS.findIndex(l=>l.tracks?.some(x=>twin_(x,t))),shelf_=()=>list>=0?list:Math.max(0,home_(TRACKS[cur]));
+function gather_(){let more=false;const seen=new Set(ALL_.map(t=>t.id||t));LISTS.forEach((l,n)=>{if(!l.tracks||GROUPS[n])return;more=true;const g=GROUPS[n]=[];for(const t of l.tracks){if(t.clip&&!t.file||seen.has(t.id||t))continue;seen.add(t.id||t);g.push(ALL_.push(t)-1)}});if(more&&mix?.of===ALL_)deal_(ALL_,cur)}
+function dealAll_(first){const mixed=g=>{const o=(g||[]).filter(i=>i!==first);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o};
+  const mine=mixed(GROUPS[0]),rest=GROUPS.slice(1).map(g=>({w:Math.sqrt(g?.length||0),o:mixed(g)})),out=[first];let due=1+Math.floor(Math.random()*3);
+  for(;;){const L=rest.filter(g=>g.o.length);if(mine.length&&(--due<=0||!L.length)){out.push(mine.pop());due=4+Math.floor(Math.random()*3);continue}if(!L.length)return out;let x=Math.random()*L.reduce((s,g)=>s+g.w,0);out.push((L.find(g=>(x-=g.w)<=0)||L[0]).o.pop())}}
+function join_(){gather_();const k=ALL_.findIndex(t=>twin_(t,TRACKS[cur]));if(TRACKS===ALL_||k<0)return;TRACKS=ALL_;list=-1;cur=k;deal_(ALL_,k);if(before_)before_={...before_,L:ALL_,i:k,t:ALL_[k]};tell_()} // the song that plays goes on, and everything comes after it
+const nextAll_=()=>{gather_();join_();play(step_(1))};
 /* shuffle and repeat, for whatever plays. Shuffle takes the songs of a list in a random order, each of them once before any comes again, and stays on from one list to the next. Repeat plays the same song again and again; without it, a list goes round by itself */
-let mix=null,mixing=false,again=false;const deal_=(L,first)=>{const o=L.map((_,i)=>i).filter(i=>i!==first);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}mix={of:L,o:[first,...o]}};
+let mix=null,mixing=false,again=false;const deal_=(L,first)=>{if(L===ALL_){mix={of:L,o:dealAll_(first)};return}const o=L.map((_,i)=>i).filter(i=>i!==first);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}mix={of:L,o:[first,...o]}};
 const other_=(L,not)=>L.length<2?0:(not+1+Math.floor(Math.random()*(L.length-1)))%L.length;
 const dealt_=()=>{if(!mixing)mix=null;else if(mix?.of!==TRACKS||!mix.o.includes(cur))deal_(TRACKS,cur);return mix};
 const step_=n=>{if(!dealt_())return cur+n;let p=mix.o.indexOf(cur)+n;if(p>=mix.o.length){deal_(mix.of,other_(mix.of,cur));p=0}return mix.o[Math.max(0,p)]},after_=()=>again?cur:dealt_()?mix.o[mix.o.indexOf(cur)+1]??cur:(cur+1)%TRACKS.length;
 const mixed_=L=>mixing&&!!L&&TRACKS===L&&!song.soft;
-function shuffle_(L){if(!L?.length)return;if(mixed_(L)){mixing=false;paint();return}mixing=true;const i=other_(L,TRACKS===L&&!song.soft?cur:L.length-1);deal_(L,i);pick(L,i)}
+function shuffle_(L){if(!L?.length)return;if(mixed_(L)){mixing=false;paint();return}every_=false;mixing=true;const i=other_(L,TRACKS===L&&!song.soft?cur:L.length-1);deal_(L,i);pickIn_(L,i)}
 const mixer_=(get,cls)=>{const b=el('button',{type:'button',className:cls||''});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg>';b.dataset.mix='';b.list_=get;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>shuffle_(get()));return b};
-const turnTo=L=>{if(mix&&mix.of!==L)mix=null;if(TRACKS===L)return;TRACKS=L;list=LISTS.findIndex(l=>l.tracks===L);cur=0;ready=false;tell_()},own=()=>turnTo(MINE),pick=(L,i,by)=>{turnTo(L);if(mixing&&!(mix?.of===L&&mix.o[0]===i))deal_(L,i);play(i,by)},pickRec=(id,by)=>{const i=MINE.findIndex(t=>t.rec===id);i>=0?pick(MINE,i,by):pick(SCORE,Math.max(0,SCORE.findIndex(t=>t.rec===id)),by)};
+const turnTo=L=>{if(mix&&mix.of!==L)mix=null;if(TRACKS===L)return;TRACKS=L;list=LISTS.findIndex(l=>l.tracks===L);cur=0;ready=false;tell_()},own=()=>turnTo(MINE),pickIn_=(L,i,by)=>{turnTo(L);if(mixing&&!(mix?.of===L&&mix.o[0]===i))deal_(L,i);play(i,by)},pick=(L,i,by)=>{if(every_){gather_();const k=ALL_.findIndex(t=>twin_(t,L[i]));if(k>=0){L=ALL_;i=k}}pickIn_(L,i,by)},pickRec=(id,by)=>{const i=MINE.findIndex(t=>t.rec===id);i>=0?pick(MINE,i,by):pick(SCORE,Math.max(0,SCORE.findIndex(t=>t.rec===id)),by)};
 /* the background score: three pieces that go round, one into the next, until somebody picks a song */
 const LOOPS=SCORE.filter(t=>t.loop).length;
 let then_=null;const soft_=()=>{if(again)return cur;if(!mixing)return(cur+1)%LOOPS;if(then_?.of!==cur)then_={of:cur,i:other_(SCORE.slice(0,LOOPS),cur)};return then_.i}; // the piece that comes next
 function ambient(i=0){then_=null;turnTo(SCORE);song.soft=true;put((i+LOOPS)%LOOPS);paint();return start()}
-setInterval(()=>{if(!song.soft||song.paused||!TRACKS[cur].loop)return;const t=TRACKS[cur],n=song.laps;if(n>=t.laps-1)song.load(SCORE[soft_()].file).catch(()=>{});if(n>=t.laps&&!again)ambient(soft_())},1000);
+setInterval(()=>{if(!song.soft||song.paused||!TRACKS[cur].loop)return;const t=TRACKS[cur],n=song.laps;if(n>=t.laps-1)song.load(SCORE[soft_()].file).catch(()=>{});if(n>=t.laps&&!again)every_?nextAll_():ambient(soft_())},1000);
 const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),goBack_=()=>{if(ready&&song.currentTime>3&&performance.now()-before_.at>1500){seek(0);if(song.paused)start();return} // back: to the start of this song, or at its start to the one that played before
-  const p=played_.pop();if(!p){song.soft?ambient(cur-1):play(cur-1);played_.pop();return}rewind_=true;turnTo(p.L);p.soft?ambient(p.i):play(p.i)},skip=n=>n<0?goBack_():song.soft?ambient(mixing&&!again?soft_():cur+n):play(step_(n));
+  const p=played_.pop();if(!p){song.soft?ambient(cur-1):play(cur-1);played_.pop();return}rewind_=true;turnTo(p.L);p.soft?ambient(p.i):play(p.i)},skip=n=>n<0?goBack_():every_?nextAll_():song.soft?ambient(mixing&&!again?soft_():cur+n):play(step_(n));
 /* the name of what plays. When it is longer than its card, it rolls along slowly and back */
 const tune_=$('now'),roll_=()=>{const d=tune_.firstElementChild.offsetWidth-tune_.clientWidth;$('card_').classList.toggle('rolls',d>2);if(d>2){tune_.style.setProperty('--d',-d-12+'px');tune_.style.setProperty('--t',(2.6+d/24).toFixed(1)+'s')}};
 function named(t){const s=tune_.firstElementChild;if(s.textContent!==t){s.textContent=t;roll_()}}
 new ResizeObserver(roll_).observe(tune_);if(document.fonts)document.fonts.ready.then(roll_);
 function platter(id){if(!id)return;on=id;dress(deck,id)}
 function paint(){
-  const t=TRACKS[cur],yes=!song.paused,G=lent_,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(G?G.name:t.title);$('by').textContent=G?'In '+G.app+'’s player':t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',(G?G.name:t.title)+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
-  for(const b of document.querySelectorAll('[data-mix]'))b.setAttribute('aria-pressed',mixed_(b.list_()));$('mixall').setAttribute('aria-pressed',mixing);$('again').setAttribute('aria-pressed',again);
-  const picked_=ready&&!song.soft;for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',picked_&&LISTS[+(n.dataset.l||0)].tracks===TRACKS&&+n.dataset.t===cur);for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',picked_&&n.dataset.rec===t.rec);
+  const t=TRACKS[cur],yes=!song.paused,G=lent_,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(G?G.name:t.title);$('by').textContent=G?'In '+G.app+'’s player':t.clip?t.by:LISTS[shelf_()]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',(G?G.name:t.title)+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
+  for(const b of document.querySelectorAll('[data-mix]'))b.setAttribute('aria-pressed',mixed_(b.list_()));$('mixall').setAttribute('aria-pressed',every_);$('again').setAttribute('aria-pressed',again);
+  const picked_=ready&&!song.soft;for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',picked_&&twin_(LISTS[+(n.dataset.l||0)].tracks?.[+n.dataset.t],t));for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',picked_&&n.dataset.rec===t.rec);
   if(!calm.matches)for(const a of spins){if(yes&&!document.hidden)a.play();else a.pause()}sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
-song.addEventListener('playing',()=>still_(0));
-song.addEventListener('ended',()=>again?play(cur):mixing?play(step_(1)):TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
+song.addEventListener('playing',()=>still_(0));song.addEventListener('playing',()=>setTimeout(()=>fetchLists().catch(()=>{}),3000),{once:true});
+song.addEventListener('ended',()=>again?play(cur):every_?nextAll_():mixing?play(step_(1)):TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
 if(navigator.mediaSession)try{navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1));navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>{still_(1);song.pause()})}catch(e){}
 song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
@@ -1327,7 +1335,10 @@ for(const e of['pointerdown','touchstart'])s.addEventListener(e,e=>e.stopPropaga
 setInterval(tick,500);for(const e of['playing','pause','loadedmetadata'])song.addEventListener(e,tick);
 if(navigator.mediaSession)try{navigator.mediaSession.setActionHandler('seekto',e=>{if(song.duration)seek(Math.min(.995,e.seekTime/song.duration))})}catch(e){}}
 {let t;const say=w=>{paint();named(w);clearTimeout(t);t=setTimeout(paint,1500)}; // the card says what the button did
-$('mixall').addEventListener('click',()=>{mixing=!mixing;then_=null;if(mixing&&!song.soft)deal_(TRACKS,cur);say(mixing?'Shuffle on':'Shuffle off')});
+$('mixall').addEventListener('click',async()=>{then_=null;
+  if(every_){every_=mixing=false;mix=null;if(TRACKS===ALL_){const t=TRACKS[cur],h=home_(t);TRACKS=LISTS[h].tracks;list=h;cur=TRACKS.findIndex(x=>twin_(x,t));if(before_)before_={...before_,L:TRACKS,i:cur,t:TRACKS[cur]};tell_()}say('Shuffle off');return}
+  every_=mixing=true;say('Shuffling everything');try{await fetchLists()}catch(e){}if(!every_)return; // from the quiet background it goes straight to a song. A song that somebody picked plays on
+  if(song.soft||!ready)nextAll_();else join_();paint()});
 $('again').addEventListener('click',()=>{again=!again;say(again?'Repeating this song':'Repeat off')})}
 /* the arm: it swings over when a record starts, creeps inwards as the song goes on, and you can lift it and put it down anywhere */
 const AX=M.pivot[0],AY=M.pivot[1]*.625,CX=M.disc[0],CY=M.disc[1]*.625,RD=M.disc[2],AL=Math.hypot(M.tip[0]-AX,M.tip[1]*.625-AY),AD=Math.hypot(CX-AX,CY-AY),AC=Math.atan2(AX-CX,CY-AY),OUTER=RD*.93,INNER=RD*.43,deg=180/Math.PI,OFF=Math.atan2(AX-M.tip[0],M.tip[1]*.625-AY)*deg;
@@ -1393,7 +1404,7 @@ room.addEventListener('dragstart',e=>e.preventDefault());
 room.addEventListener('click',e=>{ // a drag is not a click
   if(performance.now()-swallow<120){e.preventDefault();e.stopPropagation();return}
   const c=e.target.closest('button.sleeve,button.cue');if(!c)return;const n=c.closest('[data-t]');if(!n){TRACKS[cur].rec===c.dataset.rec&&!song.soft?toggle():pickRec(c.dataset.rec);return}
-  const L=LISTS[+(n.dataset.l||0)].tracks,i=+n.dataset.t;if(!L)return;TRACKS===L&&cur===i&&ready&&!song.soft?toggle():pick(L,i);
+  const L=LISTS[+(n.dataset.l||0)].tracks,i=+n.dataset.t;if(!L)return;twin_(L[i],TRACKS[cur])&&ready&&!song.soft?toggle():pick(L,i);
 },true);
 deck.addEventListener('click',()=>{!song.soft&&TRACKS[cur].rec===on?toggle():pickRec(on)});
 platter(MINE[0].rec);
@@ -1619,12 +1630,12 @@ const APPLE='https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview',addr
 const fetchLists=()=>asking??=fetch('playlists.json?f23326').then(r=>{if(!r.ok)throw r;return r.json()}).then(j=>{for(const p of j){const L=LISTS.find(l=>l.name===p.name);if(L)L.tracks=p.songs.map(s=>({id:s[0],title:s[1],by:s[2],file:addr(s[3]),rec:null,clip:true}))}}).catch(e=>{asking=null;throw e});
 function tell_(){if(crate.open)fill_()}
 LISTS.forEach((L,i)=>{const t=el('button',{type:'button',textContent:L.name});t.addEventListener('click',()=>{look_=i;find_.value='';fill_();t.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'})});$('tabs').append(t)});
-function openCrate(i=Math.max(0,list)){fetchLists().catch(()=>{});look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
+function openCrate(i=shelf_()){fetchLists().catch(()=>{});look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
 const ABOUT=['My own songs, all of them in full.','These play quietly while you look around. Pick one to hear it properly.'];
 async function fill_(){ // the songs in a list, with a box to find one when the list is long
   const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_<2;$('mix_').setAttribute('aria-pressed',mixed_(L.tracks));{const c=CHOICES.find(c=>c.l===look_&&c.link);$('whole_').replaceChildren(...c?[whole_(c)]:[])}$('note_').textContent=ABOUT[look_]||'Up to ninety seconds of each song, from Apple Music.';
   if(!L.tracks){rows_.replaceChildren(el('li',{textContent:'Getting the list…'}));try{await fetchLists()}catch(e){rows_.replaceChildren(el('li',{textContent:'The list didn’t load. Close this and try again.'}));return}if(LISTS[look_]!==L)return}
-  const out=[];L.tracks.forEach((t,i)=>{if(q&&!(t.title+' '+(t.by||'')).toLowerCase().includes(q))return;const b=el('button',{type:'button'},el('b',{textContent:t.title}),el('span',{textContent:t.by||''}));if(L.tracks===TRACKS&&i===cur&&ready)b.setAttribute('aria-current','true');b.t_=t;b.addEventListener('click',()=>{pick(L.tracks,i);crate.close()});out.push(el('li',{},b))});
+  const out=[];L.tracks.forEach((t,i)=>{if(q&&!(t.title+' '+(t.by||'')).toLowerCase().includes(q))return;const b=el('button',{type:'button'},el('b',{textContent:t.title}),el('span',{textContent:t.by||''}));if(ready&&twin_(t,TRACKS[cur]))b.setAttribute('aria-current','true');b.t_=t;b.addEventListener('click',()=>{pick(L.tracks,i);crate.close()});out.push(el('li',{},b))});
   rows_.replaceChildren(...out.length?out:[el('li',{textContent:'No song by that name here.'})]);rows_.scrollTop=0;
 }
 /* everybody hears ninety seconds. People with Apple Music or Spotify hear the whole songs, in that player, inside the jukebox: nobody is sent away */
@@ -1634,9 +1645,9 @@ function whole_(c,now){const n=el('div',{className:'whole_'});n.append(now==null
 async function hear_(c,a){ // from the song sheet too: the jukebox comes first, then the player opens in it
   if(crate.open)crate.close();if(open!=='jukebox'){location.hash='jukebox';for(let i=0;i<60&&(open!=='jukebox'||document.body.classList.contains('going'));i++)await wait(100);if(open!=='jukebox')return}full_(CHOICES.indexOf(c),a)}
 {const n=el('div');n.id='whole_';$('about_').after(n)}
-{const b=mixer_(()=>LISTS[look_].tracks);b.id='mix_';b.append('Shuffle');$('note_').after(b)}
+{const b=mixer_(()=>LISTS[look_].tracks);b.id='mix_';b.append('Shuffle this list');$('note_').after(b)}
 song.addEventListener('playing',()=>{ // the song that plays is marked, also while the sheet is open
-  if(!crate.open||LISTS[look_].tracks!==TRACKS)return;const t=TRACKS[cur];for(const b of rows_.querySelectorAll('button'))b.t_===t?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(mix)rows_.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})});
+  if(!crate.open)return;const t=TRACKS[cur];for(const b of rows_.querySelectorAll('button'))twin_(b.t_,t)?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(mix)rows_.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})});
 find_.addEventListener('input',fill_);$('shut_').addEventListener('click',()=>crate.close());crate.addEventListener('click',e=>{if(e.target===crate)crate.close()});
 async function where_(t){ // Apple moves its files now and then: ask where this one is now, or go on to the next
   if(t.asked===1)return;const on_=()=>TRACKS[cur]===t;if(on_()&&++lost_>8){lost_=0;song.pause();named('These songs aren’t loading');$('by').textContent='Try again in a minute';return}if(t.asked){clearTimeout(tape.t_);tape.t_=setTimeout(()=>{if(on_())play(step_(1))},900);return}t.asked=1;
@@ -1792,7 +1803,7 @@ async function choose(i){ // the list goes to the player that the whole site sha
   const c=CHOICES[i],L=LISTS[c.l];paid=false;picked=i;quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   try{if(!L.tracks)await fetchLists()}catch(e){}if(picked!==i)return;if(!L.tracks){idle();speak('That list didn’t load',2800);return}
   songs_(i);
-  pick(L.tracks,mixing?other_(L.tracks,L.tracks.length-1):0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
+  every_=false;pickIn_(L.tracks,mixing?other_(L.tracks,L.tracks.length-1):0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
 }
 function songs_(i){const c=CHOICES[i],L=LISTS[c.l];
   tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[whole_(c)]:[]);tv.scrollTop=0;
