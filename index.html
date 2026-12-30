@@ -401,6 +401,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
     <div id="line_at"><span id="at_">0:00</span><input id="seek_" type="range" min="0" max="1000" value="0" step="1" aria-label="Move through the song"><span id="len_">0:00</span></div>
     <div id="keys_">
       <button id="mixall" type="button" aria-pressed="false" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg></button>
+      <button id="prev" type="button" aria-label="Back: start of the song, or the song before" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.6v14H5zM20 5v14L9 12z"/></svg></button>
       <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h-2.6v14H19zM4 5v14l11-7z"/></svg></button>
       <button id="again" type="button" aria-pressed="false" aria-label="Repeat this song" title="Repeat this song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zM17 17H7v-3l-4 4 4 4v-3h12v-6h-2zM13 15V9h-1.1l-2 1v1.1h1.6V15z"/></svg></button>
     </div>
@@ -824,7 +825,8 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
         <h2 tabindex="-1">Jukebox</h2>
         <p>Press a letter, or a name here. Whatever you pick plays on the whole building.</p>
         <ol id="menu"></ol>
-        <p class="more">My playlists and the two albums play up to ninety seconds of each song. For full songs, press Apple Music on the screen and sign in there, or press Spotify if you’re already logged in to Spotify in this browser. Both play right here, in the jukebox.</p>
+        <p class="more"><b>No account:</b> press a letter. You hear up to ninety seconds of each song on my playlists and albums.</p>
+        <p class="more"><b>Full songs:</b> press Apple Music on the screen and sign in there, or press Spotify if you’re already logged in to it in this browser. It’s your own account, and it plays right here.</p>
       </article>
 
       <div id="keep" role="group" aria-label="Keep this line" hidden><button type="button" class="pic_">Make a picture</button><button type="button" class="copy_">Copy</button></div>
@@ -1114,7 +1116,8 @@ const dress=(n,id)=>n.querySelector('.art').style.backgroundPosition=RECORDS.fin
 const LISTS=[{name:'My songs',tracks:MINE},{name:'Background Score',tracks:SCORE},...PLAYLISTS.map(p=>({name:p.name,link:p.link,tracks:null}))];let list=1;TRACKS=SCORE; // until somebody picks a song, it is the score, quietly
 const blobs={},kept={}; // whole songs, once fetched
 const whole=f=>blobs[f]??=fetch(f).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>kept[f]=URL.createObjectURL(b)).catch(e=>{delete blobs[f];throw e});
-function put(i){cur=(i+TRACKS.length)%TRACKS.length;const t=TRACKS[cur];song.use(t,kept[t.file]||t.file);ready=true}
+const played_=[];let before_=null,rewind_=false,lent_=null; // the songs that played before this one, and Apple's or Spotify's player when that is open in the jukebox
+function put(i){cur=(i+TRACKS.length)%TRACKS.length;const t=TRACKS[cur];if(before_&&!rewind_&&before_.t!==t){played_.push(before_);if(played_.length>200)played_.shift()}rewind_=false;before_={L:TRACKS,i:cur,t,soft:song.soft,at:performance.now()};song.use(t,kept[t.file]||t.file);ready=true}
 async function rescue(){ // Safari only plays from a host that can send part of a file; where one can't, fetch the whole song and play that
   const file=TRACKS[cur].file;
   try{
@@ -1143,14 +1146,15 @@ const LOOPS=SCORE.filter(t=>t.loop).length;
 let then_=null;const soft_=()=>{if(again)return cur;if(!mixing)return(cur+1)%LOOPS;if(then_?.of!==cur)then_={of:cur,i:other_(SCORE.slice(0,LOOPS),cur)};return then_.i}; // the piece that comes next
 function ambient(i=0){then_=null;turnTo(SCORE);song.soft=true;put((i+LOOPS)%LOOPS);paint();return start()}
 setInterval(()=>{if(!song.soft||song.paused||!TRACKS[cur].loop)return;const t=TRACKS[cur],n=song.laps;if(n>=t.laps-1)song.load(SCORE[soft_()].file).catch(()=>{});if(n>=t.laps&&!again)ambient(soft_())},1000);
-const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),skip=n=>song.soft?ambient(mixing&&!again?soft_():cur+n):play(step_(n));
+const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),goBack_=()=>{if(ready&&song.currentTime>3&&performance.now()-before_.at>1500){seek(0);if(song.paused)start();return} // back: to the start of this song, or at its start to the one that played before
+  const p=played_.pop();if(!p){song.soft?ambient(cur-1):play(cur-1);played_.pop();return}rewind_=true;turnTo(p.L);p.soft?ambient(p.i):play(p.i)},skip=n=>n<0?goBack_():song.soft?ambient(mixing&&!again?soft_():cur+n):play(step_(n));
 /* the name of what plays. When it is longer than its card, it rolls along slowly and back */
 const tune_=$('now'),roll_=()=>{const d=tune_.firstElementChild.offsetWidth-tune_.clientWidth;$('card_').classList.toggle('rolls',d>2);if(d>2){tune_.style.setProperty('--d',-d-12+'px');tune_.style.setProperty('--t',(2.6+d/24).toFixed(1)+'s')}};
 function named(t){const s=tune_.firstElementChild;if(s.textContent!==t){s.textContent=t;roll_()}}
 new ResizeObserver(roll_).observe(tune_);if(document.fonts)document.fonts.ready.then(roll_);
 function platter(id){if(!id)return;on=id;dress(deck,id)}
 function paint(){
-  const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(t.title);$('by').textContent=t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',t.title+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
+  const t=TRACKS[cur],yes=!song.paused,G=lent_,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(G?G.name:t.title);$('by').textContent=G?'In '+G.app+'’s player':t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',(G?G.name:t.title)+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
   for(const b of document.querySelectorAll('[data-mix]'))b.setAttribute('aria-pressed',mixed_(b.list_()));$('mixall').setAttribute('aria-pressed',mixing);$('again').setAttribute('aria-pressed',again);
   const picked_=ready&&!song.soft;for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',picked_&&LISTS[+(n.dataset.l||0)].tracks===TRACKS&&+n.dataset.t===cur);for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',picked_&&n.dataset.rec===t.rec);
   if(!calm.matches)for(const a of spins){if(yes&&!document.hidden)a.play();else a.pause()}sweep();
@@ -1161,9 +1165,9 @@ song.addEventListener('ended',()=>again?play(cur):mixing?play(step_(1)):TRACKS==
 if(navigator.mediaSession)try{navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1));navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>{still_(1);song.pause()})}catch(e){}
 song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
-$('next').addEventListener('click',()=>skip(1));
+for(const[b,n]of[['prev',-1],['next',1]])$(b).addEventListener('click',()=>skip(n));
 /* the line under the name: where the song is, and drag it to go back or ahead */
-{const s=$('seek_'),mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),long=()=>{const t=TRACKS[cur],d=ready?song.duration:0;return d&&isFinite(d)?song.soft&&t.loop?t.loop[1]:d:0};let drag=0,sent=0;
+{const s=$('seek_'),mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),long=()=>{const t=TRACKS[cur],d=ready&&!lent_?song.duration:0;return d&&isFinite(d)?song.soft&&t.loop?t.loop[1]:d:0};let drag=0,sent=0;
 const show_=t=>{const d=long(),f=d?Math.min(1,t/d):0;s.disabled=!d;s.style.setProperty('--f',f*100+'%');$('at_').textContent=mm(d?Math.min(t,d):0);$('len_').textContent=mm(d);s.setAttribute('aria-valuetext',mm(t)+' of '+mm(d));return f};
 const tick=()=>{if(!drag&&!document.hidden&&performance.now()-sent>350)s.value=Math.round(show_(song.currentTime||0)*1000)};
 const go=()=>{const d=long();drag=0;if(!d)return;const t=Math.min(d-.4,s.value/1000*d);sent=performance.now();show_(t);seek(t/song.duration)};
@@ -1631,25 +1635,28 @@ function swap(i){ // the old record goes down, the new one comes up
   const put=()=>{lab.className='';lab.textContent=LETTERS[i];lab.style.background=TINT[i];dome.classList.remove('down')};
   if(calm.matches)return put();dome.classList.add('down');thud(0,120,.14);setTimeout(()=>{put();thud(.30,150,.12)},430);
 }
-function quiet(){if(air){air.remove();air=null}}
+function quiet(){if(air){air.remove();air=null;lent_=null;paint()}}
 const pp_=()=>{const pp=el('button',{type:'button',className:'pp'},...[...$('play').children].map(n=>n.cloneNode(true)));pp.setAttribute('aria-label','Play or pause');pp.addEventListener('click',toggle);return pp};
 const mx_=L=>{const b=mixer_(()=>L.tracks,'pp mx');b.setAttribute('aria-label','Shuffle');b.title='Shuffle';return b};
 async function choose(i){ // the list goes to the player that the whole site shares, and its songs come up on the screen
   const c=CHOICES[i],L=LISTS[c.l];paid=false;picked=i;quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   try{if(!L.tracks)await fetchLists()}catch(e){}if(picked!==i)return;if(!L.tracks){idle();speak('That list didn’t load',2800);return}
-  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[whole_(c)]:[]);tv.scrollTop=0;
+  songs_(i);
   pick(L.tracks,mixing?other_(L.tracks,L.tracks.length-1):0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
+}
+function songs_(i){const c=CHOICES[i],L=LISTS[c.l];
+  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[whole_(c)]:[]);tv.scrollTop=0;
 }
 function full_(i,a=0){ // Apple's or Spotify's own player, on the machine's screen. People sign in there with their own account
   const c=CHOICES[i],[k,f]=APPS[a];picked=i;song.pause();quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   tv.replaceChildren();tv.className='app';air=el('iframe',{title:c.name+', on '+k,allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture',referrerPolicy:'strict-origin-when-cross-origin'});
   air.setAttribute('sandbox','allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation'+(a?'':' allow-top-navigation-by-user-activation'));
-  air.src=a?f(c).replace('open.spotify.com/','open.spotify.com/embed/')+'?theme=0':embed(f(c));tv.append(air,whole_(c,a));fit();show('tv');
+  air.src=a?f(c).replace('open.spotify.com/','open.spotify.com/embed/')+'?theme=0':embed(f(c));tv.append(air,whole_(c,a));fit();show('tv');lent_={name:c.name,app:k};paint();
 }
 document.addEventListener('securitypolicyviolation',e=>{ // some places that host this page won't let Apple's player in: then the window holds a card with the way there
   if(!/embed\.music\.apple\.com/.test(e.blockedURI)||picked<0||!air)return;const c=CHOICES[picked];quiet();tv.className='card';tv.replaceChildren(el('h3',{textContent:c.name}),el('p',{textContent:'This playlist opens in Apple Music.'}),go('Play '+c.name,c.link));
 });
-song.addEventListener('playing',()=>{if(picked>=0&&LISTS[CHOICES[picked].l].tracks!==TRACKS){quiet();idle()}}); // one thing plays at a time
+song.addEventListener('playing',()=>{if(air&&LISTS[CHOICES[picked].l].tracks===TRACKS){quiet();songs_(picked);show('tv');paint()}else if(picked>=0&&LISTS[CHOICES[picked].l].tracks!==TRACKS){quiet();idle()}}); // one thing plays at a time
 function idle(){picked=-1;juke.classList.remove('on');body.classList.remove('jukeon');show('strips');relabel();speak('Press a letter')}
 function press_(i){ // any letter or name plays at once. The coin goes in by itself
   const k=letters[i];k?.classList.add('down');setTimeout(()=>k?.classList.remove('down'),180);if(open!=='jukebox'&&room.classList.contains('off'))return;
