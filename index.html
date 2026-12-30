@@ -334,7 +334,7 @@ body:has(.idling) :is(#hub,#back){opacity:0;pointer-events:none}
 #shut_{border:0;background:var(--ink);color:#f4e8cf;font:700 17px/1.3 var(--type);padding:12px 16px 8px;cursor:pointer}
 #shut_:hover{background:#a8261a}
 #about_{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 18px 12px}
-#whole_{margin:-6px 18px 6px;gap:0 11px;font-size:clamp(13px,3.7vw,15px);letter-spacing:-.02em}
+#whole_{margin:-2px 18px 10px}
 #note_{margin:0;font-size:15px;line-height:1.4}
 #mix_{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;border:2px solid var(--ink);background:none;color:var(--ink);font:700 17px/1 var(--type);padding:5px 13px 2px 10px;cursor:pointer}
 #mix_ svg{width:21px;height:21px;margin-top:-3px;fill:currentColor}
@@ -544,8 +544,12 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 @media(hover:hover){.pp.mx:hover{background:rgba(42,21,8,.16)}.pp.mx[aria-pressed=true]:hover{background:#2a1508}}
 .pp svg{width:1.05em;height:1.05em;fill:currentColor}
 #tv.mine .row{flex:1;align-items:center;border-top:1px dashed rgba(42,21,8,.45)}
-.whole_{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font:700 15px/1.3 var(--type)}.whole_[hidden]{display:none}.whole_ a{color:#8f1a0e;padding:10px 0 8px;text-underline-offset:3px}
-#tv.mine .whole_{position:sticky;bottom:0;margin-top:.4em;background:#f3e6c4;box-shadow:0 2em 0 #f3e6c4;border-top:1px dashed rgba(42,21,8,.5);font-size:clamp(11.5px,4.3cqw,15px);gap:0 .7em;flex-wrap:nowrap;white-space:nowrap;letter-spacing:-.03em}#tv.mine .whole_ span{display:none}#tv.mine .whole_::before{content:'Full:'}
+.whole_{display:flex;align-items:center;gap:6px;font:700 15px/1 var(--type)}.whole_ span{margin-right:auto;padding-top:.15em}
+.whole_ button{min-height:40px;border:2px solid #8f1a0e;background:none;color:#8f1a0e;font:inherit;padding:.2em .6em 0;cursor:pointer;white-space:nowrap}.whole_ button[aria-pressed=true]{background:#8f1a0e;color:#fff3da}
+@media(hover:hover){.whole_ button:hover{background:#8f1a0e;color:#fff3da}}
+#tv .whole_{font-size:clamp(12px,4.3cqw,16px);background:#f3e6c4;color:#2a1508}
+#tv.mine .whole_{position:sticky;bottom:0;padding:6px 0 2px;box-shadow:0 2em 0 #f3e6c4;border-top:1px dashed rgba(42,21,8,.5)}
+#tv.app .whole_{position:absolute;left:0;right:0;bottom:0;padding:5px 6px;justify-content:center}
 #tv.mine .cue{font-size:clamp(15px,5.6cqw,24px);line-height:1.1;padding:.2em 0 0}
 #tv.card{justify-content:center;text-align:center}
 #tv.card p{margin:0 0 6cqh;font-size:clamp(14px,4.6cqw,19px);line-height:1.35}
@@ -805,7 +809,7 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
         <h2 tabindex="-1">Jukebox</h2>
         <p>Press a letter, or a name here. Whatever you pick plays on the whole building.</p>
         <ol id="menu"></ol>
-        <p class="more">My playlists and the two albums play up to ninety seconds of each song. To hear a whole one, open it in Spotify, YouTube Music or Apple Music from the links on the screen.</p>
+        <p class="more">My playlists and the two albums play up to ninety seconds of each song. For full songs, press Apple Music or Spotify on the screen and sign in there. It plays right here, in the jukebox.</p>
       </article>
 
       <div id="keep" role="group" aria-label="Keep this line" hidden><button type="button" class="pic_">Make a picture</button><button type="button" class="copy_">Copy</button></div>
@@ -849,14 +853,14 @@ const ROOMS={
   jukebox:{pic:'juke',light:'Back to the street',end:'Back to the street',spot:[39.6,8.9,11.5,10.9]}
 };
 
-// The jukebox. Paste each playlist's Apple Music link between the quotes: in Music, open the playlist, then Share, Copy Link.
+// The jukebox. Paste each playlist's Apple Music link between the quotes: in Music, open the playlist, then Share, Copy Link. spot: is the same list on Spotify; with it, a Spotify button shows up by itself.
 const PLAYLISTS=[
   {name:'Favourites',link:'https://music.apple.com/ca/playlist/favourites/pl.u-11zBJoms8oyAb3V'},
   {name:'Waterloo',link:'https://music.apple.com/ca/playlist/waterloo/pl.u-38oWjreCPa0vLA7'},
   {name:'100 days',link:'https://music.apple.com/ca/playlist/100-days/pl.u-e98lolluzbr2dmY'},
   // albums I like
-  {name:'Chiaroscuro',by:'Ocean Alley',link:'https://music.apple.com/ca/album/chiaroscuro/1762577463'},
-  {name:'Caress Your Soul',by:'Sticky Fingers',link:'https://music.apple.com/ca/album/caress-your-soul/1549350815'}
+  {name:'Chiaroscuro',by:'Ocean Alley',spot:'https://open.spotify.com/album/16Oc94Y72HL6CqEgBZOtpi',link:'https://music.apple.com/ca/album/chiaroscuro/1762577463'},
+  {name:'Caress Your Soul',by:'Sticky Fingers',spot:'https://open.spotify.com/album/2XiBbHgNjlt3JLz8j2S61k',link:'https://music.apple.com/ca/album/caress-your-soul/1549350815'}
 ];
 
 // My records, newest first, in the order they stand on the shelf.
@@ -1434,17 +1438,18 @@ LISTS.forEach((L,i)=>{const t=el('button',{type:'button',textContent:L.name});t.
 function openCrate(i=Math.max(0,list)){fetchLists().catch(()=>{});look_=i;find_.value='';if(!crate.open)crate.showModal();fill_();$('tabs').children[i]?.scrollIntoView({inline:'center',block:'nearest'});const c=rows_.querySelector('[aria-current]');if(c&&c.offsetTop>rows_.clientHeight)c.scrollIntoView({block:'center'});$('shut_').focus({preventScroll:true})}
 const ABOUT=['My own songs, all of them in full.','These play quietly while you look around. Pick one to hear it properly.'];
 async function fill_(){ // the songs in a list, with a box to find one when the list is long
-  const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_<2;$('mix_').setAttribute('aria-pressed',mixed_(L.tracks));$('note_').textContent=ABOUT[look_]||'Up to ninety seconds of each song, from Apple Music.';
+  const L=LISTS[look_],q=find_.value.trim().toLowerCase();[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===look_));find_.hidden=look_<2;$('mix_').setAttribute('aria-pressed',mixed_(L.tracks));{const c=CHOICES.find(c=>c.l===look_&&c.link);$('whole_').replaceChildren(...c?[whole_(c)]:[])}$('note_').textContent=ABOUT[look_]||'Up to ninety seconds of each song, from Apple Music.';
   if(!L.tracks){rows_.replaceChildren(el('li',{textContent:'Getting the list…'}));try{await fetchLists()}catch(e){rows_.replaceChildren(el('li',{textContent:'The list didn’t load. Close this and try again.'}));return}if(LISTS[look_]!==L)return}
   const out=[];L.tracks.forEach((t,i)=>{if(q&&!(t.title+' '+(t.by||'')).toLowerCase().includes(q))return;const b=el('button',{type:'button'},el('b',{textContent:t.title}),el('span',{textContent:t.by||''}));if(L.tracks===TRACKS&&i===cur&&ready)b.setAttribute('aria-current','true');b.t_=t;b.addEventListener('click',()=>{pick(L.tracks,i);crate.close()});out.push(el('li',{},b))});
   rows_.replaceChildren(...out.length?out:[el('li',{textContent:'No song by that name here.'})]);rows_.scrollTop=0;
 }
-/* everybody hears it here. The whole song is one press away, in the app they already have: it opens at this song, and the music here stops */
-const APPS=[['Spotify',t=>'https://open.spotify.com/search/'+encodeURIComponent(t.title+' '+t.by)],['YT Music',t=>'https://music.youtube.com/search?q='+encodeURIComponent(t.title+' '+t.by)],['Apple Music',t=>'https://music.apple.com/ca/song/'+t.id]];
-function hear_(n){const t=TRACKS[cur],on=!!t?.clip;n.hidden=!on;if(on)[...n.querySelectorAll('a')].forEach((a,i)=>{a.href=APPS[i][1](t);a.setAttribute('aria-label',t.title+', the whole song, in '+APPS[i][0])})}
-function whole_(){const n=el('div',{className:'whole_'},el('span',{textContent:'Full song:'}),...APPS.map(([k])=>{const a=el('a',{textContent:k,target:'_blank',rel:'noopener'});a.addEventListener('click',()=>song.pause());return a}));hear_(n);return n}
-song.addEventListener('playing',()=>document.querySelectorAll('.whole_').forEach(hear_));
-{const n=whole_();n.id='whole_';n.firstChild.textContent='Full song:';$('about_').after(n)}
+/* everybody hears ninety seconds. People with Apple Music or Spotify hear the whole songs, in that player, inside the jukebox: nobody is sent away */
+const APPS=[['Apple Music',c=>c.link],['Spotify',c=>c.spot]];
+function whole_(c,now){const n=el('div',{className:'whole_'});n.append(now==null?el('span',{textContent:'Full songs'}):Object.assign(el('button',{type:'button',textContent:'Songs'}),{onclick:()=>choose(CHOICES.indexOf(c))}));
+  APPS.forEach(([k,f],a)=>{if(!f(c))return;const b=el('button',{type:'button',textContent:k});b.setAttribute('aria-label',c.name+', full songs, in '+k);if(now!=null)b.setAttribute('aria-pressed',a===now);b.addEventListener('click',()=>hear_(c,a));n.append(b)});return n}
+async function hear_(c,a){ // from the song sheet too: the jukebox comes first, then the player opens in it
+  if(crate.open)crate.close();if(open!=='jukebox'){location.hash='jukebox';for(let i=0;i<60&&(open!=='jukebox'||document.body.classList.contains('going'));i++)await wait(100);if(open!=='jukebox')return}full_(CHOICES.indexOf(c),a)}
+{const n=el('div');n.id='whole_';$('about_').after(n)}
 {const b=mixer_(()=>LISTS[look_].tracks);b.id='mix_';b.append('Shuffle');$('note_').after(b)}
 song.addEventListener('playing',()=>{ // the song that plays is marked, also while the sheet is open
   if(!crate.open||LISTS[look_].tracks!==TRACKS)return;const t=TRACKS[cur];for(const b of rows_.querySelectorAll('button'))b.t_===t?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(mix)rows_.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})});
@@ -1571,7 +1576,7 @@ $('machine').addEventListener('click',()=>ask.focus());
 
 /* ---------- the jukebox in the café: put a coin in, press a letter, and it plays one of my playlists ---------- */
 const J=SCENE.rooms.juke,juke=$('juke'),tell=$('tell'),strips=$('strips'),tv=$('tv'),slot=$('slot'),dome=$('dome'),lab=$('lab');
-const mine_=PLAYLISTS.map((p,i)=>({name:p.name,by:p.by,link:p.link,l:i+2})),CHOICES=[...mine_.slice(0,3),{name:'Background Score',l:1},...mine_.slice(3)],LETTERS='ABCDEF',TINT=['#c4210f','#1c6a70','#d8982a','#46366b','#2f6b4f','#8a3f1d']; // the first four have a key on the machine, the albums have a name to press
+const mine_=PLAYLISTS.map((p,i)=>({name:p.name,by:p.by,link:p.link,spot:p.spot,l:i+2})),CHOICES=[...mine_.slice(0,3),{name:'Background Score',l:1},...mine_.slice(3)],LETTERS='ABCDEF',TINT=['#c4210f','#1c6a70','#d8982a','#46366b','#2f6b4f','#8a3f1d']; // the first four have a key on the machine, the albums have a name to press
 let paid=false,picked=-1,air=null,level=.2,pulse_=0,note_=0,grab=null,let_go=0,due=-1;
 const spot_=(n,[a,b,c,d])=>n.style.cssText=`left:${a*100}%;top:${b*100}%;width:${(c-a)*100}%;height:${(d-b)*100}%`;
 const embed=l=>{const u=new URL(l);u.hostname='embed.music.apple.com';u.search='';u.hash='';return u.href};
@@ -1602,12 +1607,14 @@ const mx_=L=>{const b=mixer_(()=>L.tracks,'pp mx');b.setAttribute('aria-label','
 async function choose(i){ // the list goes to the player that the whole site shares, and its songs come up on the screen
   const c=CHOICES[i],L=LISTS[c.l];paid=false;picked=i;quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   try{if(!L.tracks)await fetchLists()}catch(e){}if(picked!==i)return;if(!L.tracks){idle();speak('That list didn’t load',2800);return}
-  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[Object.assign(el('button',{type:'button',className:'full_',textContent:'Whole songs, with Apple Music'}),{onclick:()=>full_(i)}),whole_()]:[]);tv.scrollTop=0;
+  tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[whole_(c)]:[]);tv.scrollTop=0;
   pick(L.tracks,0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
 }
-function full_(i){ // Apple's own player, for people who are signed in there
-  const c=CHOICES[i];song.pause();quiet();tv.replaceChildren();tv.className='';air=el('iframe',{title:c.name+', on Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerPolicy:'strict-origin-when-cross-origin'});
-  air.setAttribute('sandbox','allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');air.src=embed(c.link);tv.append(air);fit();show('tv');
+function full_(i,a=0){ // Apple's or Spotify's own player, on the machine's screen. People sign in there with their own account
+  const c=CHOICES[i],[k,f]=APPS[a];picked=i;song.pause();quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
+  tv.replaceChildren();tv.className='app';air=el('iframe',{title:c.name+', on '+k,allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture',referrerPolicy:'strict-origin-when-cross-origin'});
+  air.setAttribute('sandbox','allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-storage-access-by-user-activation'+(a?'':' allow-top-navigation-by-user-activation'));
+  air.src=a?f(c).replace('open.spotify.com/','open.spotify.com/embed/')+'?theme=0':embed(f(c));tv.append(air,whole_(c,a));fit();show('tv');
 }
 document.addEventListener('securitypolicyviolation',e=>{ // some places that host this page won't let Apple's player in: then the window holds a card with the way there
   if(!/embed\.music\.apple\.com/.test(e.blockedURI)||picked<0||!air)return;const c=CHOICES[picked];quiet();tv.className='card';tv.replaceChildren(el('h3',{textContent:c.name}),el('p',{textContent:'This playlist opens in Apple Music.'}),go('Play '+c.name,c.link));
@@ -1667,7 +1674,7 @@ function shimmer(dt){
   fg.globalAlpha=1;fg.globalCompositeOperation='source-over';
 }
 function fit(){ // everything on the machine is sized from the picture, and Apple's player is scaled to the window
-  const w=wall.offsetWidth;juke.style.fontSize=w/100+'px';const b=$('screen'),k=Math.min(1,b.clientWidth/Math.max(340,Math.min(440,b.clientWidth*1.12)));if(air)air.style.cssText=`width:${b.clientWidth/k}px;height:${b.clientHeight/k}px;transform:scale(${k})`;
+  const w=wall.offsetWidth;juke.style.fontSize=w/100+'px';const b=$('screen'),k=Math.min(1,b.clientWidth/Math.max(340,Math.min(440,b.clientWidth*1.12)));if(air)air.style.cssText=`width:${b.clientWidth/k}px;height:${(b.clientHeight-(tv.querySelector('.whole_')?.offsetHeight||0))/k}px;transform:scale(${k})`;
 }
 show('strips');speak('Press a letter');dress(dome,RECORDS[0].id);
 
