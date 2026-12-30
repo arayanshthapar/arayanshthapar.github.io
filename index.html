@@ -622,7 +622,7 @@ body.on_track_ #hub:not(.open){display:none}
   <div id="show_" hidden>
     <div id="s_pic" aria-hidden="true"></div><canvas aria-hidden="true"></canvas><div id="s_tap"></div><div id="s_screen"></div>
     <div id="s_does"><button id="s_list_" type="button" aria-expanded="false">Setlist</button><button id="s_hands" type="button">Hands up</button><button id="s_phones" type="button" aria-pressed="false">Phone lights</button></div>
-    <div id="s_list" hidden><h2>Live at TAPESTRY</h2><p>Toronto, June 19, 2025</p><ol></ol><p class="who">Shobhit on drums, Matt on lead guitar, Donny on bass.</p></div>
+    <div id="s_list" hidden><h2>Live at TAPESTRY</h2><p>Toronto, June 19, 2025</p><ol></ol><p class="who">With a drummer, a guitarist and a bass player.</p></div>
   </div>
   <section id="race_" class="arena_" hidden aria-label="The race track">
     <div class="view_"><canvas aria-hidden="true"></canvas></div>
@@ -2259,7 +2259,7 @@ const ARENA=(()=>{
 })();
 /* ---------- the city: a map, a car, a shop and a concert. Nothing of it is loaded until somebody goes there ---------- */
 const WORLD=(()=>{
-  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?e5ade9',WEAR='city/wear.js?e0a355',STAGE='city/stage.js?47df58',CARS='city/cars.js?d06bc6',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
+  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?bba03d',WEAR='city/wear.js?e0a355',STAGE='city/stage.js?47df58',CARS='city/cars.js?d06bc6',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
   const JOBS=[['roam','Lost pages','Ten pages of mine blew across the city. Find them'],['soundcheck','Soundcheck','Pick up the band and reach the stage in time'],['batch','Fresh batch','Four orders, still warm from the oven']],isJob=id=>JOBS.some(j=>j[0]===id);
   const STOPS=[['cafe','Off the Record','The café and everything I write'],['rooftop','The Rooftop','Read above the city, under my covers and lines'],['half-baked','Half Baked','My clothes, fresh from the oven'],['showroom','Showroom','Four supercars, paid for by reading'],['tapestry','Tapestry Grounds','My full live set, with a crowd'],['race','Race track','Drive a formula car, or watch the race'],['stadium','Stadium','Watch the match, or play it yourself']],NAME=Object.fromEntries(STOPS.map(s=>[s[0],s[1]])),TITLE={rooftop:'The Rooftop',showroom:'Showroom',map:'City map',drive:'On the road','half-baked':'Half Baked',tapestry:'Live at TAPESTRY',race:'The Long Sentence, race track',stadium:'Estadio Primera Línea'},DOT={race:'#ff8a3a',stadium:'#7fe08a',rooftop:'#ffd27a',showroom:'#5fd0c0',cafe:'#ff3a2a','half-baked':'#e9a24a',tapestry:'#7f9bff'};
   let C=null,making=null,broken=false,to='rooftop',last='cafe',was=false;const link_=id=>id==='cafe'?'#':'#'+id;
@@ -2315,7 +2315,7 @@ const WORLD=(()=>{
     if(k==='page'){if(!save.pages.includes(d)){save.pages.push(d);earn(PAY.page)}const[l,id]=LOST[d],q=$('page_');q.querySelector('blockquote').textContent=l;q.querySelector('figcaption').textContent=`From ${FROM[id]} Page ${save.pages.length} of 10.`.replace('.. ','. ').replace(/([a-z]) Page/,'$1. Page');q.querySelector('a').href='#'+id;q.hidden=false;clearTimeout(hear.t);hear.t=setTimeout(()=>q.hidden=true,8000);if(save.pages.length===10){C.paint(GOLD);save.cars[save.car]=GOLD;earn(25000);setTimeout(()=>big('All ten pages','Your car just turned to gold. Now read the pieces they came from.'),1800)}return}
     if(k==='job'){$('job_').hidden=!d;if(d)$('todo_').textContent=d.t;return}
     if(k==='clock'){$('clock_').textContent=mm_(d);$('job_').classList.toggle('late',d<16);return}
-    if(k==='got'){toast(`${d.name} is in. ${['Everybody is here.','One to go.','Two to go.'][d.left]}`);return}if(k==='drop'){toast('Delivered, still warm. More time.');return}
+    if(k==='got'){toast(`${d.name[0].toUpperCase()+d.name.slice(1)} is in. ${['Everybody is here.','One to go.','Two to go.'][d.left]}`);return}if(k==='drop'){toast('Delivered, still warm. More time.');return}
     if(k==='failed'){d.kind==='batch'?big('It went cold','The next order was still waiting.',true,true):big('Too late','The show started without the band.',true,true);return}
     if(k==='won'){earn(PAY.batch);big('All delivered',`You finished with ${spare('batch',d.left)}`);return}
     if(k==='home'){earn(PAY.soundcheck);big('Made it',`Soundcheck with ${spare('soundcheck',d.left)}`);C.end();clearTimeout(gone);gone=setTimeout(()=>{if(here_.id==='drive')location.hash='tapestry'},calm.matches?600:2600)}
