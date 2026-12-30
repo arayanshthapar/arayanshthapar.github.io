@@ -45,7 +45,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #view{position:absolute;inset:0;container-type:size}
 #look{position:absolute;inset:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 #look::-webkit-scrollbar{display:none}
-#world{position:relative;overflow-x:clip;will-change:transform;width:max(100cqw,160cqh);aspect-ratio:1.6;margin-top:min(0px,calc((100cqh - 62.5cqw)*.38));background:#1a1a20 url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAACQBQCdASogABQAPrVQoEynJKMiKAqo4BaJQBOmUHldPl6Qws2RaRkcEQy3RufvfYjcRtcegAD+9XdNdFAKfChzPwpmoEpR5mWYE2CnyZNEg4umgr9tlqGmpqDMj1bpTnT6oetUyeQYcqSg596geVqy8Ay57nxDahP5dQfDk5YMpAQCyWQZ66WFRDmn7g5y6V985XjNdLdFq7EYKT2oyPwGDLepyK7zEUSi40VnLqanKE+gIOvIxrYH8DhnvzHQAAA=) center/100% 100%}
+#world{position:relative;overflow-x:clip;will-change:transform;width:max(100cqw,160cqh);aspect-ratio:1.6;margin-top:min(0px,calc((100cqh - 62.5cqw)*.62));background:#1a1a20 url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAACQBQCdASogABQAPrVQoEynJKMiKAqo4BaJQBOmUHldPl6Qws2RaRkcEQy3RufvfYjcRtcegAD+9XdNdFAKfChzPwpmoEpR5mWYE2CnyZNEg4umgr9tlqGmpqDMj1bpTnT6oetUyeQYcqSg596geVqy8Ay57nxDahP5dQfDk5YMpAQCyWQZ66WFRDmn7g5y6V985XjNdLdFq7EYKT2oyPwGDLepyK7zEUSi40VnLqanKE+gIOvIxrYH8DhnvzHQAAA=) center/100% 100%}
 #world>img,#life{position:absolute;display:block;pointer-events:none}
 #world>img.all{inset:0;width:100%;height:100%}
 #life,#front{left:0;width:100%}
@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 #world>.up{display:none}
 @media(max-aspect-ratio:4/5){
   #street{background:#0a0f1c}
-  #world{--ww:max(100cqw,min(244cqw,118cqh));width:var(--ww);margin:0;top:calc(100cqh - 78px - env(safe-area-inset-bottom) - var(--ww)*.625)}
+  #world{--ww:max(100cqw,min(244cqw,118cqh));width:var(--ww);margin:0;top:calc(100cqh - 128px - env(safe-area-inset-bottom) - var(--ww)*.625)}
   #world>.up{display:block;left:0;top:-65%;width:100%;height:75%;position:absolute;pointer-events:none}
   .skies #world>img.all{clip-path:inset(9.8% 0 0)}
   #how{left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);width:auto;max-width:470px;margin:auto;padding:9px 12px 3px;font-size:min(15px,3.95vw);transform:none}
@@ -414,6 +414,117 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
   <input id="find" type="search" placeholder="Find a song" aria-label="Find a song" autocomplete="off" hidden>
   <ol id="rows"></ol>
 </dialog>
+<style>
+#where h2:focus,#i_name:focus{outline:none!important}
+/* ---------- the city: map, drive, shop, concert ---------- */
+@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+#ride{position:absolute;z-index:2;left:16.725%;top:74.143%;width:44.289%;aspect-ratio:2.7405;display:block;pointer-events:none}#ride img{width:100%;height:100%;display:block}
+#ride .hit{position:absolute;left:12%;right:21%;top:6%;bottom:20%;pointer-events:auto;cursor:pointer;border-radius:40px 60px 20px 20px}
+#ride span{position:absolute;left:48%;top:51%;transform:translate(-50%,-50%);padding:.42em .7em .28em;background:rgba(9,11,18,.86);color:#fff6e6;font:700 clamp(14px,1.25cqw,18px)/1 var(--type);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#ride:hover span,#ride:focus-visible span{background:#a8261a}#ride:focus-visible{outline:none}#ride:focus-visible .hit{outline:3px solid #fff}
+#ride::after{content:"";position:absolute;left:73%;top:36%;width:34%;height:44%;background:radial-gradient(closest-side,rgba(255,226,170,.55),rgba(255,206,140,.16) 45%,rgba(255,200,130,0));mix-blend-mode:screen;animation:idle_ 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes idle_{50%{opacity:.72}}
+#city{position:fixed;inset:0;z-index:12;background:#0a0d18;color:#fff6e6;font:400 17px/1.4 var(--type);overflow:hidden;user-select:none;-webkit-user-select:none}
+#city[hidden],#city [hidden]{display:none!important}
+#city button,#city a,#city input{font-family:inherit}
+#c3,#c3>canvas,#shop_,#show_,#show_>canvas{position:absolute;inset:0;width:100%;height:100%}#c3::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse 74% 78% at 52% 50%,transparent 52%,rgba(8,10,22,.94) 100%)}#city[data-place=map] #c3::after{opacity:1}#pins,#where,#dash{z-index:1}#c3>canvas{display:block;touch-action:none;cursor:grab}#c3>canvas:active{cursor:grabbing}
+body[data-at=city] #hub:not(.open) :is(#keys_,#line_at){display:none}
+body[data-at=city] #hub{transition:none}
+#veil{position:fixed;inset:0;color:#fff6e6;background:#07090f;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .42s,visibility 0s .42s;z-index:14}#veil.on{opacity:1;visibility:visible;transition:opacity .34s}
+#veil p{margin:0 0 12vh;font:700 20px/1.3 var(--type);text-align:center;padding:0 24px}#veil.light{background:#efe7d8;color:#3a1f10}
+/* the map */
+#pins{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}[data-place=map] #pins{opacity:1;transition-delay:.5s}
+[data-pin]{position:absolute;left:0;top:0;padding:0;border:0;background:none;color:inherit}button[data-pin]{pointer-events:auto;cursor:pointer;width:0;height:0}
+[data-pin] b{position:absolute;left:0;bottom:12px;transform:translateX(-50%);padding:.5em .72em .36em;background:rgba(9,11,18,.90);font:700 16px/1 var(--type);white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.5);transition:background .2s}
+button[data-pin]::before{content:"";position:absolute;left:-7px;top:-9px;width:10px;height:10px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 0 0 3px rgba(9,11,18,.6),0 0 22px 7px var(--c)}
+[data-pin].to b,button[data-pin]:hover b{background:#a8261a}button[data-pin]:focus-visible b{outline:3px solid #fff}
+[data-pin=me]{width:0;height:0}[data-pin=me]::before{content:"";position:absolute;left:-13px;top:-11px;width:26px;height:22px;background:#fff;clip-path:polygon(100% 50%,0 0,24% 50%,0 100%);filter:drop-shadow(0 0 3px #000)}
+#where{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 72px);width:min(320px,calc(100vw - 36px));box-sizing:border-box;padding:17px 18px 14px;background:var(--paper) url(paper.webp);color:var(--ink);box-shadow:0 1px 1px rgba(0,0,0,.4),0 14px 40px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .3s,visibility 0s}
+#city:not([data-place=map]) #where{opacity:0;visibility:hidden;transform:translateY(14px);transition:transform .3s,opacity .3s,visibility 0s .3s}
+#where h2{margin:0 0 6px;font:700 25px/1.2 var(--type);outline:0}
+.stop_{display:grid;grid-template-columns:20px 1fr;gap:0 9px;align-items:center;width:100%;min-height:58px;padding:8px 0 5px;border:0;border-top:1px dashed rgba(29,21,16,.38);background:none;color:inherit;text-align:left;cursor:pointer;font-size:16px}
+.stop_::before{content:"";width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2.5px rgba(29,21,16,.55);justify-self:center}.stop_[aria-pressed=true]::before{background:#c02a18;box-shadow:inset 0 0 0 2.5px #c02a18,0 0 0 3px rgba(192,42,24,.22)}
+.stop_ b{display:block;font-size:19px;line-height:1.2}.stop_ span span{display:block;font-size:15px;line-height:1.3;color:#54402f}.stop_[aria-pressed=true] b{color:#8f1a0c}.stop_[disabled]{cursor:default;opacity:.55}
+#far_{margin:0;padding:9px 0 10px;border-top:1px dashed rgba(29,21,16,.38);font-size:15px;color:#54402f}
+#drive_{width:100%;min-height:52px;border:0;background:#a8261a;color:#fff3da;font:700 20px/1 var(--type);cursor:pointer;box-shadow:inset 0 -3px 0 rgba(50,6,0,.35)}#drive_:hover{background:#c02a18}
+#skip2_{display:block;padding:12px 0 2px;text-align:center;color:#3b2a1e;font-weight:700;font-size:16px;text-underline-offset:4px}
+#where :focus-visible{outline:3px solid #8f1a0c;outline-offset:2px}
+/* behind the wheel */
+#dash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}[data-place=drive] #dash{opacity:1;transition-delay:1.6s}#dash>*{pointer-events:auto}#city:not([data-place=drive]) #dash>*{pointer-events:none;visibility:hidden}
+#turn_{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);margin:0;padding:.62em .95em .46em;background:rgba(9,11,18,.84);font-weight:700;font-size:18px;line-height:1.2;text-align:center;max-width:min(420px,calc(100vw - 230px));pointer-events:none!important;text-wrap:balance}#turn_:empty{display:none}
+#mini{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 18px);width:172px;height:172px;border-radius:50%;box-shadow:0 0 0 4px #17120f,0 0 0 6px #b98d45,0 8px 26px rgba(0,0,0,.55);pointer-events:none!important}
+#does{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 14px);display:flex;gap:8px}
+#does>*,#s_does button{min-height:44px;box-sizing:border-box;padding:13px 14px 9px;border:0;background:rgba(9,11,18,.84);color:#fff6e6;font:700 16px/1.3 var(--type);text-decoration:none;cursor:pointer}:is(#does,#s_does)>*:hover{background:#2a1c18}:is(#does,#s_does)>[aria-pressed=true]{background:#a8261a}:is(#does,#s_does)>:focus-visible,#helm:focus-visible{outline:3px solid #fff}
+#helm{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);margin-left:-66px;width:132px;height:132px;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none}#helm svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}#helm:active{cursor:grabbing}
+#city.in_ #helm{opacity:.0}
+#tip_{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 164px);transform:translateX(-50%);width:min(430px,calc(100vw - 40px));margin:0;text-align:center;font-weight:700;font-size:17px;line-height:1.35;padding:9px 14px 7px;background:rgba(9,11,18,.84);box-sizing:border-box;transition:opacity .6s;pointer-events:none!important}
+/* Half Baked */
+#shop_{background:#e4dac8;color:#23150d;font-family:"Hanken Grotesk",system-ui,sans-serif}#floor{position:absolute;inset:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;container-type:size}#floor::-webkit-scrollbar{display:none}
+#hall{position:relative;width:max(100cqw,200cqh);aspect-ratio:2;margin-top:min(0px,calc((100cqh - 50cqw)*.42))}#hall img{width:100%;height:100%;display:block}
+.tag_{position:absolute;padding:0;border:0;background:none;cursor:pointer;color:#23150d}.tag_::before{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(35,21,13,.32);transition:transform .2s,background .2s}.tag_ b{position:absolute;left:50%;top:100%;transform:translate(-50%,16px);padding:6px 10px;background:#fff;font:600 14px/1.1 "Hanken Grotesk",sans-serif;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;z-index:2}
+.tag_:is(:hover,:focus-visible) b{opacity:1}.tag_:is(:hover,:focus-visible)::before{background:#23150d;transform:scale(1.25)}.tag_:focus-visible{outline:2px solid #23150d;outline-offset:4px}
+#bag_{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 14px);min-height:44px;padding:0 18px;border:0;background:#23150d;color:#f4ecdc;font-weight:600;font-size:16px;cursor:pointer}
+#racks{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-wrap:wrap;gap:0 20px;max-width:min(440px,calc(100vw - 500px))}#racks button{min-height:40px;padding:0;border:0;background:none;color:#23150d;font-weight:560;font-size:17px;cursor:pointer;text-decoration:underline transparent;text-underline-offset:5px;transition:text-decoration-color .2s}#racks button:hover{text-decoration-color:currentColor}
+#shop_ :is(#racks,#item,dialog) :focus-visible,#bag_:focus-visible{outline:2px solid #23150d;outline-offset:3px}
+#item{position:absolute;inset:0;z-index:5;background:radial-gradient(90% 80% at 30% 40%,#f6f0e4,#e2d6c1);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,440px);animation:rise_ .45s cubic-bezier(.2,.8,.2,1)}@keyframes rise_{from{transform:translateY(26px);opacity:0}}
+#i_pic{position:relative;min-height:0;min-width:0}#i_pic canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:0}#i_pic canvas:active{cursor:grabbing}
+#i_back{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);min-height:42px;padding:0 16px;border:0;background:rgba(255,255,255,.72);color:#23150d;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}#i_back:hover{background:#fff}
+#i_text{align-self:center;padding:70px clamp(20px,4vw,60px) 110px 0;box-sizing:border-box}#i_name{margin:0 0 8px;font:400 clamp(34px,3.6vw,54px)/1 "Bagel Fat One","Hanken Grotesk",sans-serif;color:#4a2410;outline:0;letter-spacing:-.01em}#i_line{margin:0 0 24px;font-size:18px;line-height:1.45;max-width:34ch;text-wrap:pretty}
+#oven label{display:flex;justify-content:space-between;gap:12px;font-size:16px}#i_done{font-weight:700}
+#bake{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:2px 0 0;background:none;cursor:pointer;touch-action:pan-y}
+#bake::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#efe7d5,#dfca9f 22%,#bf8745 50%,#743c18 76%,#1f1410);box-shadow:inset 0 0 0 1px rgba(35,21,13,.22)}#bake::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#efe7d5,#dfca9f 22%,#bf8745 50%,#743c18 76%,#1f1410)}
+#bake::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;margin-top:-14px;border-radius:50%;background:linear-gradient(90deg,transparent 46%,#fff 46% 54%,transparent 54%) 50% 4px/100% 13px no-repeat,radial-gradient(circle at 38% 30%,#4a4644,#1a1716 62%);box-shadow:0 3px 8px rgba(35,21,13,.45),inset 0 0 0 2px #6d6865}#bake::-moz-range-thumb{width:42px;height:42px;border:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,#4a4644,#1a1716 62%);box-shadow:0 3px 8px rgba(35,21,13,.45)}
+.marks{display:flex;justify-content:space-between;font-size:14px;color:#6b5645}.marks i{font-style:normal}
+#sizes{border:0;margin:22px 0 20px;padding:0;display:flex;flex-wrap:wrap;gap:8px}#sizes legend{padding:0 0 7px;font-size:16px}#sizes label{position:relative}#sizes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}#sizes span{display:grid;place-items:center;min-width:48px;height:44px;padding:0 10px;box-sizing:border-box;border:1.5px solid rgba(35,21,13,.35);font-weight:600;font-size:16px}#sizes input:checked+span{background:#23150d;color:#f4ecdc;border-color:#23150d}#sizes input:focus-visible+span{outline:2px solid #23150d;outline-offset:3px}
+#i_add,#b_send{width:100%;min-height:54px;border:0;background:#4a2410;color:#f7eedd;font-weight:650;font-size:18px;cursor:pointer}#i_add:hover,#b_send:hover{background:#6a3517}#i_near{display:flex;justify-content:space-between;margin-top:8px}#i_near button{min-height:44px;padding:0;border:0;background:none;color:#23150d;font-weight:560;font-size:16px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#i_shut{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 14px);min-height:44px;padding:0 18px;border:0;background:#23150d;color:#f4ecdc;font-weight:600;font-size:16px;cursor:pointer}
+#bagbox{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-sizing:border-box;padding:24px;border:0;background:#f6f0e4;color:#23150d;font:400 16px/1.45 "Hanken Grotesk",sans-serif;overflow:auto}#bagbox::backdrop{background:rgba(35,21,13,.55)}#b_h{margin:0 0 8px;font:400 32px/1 "Bagel Fat One",sans-serif;color:#4a2410}#b_list{list-style:none;margin:0 0 12px;padding:0}#b_list li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(35,21,13,.18)}#b_list img{width:72px;height:84px;object-fit:contain;display:block}#b_list b{display:block;font-weight:650}#b_list button{min-height:44px;border:0;background:none;color:inherit;font-weight:560;font-size:15px;text-decoration:underline;cursor:pointer}#b_note{margin:0 0 14px}#b_shut{width:100%;min-height:46px;margin-top:6px;border:0;background:none;color:inherit;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+/* the concert */
+#show_{background:#080a14}#s_pic{position:absolute;background-size:100% 100%}#s_pic::before,#s_pic::after{content:"";position:absolute;left:0;right:0;height:100vh}#s_pic::before{bottom:calc(100% - 1px);background:#04050a}#s_pic::after{top:calc(100% - 1px);background:linear-gradient(#2c3a60,#141b33)}
+#show_>canvas{pointer-events:none;z-index:2}#s_tap{position:absolute;inset:0;z-index:1;cursor:pointer}#s_screen{position:absolute;z-index:3;background:#0b0c12;box-shadow:0 0 90px 10px rgba(130,150,255,.20)}#s_screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#s_does{position:absolute;z-index:5;right:max(18px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 14px);display:flex;gap:8px}
+#s_list{position:absolute;z-index:6;right:max(18px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 68px);width:min(320px,calc(100vw - 36px));max-height:calc(100dvh - 190px);overflow:auto;box-sizing:border-box;padding:15px 16px 10px;background:var(--paper) url(paper.webp);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.6)}#s_list h2{margin:0;font:700 21px/1.2 var(--type)}#s_list p{margin:2px 0 8px;font-size:15px}#s_list ol{list-style:none;margin:0;padding:0}
+#s_list li button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;min-height:42px;align-items:center;padding:8px 0 4px;border:0;border-top:1px dashed rgba(29,21,16,.34);background:none;color:inherit;text-align:left;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}#s_list li i{font-style:normal;font-weight:400;color:#54402f}#s_list li small{font:400 14px/1.2 var(--type);color:#54402f;display:block}#s_list [aria-current=true]{color:#a8261a}#s_list .who{padding-top:8px;border-top:1px dashed rgba(29,21,16,.34);margin-bottom:4px}#s_list :focus-visible{outline:3px solid #8f1a0c}
+@media(max-width:899px){
+  #c3::after{background:radial-gradient(ellipse 120% 46% at 50% 30%,transparent 55%,rgba(8,10,22,.94) 100%)}
+  #where{left:0;right:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(440px,calc(100% - 12px));margin:auto;padding:12px 15px 10px}#where h2{font-size:21px;margin-bottom:3px}.stop_{min-height:50px;padding:6px 0 3px}.stop_ b{font-size:17px}.stop_ span span{font-size:14px}#far_{padding:7px 0 8px;font-size:14px}#drive_{min-height:48px;font-size:18px}#skip2_{padding:9px 0 0}
+  #turn_{top:calc(env(safe-area-inset-top) + 66px);max-width:calc(100vw - 150px);left:12px;transform:none;font-size:16px;text-align:left}#mini{left:auto;right:12px;top:calc(env(safe-area-inset-top) + 66px);bottom:auto;width:112px;height:112px}#does{right:12px;top:calc(env(safe-area-inset-top) + 12px);gap:6px}#does>*{padding:13px 10px 9px;font-size:15px}
+  #helm{bottom:calc(env(safe-area-inset-bottom) + 84px)}#tip_{bottom:calc(env(safe-area-inset-bottom) + 226px);font-size:16px}
+  #racks{left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 74px);max-width:none;flex-wrap:nowrap;gap:0;overflow-x:auto;padding:0 8px;background:rgba(246,240,228,.92);scrollbar-width:none}#racks button{flex:none;min-height:48px;padding:0 11px;font-size:16px}#bag_{right:12px;top:calc(env(safe-area-inset-top) + 12px)}
+  #item{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#i_text{align-self:end;padding:0 20px calc(env(safe-area-inset-bottom) + 82px)}#i_name{font-size:31px;margin-bottom:4px}#i_line{font-size:16px;margin-bottom:9px;max-width:none}#bake{height:42px}#sizes{margin:8px 0 10px;gap:6px}#sizes legend{float:left;padding:11px 8px 0 0}#sizes span{min-width:42px;height:42px;padding:0 6px}#i_add{min-height:50px}#i_near{margin-top:0}#i_near button{min-height:42px}#i_back{bottom:8px}#i_shut{right:12px;top:calc(env(safe-area-inset-top) + 12px)}
+  #s_does{left:0;right:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 78px);justify-content:center;gap:6px}#s_does button{padding:13px 11px 9px;font-size:15px}#s_list{right:0;left:0;margin:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 130px);max-height:46dvh}
+}
+@media(max-height:480px) and (min-aspect-ratio:4/5){#i_line,.marks{display:none}#i_text{padding-top:52px!important}#where{top:calc(env(safe-area-inset-top) + 8px);left:122px;bottom:auto;margin:0;width:280px;padding:8px 13px 7px}#where h2{display:none}.stop_{min-height:40px;border-top:0;padding:3px 0 0}.stop_ span span,#far_{display:none}#drive_{min-height:42px;margin-top:4px}#skip2_{padding:7px 0 0}#mini{width:96px;height:96px;left:12px;right:auto;top:auto;bottom:12px}#helm{width:96px;height:96px;margin-left:-48px;bottom:12px}#tip_{bottom:116px}#turn_{left:50%;top:12px;transform:translateX(-50%);max-width:260px}#item{grid-template-columns:1fr 330px;grid-template-rows:1fr}#i_text{align-self:start;padding:58px 16px 74px 0;overflow:auto;max-height:100dvh}#s_does{left:auto;right:12px;top:12px;bottom:auto}#s_list{top:62px;bottom:auto;left:auto;right:12px;max-height:calc(100dvh - 130px)}#racks{right:auto;left:12px;bottom:12px;max-width:calc(100vw - 340px);background:rgba(246,240,228,.92)}}
+@media(max-width:899px){[data-pin=tapestry] b{margin-left:-34px}}
+@media(max-aspect-ratio:3/4){#ride span{left:84%;top:46%}}
+@media(prefers-reduced-motion:reduce){#ride::after,#item{animation:none}}
+</style>
+<section id="city" hidden aria-label="The city">
+  <div id="c3"><canvas aria-hidden="true"></canvas>
+    <div id="pins"><i data-pin="me"></i><button data-pin="cafe" type="button"><b>Off the Record</b></button><button data-pin="half-baked" type="button"><b>Half Baked</b></button><button data-pin="tapestry" type="button"><b>Tapestry Grounds</b></button></div>
+    <form id="where"><h2 tabindex="-1">Where to?</h2><div id="stops"></div><p id="far_"></p><button id="drive_" type="submit">Drive there</button><a id="skip2_" href="#half-baked">Skip the drive</a></form>
+    <div id="dash"><p id="turn_" aria-live="polite"></p><canvas id="mini" width="300" height="300" aria-hidden="true"></canvas>
+      <div id="does"><button id="view_" type="button" aria-pressed="false">Sit inside</button><button id="map_" type="button">Map</button><a id="there_" href="#half-baked">Skip</a></div>
+      <button id="helm" type="button" aria-label="Steering wheel. Drag it to drive yourself."><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#17120f" stroke-width="12"/><circle cx="60" cy="60" r="55.4" fill="none" stroke="rgba(255,236,205,.28)" stroke-width="1.2"/><path d="M14 60h92M60 60v46" stroke="#b9bcc2" stroke-width="5.5"/><circle cx="60" cy="60" r="15" fill="#e6d8ba" stroke="#8c7a58" stroke-width="1.5"/></svg></button>
+      <p id="tip_"></p></div>
+  </div>
+  <div id="shop_" hidden>
+    <div id="floor"><div id="hall"><img alt="Inside Half Baked: a pale stone shop with hoodies going from raw dough to burnt toast on black rails, beanies on the racks of a brick oven, and two folded shirts popping out of a toaster." data-src="city/shop.webp"><div id="tagged"></div></div></div>
+    <button id="bag_" type="button">Bag (0)</button>
+    <nav id="racks" aria-label="Everything in the shop"></nav>
+    <div id="item" hidden role="dialog" aria-modal="true" aria-labelledby="i_name"><div id="i_pic"><canvas aria-label="The garment, turning. Drag to spin it."></canvas><button id="i_back" type="button">See the back</button></div>
+      <div id="i_text"><h2 id="i_name" tabindex="-1"></h2><p id="i_line"></p><div id="oven"><label for="bake"><span>How long in the oven?</span><output id="i_done" for="bake"></output></label><input id="bake" type="range" min="0" max="100" step="1"><div class="marks" aria-hidden="true"><i>raw</i><i>half</i><i>burnt</i></div></div><fieldset id="sizes"><legend>Size</legend></fieldset><button id="i_add" type="button">Add to bag</button><div id="i_near"><button id="i_prev" type="button">Previous</button><button id="i_next" type="button">Next</button></div></div>
+      <button id="i_shut" type="button" aria-label="Close and go back to the shop">Close</button></div>
+    <dialog id="bagbox" aria-labelledby="b_h"><h2 id="b_h">Your bag</h2><ul id="b_list"></ul><p id="b_note"></p><button id="b_send" type="button">Copy my order and open Instagram</button><form method="dialog"><button id="b_shut">Keep looking</button></form></dialog>
+  </div>
+  <div id="show_" hidden>
+    <div id="s_pic" aria-hidden="true"></div><canvas aria-hidden="true"></canvas><div id="s_tap"></div><div id="s_screen"></div>
+    <div id="s_does"><button id="s_list_" type="button" aria-expanded="false">Setlist</button><button id="s_hands" type="button">Hands up</button><button id="s_phones" type="button" aria-pressed="false">Phone lights</button></div>
+    <div id="s_list" hidden><h2>Live at TAPESTRY</h2><p>Toronto, June 19, 2025</p><ol></ol><p class="who">Shobhit on drums, Matt on lead guitar, Donny on bass.</p></div>
+  </div>
+</section>
+<div id="veil" aria-live="polite"><p></p></div>
 <div id="street" role="region" aria-label="The café, from the street">
   <div id="view">
     <div id="look">
@@ -427,13 +538,14 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
         <img id="front" src="front.webp" alt="">
         <button id="sign" type="button"><span class="halo"></span><span class="pulse"></span><img class="disc" src="record.webp" alt=""><img src="shine.webp" alt=""><span class="ring"></span></button>
         <div id="notes" aria-hidden="true"><i>♪</i><i style="animation-delay:-1.5s;margin-left:-2cqw">♫</i><i style="animation-delay:-3s;margin-left:1.4cqw">♪</i></div>
+        <a id="ride" href="#map" aria-label="Get in the car and drive into the city"><img src="ride.webp" alt=""><i class="hit"></i><span>Take the car</span></a>
         <button id="say" type="button" hidden><span></span><i></i></button>
       </div>
     </div>
     <canvas id="snow" aria-hidden="true"></canvas>
   </div>
   <header id="guide"><h1>Every piece I write turns on a light.</h1><nav class="list" aria-label="Read"><a href="#more">MORE.</a><a href="#first-line">The First Line</a><a href="#stay-bored">Stay Bored</a></nav></header>
-  <div id="how"><h2>How this works</h2><ul><li><b>Tap a lit window</b> to read my writing.</li><li><b>Tap a person</b> to hear a line of mine.</li><li><b>Tap the record</b> for music on or off.</li><li><b>Tap the red door</b> for all my songs.</li><li><b>Press Menu</b> for everything else.</li></ul></div>
+  <div id="how"><h2>How this works</h2><ul><li><b>Tap a lit window</b> to read my writing.</li><li><b>Tap a person</b> to hear a line of mine.</li><li><b>Tap the record</b> for music on or off.</li><li><b>Tap the red door</b> for all my songs.</li><li><b>Take the car</b> to my shop and my concert.</li><li><b>Press Menu</b> for everything else.</li></ul></div>
 </div>
 
 <style>
@@ -1911,10 +2023,78 @@ function beatRoom(t){rf=requestAnimationFrame(beatRoom);const dt=Math.min(.05,(t
 function runRoom(on){cancelAnimationFrame(rf);rf=0;if(on&&!calm.matches&&!document.hidden&&(ROOMS[room.dataset.room].flat||/bed|train|neon|music|jukebox/.test(room.dataset.room)))rf=requestAnimationFrame(beatRoom)}
 addEventListener('visibilitychange',()=>{run(here_.k==='cafe');runRoom(!!open)});
 
+/* ---------- the city: a map, a car, a shop and a concert. Nothing of it is loaded until somebody goes there ---------- */
+const WORLD=(()=>{
+  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?036dd2',WEAR='city/wear.js?41cf09',STAGE='city/stage.js?df7260',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
+  const STOPS=[['cafe','Off the Record','The café and my writing'],['half-baked','Half Baked','My clothes, fresh from the oven'],['tapestry','Tapestry Grounds','My full live set, with a crowd']],NAME=Object.fromEntries(STOPS.map(s=>[s[0],s[1]])),TITLE={map:'City map',drive:'On the road','half-baked':'Half Baked',tapestry:'Live at TAPESTRY'},DOT={cafe:'#ff3a2a','half-baked':'#e9a24a',tapestry:'#7f9bff'};
+  let C=null,making=null,broken=false,to='half-baked',last='cafe',was=false;const link_=id=>id==='cafe'?'#':'#'+id;
+  const veil=(on,text='',light)=>{veil_.classList.toggle('light',!!light);veil_.firstElementChild.textContent=text;veil_.classList.toggle('on',on)};
+  /* ---- the 3D city ---- */
+  const helm=$('helm'),need=()=>making??=import('./'+CITY).then(m=>m.city($('c3'),{base:'city/',calm:calm.matches,now:()=>({title:lent_?lent_.name:TRACKS[cur]?.title,playing:!song.paused}),arrive,news,tick:s=>{if(!helm.held)helm.firstElementChild.style.transform=`rotate(${(s*96).toFixed(1)}deg)`}})).then(c=>{C=c;C.at(last);return c}).catch(e=>{console.warn('the city did not open',e);making=null;broken=true;return null});
+  function news(n){$('turn_').textContent=n.word}
+  let gone=0;function arrive(id){clearTimeout(gone);$('turn_').textContent=NAME[id];gone=setTimeout(()=>{if(here_.k==='city'&&here_.id==='drive')location.hash=link_(id).slice(1)},calm.matches?0:650)}
+  /* ---- the map ---- */
+  $('stops').append(...STOPS.map(([id,n,l])=>{const b=el('button',{type:'button',className:'stop_'},el('span',{},el('b',{textContent:n}),el('span',{textContent:l})));b.dataset.stop=id;b.addEventListener('click',()=>choose_(id));return b}));for(const p of city.querySelectorAll('button[data-pin]')){p.style.setProperty('--c',DOT[p.dataset.pin]);p.addEventListener('click',()=>choose_(p.dataset.pin))}
+  function choose_(id){if(id===last)id=to!==last?to:last==='half-baked'?'tapestry':'half-baked';to=id;for(const b of $('stops').children){const s=b.dataset.stop;b.setAttribute('aria-pressed',s===id);b.disabled=s===last;b.querySelector('span span').textContent=s===last?'You are here':STOPS.find(q=>q[0]===s)[2]}for(const p of city.querySelectorAll('button[data-pin]'))p.classList.toggle('to',p.dataset.pin===id);$('skip2_').href=$('there_').href=link_(id);C?.aim(id);const m=C?.state.meters;$('far_').textContent=broken?'The drive needs a newer browser. You can still go straight there.':m?`${Math.round(m/10)*10} m by car, about ${Math.max(10,Math.round(m/10.5/5)*5)} seconds.`:'';$('drive_').hidden=broken;$('skip2_').textContent=broken?'Go to '+NAME[id]:'Skip the drive'}
+  $('where').addEventListener('submit',e=>{e.preventDefault();location.hash='drive'});
+  /* ---- driving ---- */
+  {let a0=0,s0=0;const ang=e=>{const r=helm.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};helm.addEventListener('pointerdown',e=>{helm.held=true;a0=ang(e);s0=0;helm.setPointerCapture(e.pointerId);C?.steer(0);e.preventDefault()});helm.addEventListener('pointermove',e=>{if(!helm.held)return;const a=ang(e);s0+=Math.atan2(Math.sin(a-a0),Math.cos(a-a0));a0=a;s0=Math.max(-1.7,Math.min(1.7,s0));C?.steer(s0/1.5>1?1:s0/1.5<-1?-1:s0/1.5);helm.firstElementChild.style.transform=`rotate(${s0*57.3}deg)`});for(const n of['pointerup','pointercancel'])helm.addEventListener(n,()=>{helm.held=false;C?.steer(null)})}
+  $('view_').addEventListener('click',()=>{const v=C?.view();$('view_').setAttribute('aria-pressed',!!v);$('view_').textContent=v?'Step outside':'Sit inside';city.classList.toggle('in_',!!v)});$('map_').addEventListener('click',()=>location.hash='map');
+  let tipT=0;const tip=()=>{const t=$('tip_');t.textContent=touch?'It drives itself. Turn the wheel to take over.':'It drives itself. Use the arrow keys to take over.';t.style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>t.style.opacity=0,8500)};
+  /* ---- Half Baked ---- */
+  const ITEMS=[{id:'hoodie',name:'The Half Hoodie',shape:'hoodie',print:'print-hoodie.webp',bake:46,line:'One side raw, one side done. Heavy fleece, a roomy hood and a pocket for cold hands.'},{id:'crew',name:'The Crust Crew',shape:'crew',print:'print-crew.webp',bake:52,line:'Soft in the middle and darker at the edges, like a good loaf.'},{id:'tee',name:'The Raw Tee',shape:'tee',print:'print-tee.webp',bake:5,line:'A heavy tee in plain dough, with the smallest logo I could get away with.'},{id:'set',name:'The Setlist Tee',shape:'tee',print:'print-set.webp',black:true,bake:100,back:true,turn:Math.PI-.3,line:'Every song from the night at TAPESTRY, on the back of a black tee.'},{id:'beanie',name:'The Bun Beanie',shape:'beanie',print:'print-patch.webp',bake:48,one:true,line:'Ribbed, rolled and brown on top.'},{id:'tote',name:'The Dough Bag',shape:'tote',print:'print-tote.webp',bake:14,one:true,line:'Holds records, books and one loaf.'}];
+  const SPOTS=[['hoodie',.0531,.4752,.0986,.5855],['hoodie',.1138,.4752,.1593,.5855],['hoodie',.1745,.4752,.22,.5855],['hoodie',.2352,.4752,.2807,.5855],['hoodie',.2959,.4752,.3414,.5855],['crew',.6579,.4752,.7034,.5855],['crew',.7186,.4752,.7641,.5855],['tee',.7793,.4752,.8248,.5855],['tee',.84,.4752,.8855,.5855],['set',.9007,.4752,.9462,.5855],['tote',.3624,.4908,.3919,.5863],['tote',.6081,.4908,.6376,.5863],['beanie',.4340,.4400,.5660,.5700],['tee',.4573,.5760,.5427,.7000]],LV={hoodie:[10,30,50,70,90],crew:[36,62],tee:[4,45,48],tote:[12,46]};
+  const word=b=>b<8?'Raw':b<25?'Barely warm':b<42?'Getting there':b<59?'Half baked':b<76?'Toasted':b<93?'Well done':'Burnt',it=id=>ITEMS.find(i=>i.id===id);let W=null,wearing=null,now_=null,size_='M',from_=null,bag=[];try{bag=JSON.parse(localStorage.getItem('hb.bag'))||[]}catch(e){}
+  const keep=()=>{try{localStorage.setItem('hb.bag',JSON.stringify(bag))}catch(e){}$('bag_').textContent=`Bag (${bag.length})`};
+  $('racks').append(...ITEMS.map(i=>{const b=el('button',{type:'button',textContent:i.name.replace('The ','')});b.addEventListener('click',()=>pick_(i.id));return b}));{const n={};$('tagged').append(...SPOTS.map(([id,x0,y0,x1,y1])=>{const k=n[id]=(n[id]??-1)+1,i=it(id),b=el('button',{type:'button',className:'tag_'},el('b',{textContent:i.name.replace('The ','')}));b.setAttribute('aria-label',i.name);if(k)b.tabIndex=-1;b.style.cssText=`left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%`;b.addEventListener('click',()=>pick_(id,LV[id]?.[k]));return b}))}
+  $('sizes').append(...['S','M','L','XL','XXL'].map(s=>{const r=el('input',{type:'radio',name:'size',value:s,checked:s==='M'});r.addEventListener('change',()=>size_=s);return el('label',{},r,el('span',{textContent:s}))}));
+  const closet=()=>wearing??=import('./'+WEAR).then(m=>m.wear($('i_pic'),{base:'city/',calm:calm.matches})).then(w=>W=w).catch(e=>{console.warn('the clothes did not load',e);wearing=null;return null});
+  const doneness=()=>{const b=+$('bake').value;$('i_done').textContent=word(b);W?.level(b/100)};$('bake').addEventListener('input',()=>{now_.b=+$('bake').value;doneness()});
+  async function pick_(id,lv){const i=it(id);if($('item').hidden)from_=document.activeElement;now_={id,b:lv??i.bake};$('item').hidden=false;$('i_name').textContent=i.name;$('i_line').textContent=i.line;$('oven').hidden=!!i.black;$('sizes').hidden=!!i.one;$('bake').value=now_.b;$('i_done').textContent=word(now_.b);$('i_add').textContent='Add to bag';$('i_back').hidden=id==='beanie'||id==='tote'||id==='crew';$('i_back').textContent=i.back?'See the front':'See the back';$('i_back').flip=!!i.back;$('i_name').focus({preventScroll:true});const w=await closet();if(w&&now_?.id===id)w.show(i,now_.b/100)}
+  const shut=()=>{$('item').hidden=true;W?.stop();now_=null;from_?.focus?.({preventScroll:true})};$('i_shut').addEventListener('click',shut);$('i_back').addEventListener('click',()=>{const b=$('i_back');b.flip=!b.flip;b.textContent=b.flip?'See the front':'See the back';W?.turn(b.flip?Math.PI-.25:.25)});
+  const step=d=>pick_(ITEMS[(ITEMS.findIndex(i=>i.id===now_.id)+d+ITEMS.length)%ITEMS.length].id);$('i_prev').addEventListener('click',()=>step(-1));$('i_next').addEventListener('click',()=>step(1));
+  $('i_add').addEventListener('click',()=>{const i=it(now_.id);bag.push({id:i.id,b:i.black?null:now_.b,s:i.one?null:size_});keep();$('i_add').textContent='In your bag';clearTimeout(pick_.t);pick_.t=setTimeout(()=>$('i_add').textContent='Add another',1500)});
+  const say_=x=>[x.b===null?'black':word(x.b).toLowerCase(),x.s&&'size '+x.s].filter(Boolean).join(', ');
+  async function bagList(){const L=$('b_list');L.replaceChildren(...bag.map((x,n)=>{const i=it(x.id),im=el('img',{alt:''}),r=el('button',{type:'button',textContent:'Remove'});r.setAttribute('aria-label','Remove '+i.name);r.addEventListener('click',()=>{bag.splice(n,1);keep();bagList()});const t=say_(x);const q=el('li',{},im,el('span',{},el('b',{textContent:i.name}),t[0].toUpperCase()+t.slice(1)),r);q.im=im;return q}));$('b_send').hidden=!bag.length;$('b_note').textContent=bag.length?'This is the first batch and prices aren’t set yet. Send me your bag on Instagram and I’ll reply with the details. Nothing is paid here.':'Nothing in here yet. Tap anything in the shop to try it.';const w=bag.length&&$('item').hidden&&await closet();if(w)for(const q of[...L.children]){const x=bag[[...L.children].indexOf(q)];if(x)try{q.im.src=await w.photo({...it(x.id)},x.b===null?1:x.b/100)}catch(e){}}}
+  $('bag_').addEventListener('click',()=>{keep();bagList();$('bagbox').showModal()});$('b_send').addEventListener('click',async()=>{const t='Hi! I’d like to order from Half Baked:\n'+bag.map(x=>`• ${it(x.id).name}, ${say_(x)}`).join('\n');try{await navigator.clipboard.writeText(t);$('b_note').textContent='Copied. Paste it into a message to me on Instagram.'}catch(e){$('b_note').textContent=t}window.open('https://www.instagram.com/arayanshthapar/','_blank','noopener')});keep();
+  /* ---- the concert ---- */
+  const SET=[[0,'Sunsets'],[198,'Sandpaper'],[309,'Somewhere With You','cover'],[442,'Dancing in the Dark','Bruce Springsteen cover'],[570,'Time'],[708,'Californication','Red Hot Chili Peppers cover'],[831,'Heart-Shaped Box','Nirvana cover'],[955,'Whitehorse'],[1140,'Ain’t No Sunshine','Bill Withers cover'],[1301,'Emotions'],[1495,'Message in a Bottle','The Police cover'],[1713,'P.M.'],[1920,'Spirits']],mm=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  let G=null,staging=null,tube=null,live=false,ask=0;const tell_=(func,args=[])=>tube?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),'*');
+  $('s_list').querySelector('ol').append(...SET.map(([t,n,c])=>{const b=el('button',{type:'button'},el('span',{},n,...c?[el('small',{textContent:c})]:[]),el('i',{textContent:mm(t)}));b.addEventListener('click',()=>{tell_('seekTo',[t,true]);tell_('playVideo');if(innerWidth<900)list_(false)});return el('li',{},b)}));const list_=on=>{$('s_list').hidden=!on;$('s_list_').setAttribute('aria-expanded',on);if(here_.id==='tapestry')lay()};$('s_list_').addEventListener('click',()=>list_($('s_list').hidden));
+  function lay(){const w=innerWidth,h=$('show_').clientHeight||innerHeight,tall=w/h<.9,top=tall?66:h<480?10:66;let sw=Math.min(w*(tall?1:.94),h*(tall?.5:h<480?.60:.55)*16/9),P=Math.max(sw/.4,w);sw=P*.4;const sh=sw*9/16,off=!$('s_list').hidden&&w>=900?Math.min((P-w)/2,Math.max(0,(w+sw)/2-w+346)):0,m=w/2-off,x=m-P/2,y=top-.205*P*.75,s=$('s_pic').style,q=$('s_screen').style;Object.assign(s,{left:x+'px',top:y+'px',width:P+'px',height:P*.75+'px'});Object.assign(q,{left:m-sw/2+'px',top:top+'px',width:sw+'px',height:sh+'px'});G?.place(x,y,P,[m-sw/2,top,m+sw/2,top+sh])}
+  addEventListener('resize',()=>{if(here_.id==='tapestry')lay()});
+  addEventListener('message',e=>{if(!tube||e.source!==tube.contentWindow||!/youtube/.test(e.origin))return;let d;try{d=JSON.parse(e.data)}catch(x){return}clearInterval(ask);const i=d.info;if(!i)return;if(typeof i.currentTime==='number'){G?.time(i.currentTime);const k=SET.findLastIndex?SET.findLastIndex(s=>i.currentTime>=s[0]-.5):0;[...$('s_list').querySelectorAll('li button')].forEach((b,n)=>b.setAttribute('aria-current',n===k&&live))}if(typeof i.playerState==='number'){const p=i.playerState===1;if(p&&!live&&!song.paused)song.pause();if(p!==live||i.playerState===1){live=p||i.playerState===3&&live;G?.play(live);if(live){lent_={name:'Live at TAPESTRY',app:'YouTube'};paint()}}}});
+  song.addEventListener('playing',()=>{if(live){tell_('pauseVideo');live=false;G?.play(false)}if(here_.id==='tapestry'&&lent_){lent_=null;paint()}});
+  $('s_tap').addEventListener('click',e=>G?.cheer(e.clientX));$('s_hands').addEventListener('click',()=>G?.cheer());$('s_phones').addEventListener('click',()=>{const on=$('s_phones').getAttribute('aria-pressed')!=='true';$('s_phones').setAttribute('aria-pressed',on);G?.phones(on)});
+  async function doors(){ // the picture of the stage first, then the video, then the crowd
+    $('s_pic').style.backgroundImage='url(city/stage.webp)';lay();const i=new Image();i.src='city/stage.webp';await Promise.race([i.decode().catch(()=>{}),wait(2500)]);tube=el('iframe',{title:'The full live set at TAPESTRY, on YouTube',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',referrerPolicy:'strict-origin-when-cross-origin'});tube.addEventListener('load',()=>{let n=0;clearInterval(ask);ask=setInterval(()=>{if(++n>40||!tube)return clearInterval(ask);tube.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}','*')},400)});tube.src='https://www.youtube-nocookie.com/embed/krHh1SiHqa0?autoplay=1&enablejsapi=1&playsinline=1&rel=0&origin='+encodeURIComponent(location.origin);$('s_screen').replaceChildren(tube);
+    staging??=import('./'+STAGE).then(m=>m.stage($('show_'),{base:'city/',calm:calm.matches})).then(g=>G=g).catch(e=>{console.warn('the crowd stayed home',e);staging=null});staging.then(()=>{if(here_.id==='tapestry'&&G){lay();G.start()}})}
+  /* ---- going from one place to another ---- */
+  function leave(id){if(id==='map'||id==='drive'){clearTimeout(gone);C?.stop()}if(id==='half-baked'){if(!$('item').hidden)shut();if($('bagbox').open)$('bagbox').close();$('shop_').hidden=true}if(id==='tapestry'){clearInterval(ask);G?.stop();$('s_screen').replaceChildren();tube=null;live=false;list_(false);$('show_').hidden=true;if(lent_){lent_=null;paint()}if(was&&song.paused)start();was=false}}
+  async function enter(id,from){
+    city.dataset.place=id;document.title=TITLE[id]+' | Off the Record';$('c3').style.visibility=id==='map'||id==='drive'?'':'hidden';
+    if(id==='map'||id==='drive'){if(!C&&!broken)veil(true,'Warming up the car.');await need();if(broken&&id==='drive'){location.replace('#map');return}
+      if(id==='map'){$('stops').querySelector('b');C?.map(last);choose_(to===last?(last==='half-baked'?'tapestry':'half-baked'):to);$('where').querySelector('h2').focus({preventScroll:true})}else{if(to===last)to=last==='half-baked'?'tapestry':'half-baked';$('there_').href=link_(to);C.drive(last,to);tip()}}
+    if(id==='half-baked'){last=id;C?.at(id);const im=$('hall').firstElementChild;if(!im.src)im.src=im.dataset.src;$('shop_').hidden=false;const f=$('floor');f.scrollLeft=(f.scrollWidth-f.clientWidth)/2;await Promise.race([im.decode().catch(()=>{}),wait(4000)]);setTimeout(closet,900)}
+    if(id==='tapestry'){last=id;C?.at(id);was=!song.paused;if(was)song.pause();$('show_').hidden=false;await doors()}
+  }
+  async function go_(from,to_,inner){
+    const id=to_.id,soft=from.k==='city'&&/map|drive/.test(from.id)&&/map|drive/.test(id);
+    if(to_.k==='city'){
+      if(from.k!=='city'){if(from.k==='cafe'&&!calm.matches){street.classList.add('zoomed');world.style.transition='transform .75s cubic-bezier(.5,0,.75,.4)';world.style.transform=push($('ride'),id==='map'?2.4:1.6);await wait(300)}veil(true,/map|drive/.test(id)&&!C?'Warming up the car.':'',id==='half-baked');await wait(380);if(from.k!=='cafe')await inner(from,CAFE);
+        body.dataset.at='city';run(false);world.style.transition='none';world.style.transform='';clearTimeout(travel.t);street.classList.add('gone');street.classList.remove('zoomed');street.inert=true;body.classList.add('awake');back.classList.remove('off_');back.inert=false;plate_(false);song.at('home');hush();last='cafe';C?.at('cafe');city.hidden=false}
+      else if(!soft){veil(true,'',id==='half-baked');await wait(380);leave(from.id)}
+      open=null;await enter(id,from);fill_plate();plate_(false);if(!soft||veil_.classList.contains('on')){await wait(60);veil(false)}
+    }else{veil(true);await wait(380);leave(from.id);C?.stop();city.hidden=true;last='cafe';C?.at('cafe');body.dataset.at='cafe';document.title='Off the Record';street.classList.remove('gone','zoomed');street.inert=false;moveIn();run(true);song.at('cafe');back.classList.add('off_');back.inert=true;fill_plate();plate_(false);if(to_.k!=='cafe')await inner(CAFE,to_);await wait(80);veil(false)}
+  }
+  const key=e=>{if(e.key==='Escape'){if($('bagbox').open)return true;if(!$('item').hidden){shut();return true}if(!$('s_list').hidden){list_(false);return true}}return/^Arrow/.test(e.key)};
+  const ride=$('ride');for(const n of['pointerenter','focusin'])ride.addEventListener(n,()=>{if(!navigator.connection?.saveData)import('./'+CITY).catch(()=>{})},{once:true});
+  return{go:go_,key,get c(){return C},get w(){return W},get g(){return G},pick:pick_};
+})();
 /* ---------- getting around. Every place has its own address, one brass plate goes everywhere, and there is one way back ---------- */
 // 'home' is only the dark street with the switch, and the building right after it. The café is the main page: it is where people land, and where every way back leads
 let open=null,here_={k:'home',id:''},going_=false,shut_up=false,trail=null;const wait=ms=>new Promise(r=>setTimeout(r,calm.matches?0:ms)),hub=$('hub'),back=$('back'),menu_=$('menu_'),bells=$('bells'),drawer=$('drawer');
-const place_at=(h=location.hash)=>{let id='';try{id=decodeURIComponent(h.slice(1))}catch(e){}const p=pieces.find(a=>a.dataset.id===id);return p?{k:'room',id,p}:/^(show|write)$/.test(id)?{k:id,id}:{k:'cafe',id:''}},same_=(a,b)=>a.k===b.k&&a.id===b.id,name_=p=>p.dataset.id==='music'?'Music room':p.dataset.id==='jukebox'?'Jukebox':p.dataset.title;
+const place_at=(h=location.hash)=>{let id='';try{id=decodeURIComponent(h.slice(1))}catch(e){}const p=pieces.find(a=>a.dataset.id===id);return p?{k:'room',id,p}:/^(show|write)$/.test(id)?{k:id,id}:/^(map|drive|half-baked|tapestry)$/.test(id)?{k:'city',id}:{k:'cafe',id:''}},same_=(a,b)=>a.k===b.k&&a.id===b.id,name_=p=>p.dataset.id==='music'?'Music room':p.dataset.id==='jukebox'?'Jukebox':p.dataset.title;
 function push(a,scale){ // the camera moves in on one window, or on the front door
   const x=a.offsetLeft+a.offsetWidth/2,y=a.offsetTop+a.offsetHeight/2;world.style.transformOrigin=`${x}px ${y}px`;
   const dx=look.scrollLeft+look.clientWidth/2-x,dy=look.clientHeight/2-y-world.offsetTop;
@@ -1926,7 +2106,7 @@ function fill_plate(){
   if(TOWER.gift&&here_.k!=='write')row('Write one back','','#write',true);if(!home)row('The café','','#',true);
   for(const p of few?all.slice(0,4):all)row(p.dataset.title,s[p.dataset.id]?'finished':([...p.querySelectorAll('.meta span')].map(x=>x.textContent).find(x=>/^\d+ min/.test(x))||'read'),'#'+p.dataset.id,true);
   if(few)row('Older pieces',all.length-4+' more',()=>{fill_plate.all=true;fill_plate();TOWER.room();TOWER.recam()},true);
-  row('Light show','','#show');row('Music room','','#music');row('Jukebox','','#jukebox');row(innerWidth<345||innerHeight<=480?'Write':'Write on it','','#write');const[a,b]=TOWER.done();if(a>=b&&b)row('Encore','a surprise',encore_,true,'gold_');
+  row('Light show','','#show');row('Music room','','#music');row('Jukebox','','#jukebox');row(innerWidth<345||innerHeight<=480?'Write':'Write on it','','#write');row('City map','','#map');row('Half Baked','','#half-baked');row('My live concert','with a crowd','#tapestry',true);const[a,b]=TOWER.done();if(a>=b&&b)row('Encore','a surprise',encore_,true,'gold_');
   bells.replaceChildren(...L);$('tease_').textContent=a>=b?'':a?`${a} of ${b} read. A surprise is waiting.`:'Read all of them for a surprise.';$('tease_').hidden=a>=b;
 }
 function plate_(on){ // open or closed. At home it stays open, unless you close it
@@ -1940,7 +2120,7 @@ const encore_=()=>{const go=()=>here_.k==='show'&&!going_?TOWER.encore():setTime
 /* one way back: out of a room to wherever you came in from, and from anywhere else to the building */
 function mark(){let s=history.state;if(!s||s.d===undefined){const l=trail||{d:-1,o:-1,h:-1},k=place_at().k,d=l.d+1;s={d,o:k==='room'?l.o:d,h:k==='cafe'?d:l.h};history.replaceState(s,'')}trail=s}
 function goBack(){ // the browser knows where we have been: go to the last place outside, never off the site. Two quick taps are still one way back
-  if(goBack.sent)return;const inside=here_.k==='room',N=self.navigation;let n=0;if(plate_.open&&here_.k!=='home')plate_(false);
+  if(goBack.sent)return;if(here_.k==='city'&&here_.id!=='map'){location.hash='map';return}const inside=here_.k==='room',N=self.navigation;let n=0;if(plate_.open&&here_.k!=='home')plate_(false);
   if(N?.entries){const E=N.entries(),i=N.currentEntry?.index??0;for(let j=i-1;j>=0;j--){let u;try{u=new URL(E[j].url)}catch(e){break}if(u.pathname!==location.pathname)break;const k=place_at(u.hash).k;if(k==='cafe'||inside&&k!=='room'){n=j-i;break}}}
   else{const s=history.state||{},to=inside?s.o:s.h;if(to>=0&&to<s.d)n=to-s.d}
   if(n<0){goBack.sent=setTimeout(()=>goBack.sent=0,900);history.go(n);return}history.replaceState({d:0,o:0,h:0},'',location.pathname+location.search);trail=history.state;route();
@@ -1956,6 +2136,7 @@ function enter_(p){ // gives back a promise: the picture of the room is here
 }
 const ripe=p=>{const i=new Image();i.src=ROOMS[p.dataset.room].pic+'.webp';return Promise.race([i.decode().catch(()=>{}),wait(1200)])}; // the picture of a room, unpacked before anybody goes in
 async function travel(from,to){
+  if(from.k==='city'||to.k==='city')return WORLD.go(from,to,travel);
   const home=k=>k==='home'||k==='show'||k==='write',p=to.p;open=to.k==='room'?to.id:null;if(from.k!=='room'&&from.k!==to.k)goBack.k=from.k;body.dataset.at=to.k;hush();body.classList.remove('down');song.at(p?(/music|jukebox/.test(p.dataset.room)?'music':'room'):to.k);
   document.title=(p?name_(p)+' | ':to.k==='show'?'Light show | ':'')+'Off the Record';if(to.k==='home')fill_plate();plate_(to.k==='home'&&!shut_up);back.classList.toggle('off_',to.k==='cafe');back.inert=to.k==='cafe';street.inert=to.k!=='cafe';if(to.k!=='home')TOWER.light();if(to.k!=='home'&&!body.classList.contains('awake'))body.classList.add('awake');
   $('leave').textContent=goBack.k==='show'||goBack.k==='write'?'Back to the building':'Back to the café';if(to.k==='show'&&song.paused&&from.k!=='show')start();
@@ -1973,6 +2154,7 @@ function settle_(p){if(!pages.scrollTop)p.querySelector('h2').focus({preventScro
 async function route(){clearTimeout(goBack.sent);goBack.sent=0;mark();if(going_)return;going_=true;body.classList.add('going');try{for(let to;!same_(to=place_at(),here_);){const from=here_;here_=to;await travel(from,to)}}finally{going_=false;body.classList.remove('going')}}
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
+  if(here_.k==='city'&&WORLD.key(e))return;
   if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;const T=e.target,typing=/INPUT|TEXTAREA/.test(T.tagName);
   if(e.key==='Escape'){if(!talk&&TOWER.stage==='dark')return;if(talk)hush();else if(plate_.open&&here_.k!=='home')plate_(false);else if(room.classList.contains('idling'))return;else if(here_.k!=='cafe')goBack();return}
   if(typing||T.closest('[role=slider],.sleeve'))return;const onKey=/BUTTON|A/.test(T.tagName);
@@ -1989,6 +2171,7 @@ addEventListener('load',()=>setTimeout(ahead,here_.k==='home'?3200:900));
 paint();
 { // where people come in
   let at=place_at(),lit=false;try{lit=!/^#say=/.test(location.hash)&&!!sessionStorage.getItem('otr.lit')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'}catch(e){}if(at.k==='cafe'&&!lit)at={k:'home',id:''}; // the first time, it is dark
+  if(at.k==='city')at={k:'cafe',id:''}; // the café is behind everything; the city opens over it
   body.dataset.at=at.k;TOWER.meet.k=at.k;street.inert=at.k!=='cafe';back.classList.add('off_');drawer.inert=true;
   if(at.k==='home'||at.k==='show'||at.k==='write'){here_=at;TOWER.meet(at.k);mark();song.at('home');fill_plate();plate_(false);back.classList.toggle('off_',at.k==='home');back.inert=at.k==='home';TOWER.room()}
   else{here_={k:'none',id:'-'};mark();body.classList.add('awake');TOWER.light();if(at.k==='cafe'){moveIn();TOWER.again()}travel_(at)}
