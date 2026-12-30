@@ -549,6 +549,7 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
 @media(hover:hover){.whole_ button:hover{background:#8f1a0e;color:#fff3da}}
 #tv .whole_{font-size:clamp(12px,4.3cqw,16px);background:#f3e6c4;color:#2a1508}
 #tv.mine .whole_{position:sticky;bottom:0;padding:6px 0 2px;box-shadow:0 2em 0 #f3e6c4;border-top:1px dashed rgba(42,21,8,.5)}
+#tv.app{background:#1f1f1f}
 #tv.app .whole_{position:absolute;left:0;right:0;bottom:0;padding:5px 6px;justify-content:center}
 #tv.mine .cue{font-size:clamp(15px,5.6cqw,24px);line-height:1.1;padding:.2em 0 0}
 #tv.card{justify-content:center;text-align:center}
@@ -1674,7 +1675,10 @@ function shimmer(dt){
   fg.globalAlpha=1;fg.globalCompositeOperation='source-over';
 }
 function fit(){ // everything on the machine is sized from the picture, and Apple's player is scaled to the window
-  const w=wall.offsetWidth;juke.style.fontSize=w/100+'px';const b=$('screen'),k=Math.min(1,b.clientWidth/Math.max(340,Math.min(440,b.clientWidth*1.12)));if(air)air.style.cssText=`width:${b.clientWidth/k}px;height:${(b.clientHeight-(tv.querySelector('.whole_')?.offsetHeight||0))/k}px;transform:scale(${k})`;
+  const w=wall.offsetWidth;juke.style.fontSize=w/100+'px';const b=$('screen'),h=b.clientHeight-(tv.querySelector('.whole_')?.offsetHeight||0);if(!air)return;
+  let k=Math.min(1,b.clientWidth/Math.max(340,Math.min(440,b.clientWidth*1.12))),H=h/k,y=0;
+  if(air.src.includes('spotify')){const f=Math.min(1,h/352);if(f>=.6){k=f;H=h/k}else{H=152;y=Math.max(0,(h-H*k)/2)}} // Spotify has two sizes: with the songs (352 and up) or a small one (152)
+  air.style.cssText=`width:${b.clientWidth/k}px;height:${H}px;transform:translateY(${y}px) scale(${k})`;
 }
 show('strips');speak('Press a letter');dress(dome,RECORDS[0].id);
 
