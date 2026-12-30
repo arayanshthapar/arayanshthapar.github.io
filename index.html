@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="image" href="main-night.webp?8d6fdc" fetchpriority="high">
+<script>/* does this visit start at the door? Then its picture comes first */(()=>{let lit=false;try{lit=!!sessionStorage.getItem('otr.lit')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'}catch(e){}const h=location.hash,go=h==='#interview'||!lit&&/^#?(cafe)?$/.test(h),L=(f,m)=>{const l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;l.fetchPriority='high';if(m)l.media=m;document.head.append(l)};if(!go){L('main-night.webp?8d6fdc');return}document.documentElement.classList.add('hall_');L('city/office/door-tall.webp?864e33');L('city/office/door-wide.webp?a79295','(min-aspect-ratio:47/100)')})()</script>
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/courier-prime-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -40,6 +40,35 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lamp);outline-offse
 </style>
 </head>
 <body>
+<style>
+/* ---------- the first thing anybody sees: a corridor, and a door with somebody behind the glass. --s is how many pixels a metre takes, --cz how high the eye is. The two pictures are one place: the near one is sharper, and the door is a piece of it */
+#hall_{display:none;position:fixed;inset:0;z-index:22;background:#3a3a3b;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--v:100vh;--cz:1.30;--s:max(calc(var(--v)/2.1),calc(100vw/4.6))}@supports(height:100dvh){#hall_{--v:100dvh}}.hall_ #hall_{display:block}
+@media(max-aspect-ratio:3/4){#hall_{--cz:1.05;--s:calc(var(--v)/2.58)}}@media(max-height:480px) and (min-aspect-ratio:1/1){#hall_{--cz:1.44;--s:calc(var(--v)/1.16)}}
+#hall_ .all_{position:absolute;left:50%;top:50%;width:0;height:0;perspective:calc(var(--s)*3.4);transform-origin:0 calc(var(--s)*(var(--cz) - 1.15))}#hall_ :is(.far_,.near_,.leaf_){position:absolute}
+#hall_ .far_{left:calc(var(--s)*-2.35);top:calc(var(--s)*(var(--cz) - 2.42));width:calc(var(--s)*4.7);height:calc(var(--s)*2.77);background:url(city/office/door-wide.webp?a79295) 0 0/100% 100%}@media(max-aspect-ratio:47/100){#hall_ .far_{display:none}}
+#hall_ .near_{left:calc(var(--s)*-.62);top:calc(var(--s)*(var(--cz) - 2.36));width:calc(var(--s)*1.24);height:calc(var(--s)*2.64);background:url(city/office/door-tall.webp?864e33) 0 0/100% 100%}@media(min-aspect-ratio:47/100){#hall_ .near_{-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}}
+#hall_ .leaf_{left:calc(var(--s)*-.467);top:calc(var(--s)*(var(--cz) - 2.089));width:calc(var(--s)*.934);height:calc(var(--s)*2.073);background:url(city/office/door-tall.webp?864e33) calc(var(--s)*-.153) calc(var(--s)*-.271)/calc(var(--s)*1.24) calc(var(--s)*2.64) no-repeat;transform-origin:0 50%;backface-visibility:hidden}
+#hall_ .shade_{position:absolute;inset:0;background:linear-gradient(90deg,#0000 10%,#000b);opacity:0;pointer-events:none}
+#hall_ .glint_{position:absolute;left:92%;top:53.2%;width:34%;aspect-ratio:1;transform:translate(-62%,-50%);background:radial-gradient(closest-side,rgba(255,214,128,.62),rgba(255,176,64,.16) 48%,#0000);mix-blend-mode:screen;opacity:0;animation:glint_ 3.6s ease-in-out 1.2s infinite;pointer-events:none}@keyframes glint_{0%,100%{opacity:0}45%{opacity:1}}
+#enter_{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;color:#1d1510;cursor:pointer;outline-offset:-4px}
+#enter_ .slip_{position:absolute;left:50%;top:39.8%;width:calc(var(--s)*.60);transform:translate(-50%,-50%) rotate(-1.6deg);padding:calc(var(--s)*.042) calc(var(--s)*.03) calc(var(--s)*.026);background:url(paper.webp),#f2f0ea;background-size:cover;filter:grayscale(1);font:700 max(15px,calc(var(--s)*.0415))/1.28 "Courier Prime","Courier New",monospace;text-align:center;box-shadow:0 1px 0 #fff inset,0 calc(var(--s)*.012) calc(var(--s)*.04) rgba(0,0,0,.42);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#enter_ .slip_::before{content:"";position:absolute;left:50%;top:calc(var(--s)*-.018);width:calc(var(--s)*.15);height:calc(var(--s)*.036);transform:translateX(-50%) rotate(1.2deg);background:rgba(232,228,212,.72);box-shadow:0 1px 3px rgba(0,0,0,.22)}
+#enter_ b{display:block;margin-top:calc(var(--s)*.014);font-size:max(25px,calc(var(--s)*.078));line-height:1.1;letter-spacing:-.01em;text-decoration:underline;text-decoration-thickness:max(2px,calc(var(--s)*.006));text-underline-offset:.16em}
+@media(hover:hover){#hall_:hover:not(:has(#past_:hover)) .slip_{transform:translate(-50%,-50%) rotate(0) scale(1.04)}}#hall_:active:not(:has(#past_:active)) .slip_{transform:translate(-50%,-50%) rotate(0) scale(.97)}#enter_:focus-visible{outline:none}#enter_:focus-visible .slip_{outline:3px solid #1d1510;outline-offset:4px}
+#past_{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);min-height:46px;padding:4px 20px 0;border:0;background:rgba(14,14,15,.66);color:#f4f1ea;font:700 16px/1 "Courier Prime","Courier New",monospace;white-space:nowrap;cursor:pointer;transition:background .2s,opacity .3s}#past_:hover{background:#0e0e0f}#past_:focus-visible{outline:3px solid #f4f1ea;outline-offset:3px}@media(min-width:900px){#past_{left:auto;right:26px;bottom:24px;transform:none}}@media(max-height:480px) and (min-aspect-ratio:1/1){#past_{left:auto;right:max(16px,env(safe-area-inset-right));bottom:14px;transform:none}}
+/* from inside the site the corridor comes up out of the dark. On a tap the door opens, and the corridor stays behind */
+#hall_.soft_{animation:hall_in .5s ease backwards}@keyframes hall_in{from{opacity:0}}
+#hall_:is(.ajar_,.open_) .far_{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,40.064% 11.949%,59.936% 11.949%,59.936% 86.787%,40.064% 86.787%,40.064% 11.949%)}#hall_:is(.ajar_,.open_) .near_{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,12.339% 10.265%,87.661% 10.265%,87.661% 88.788%,12.339% 88.788%,12.339% 10.265%)}
+#hall_.ajar_{background:#dcdcda;cursor:default}#hall_.ajar_ .leaf_{transform:rotateY(8deg);transition:transform .5s cubic-bezier(.3,.1,.2,1)}#hall_:is(.ajar_,.open_) :is(#past_,.glint_){opacity:0;animation:none;pointer-events:none}
+#hall_.open_{background:none;opacity:0;pointer-events:none;transition:opacity .6s ease-in 1.4s}#hall_.open_ .leaf_{transform:rotateY(89deg);transition:transform 1.35s cubic-bezier(.45,.05,.25,1)}#hall_.open_ .shade_{opacity:1;transition:opacity 1s}#hall_.open_ .all_{transform:scale(var(--k,3));transition:transform 1.75s cubic-bezier(.62,0,.36,1) .3s}
+#hall_.gone_{opacity:0;pointer-events:none;transition:opacity .34s}
+</style>
+<section id="hall_" aria-label="The way in">
+  <div class="all_"><i class="far_"></i><i class="near_"></i>
+    <div class="leaf_"><i class="shade_"></i><i class="glint_"></i><button id="enter_" type="button" aria-label="They’re ready for you. Come in. The interview starts, and music plays."><span class="slip_">They’re ready for&nbsp;you.<b>Come in</b></span></button></div></div>
+  <button id="past_" type="button">Skip to the café</button>
+</section>
+<script>document.getElementById('hall_').addEventListener('click',e=>{self.knock_=e.target.closest('#past_')?'past':'in'})</script>
 
 <style>
 #street{position:fixed;inset:0;overflow:hidden}
@@ -1149,7 +1178,7 @@ a.cue:hover,button.cue:hover{text-decoration:underline;text-underline-offset:4px
 <script src="show.js?3539ba"></script>
 <script src="lights.js?3e8b66"></script>
 <script src="band.js?fc406a"></script>
-<script src="film.js?2ac9c5"></script>
+<script src="film.js?0b7d3f"></script>
 <script>
 {
 const $=i=>document.getElementById(i),body=document.body,world=$('world'),look=$('look'),view=$('view'),room=$('room'),street=$('street'),pages=$('pages'),say=$('say'),wall=$('wall');
@@ -1677,7 +1706,7 @@ function turn(ms){
   amp+=((h.on?1:0)-amp)*Math.min(1,dt*(h.on?1.2:2.4));let S,k='show';if(finger&&mode!=='dark'){const f=B.cellAt(finger[0],finger[1],W,H);lights_.touch(f[0],f[1],h.on?1:.9)}
   const plays=h.on&&(mode==='show'||!song.soft);if(plays&&mode!=='dark'&&mode!=='intro'&&mode!=='finale')dress_(T,W,H);
   const id=mode==='finale'?'finale':mode==='dark'||mode==='intro'?'intro':mode==='note'?'note':plays&&film.plan&&planned&&film.plan.id===planned?planned+mode:'home';if(id!==src_){if(src_&&src_!=='intro'&&!dive)film.go(t,q.calm?0:1.4);if(src_){Z.on.set(P_.on);Z.col.set(P_.col);fade_=0}if(id==='home'&&src_&&src_!=='intro')film.quiet();src_=id}
-  if(mode==='finale'){if(fin_.p!==W+'x'+H){fin_.p=W+'x'+H;film.last({W,H,dur:235});film.jump()}S=film.show({...q,at:fin_.t(),accent:[255,206,84]})}else if(mode==='dark'){S=film.dark(q);k='night'}else if(mode==='intro')S=intro_(q,dt);else if(id==='note')S=film.noted(q);else if(id!=='home')S=film.show({...q,fixed:mode!=='show'});
+  if(mode==='finale'){if(fin_.p!==W+'x'+H){fin_.p=W+'x'+H;film.last({W,H,dur:267.9});film.jump()}S=film.show({...q,at:fin_.t(),accent:[255,206,84]})}else if(mode==='dark'){S=film.dark(q);k='night'}else if(mode==='intro')S=intro_(q,dt);else if(id==='note')S=film.noted(q);else if(id!=='home')S=film.show({...q,fixed:mode!=='show'});
   else{S=film.home({...q,band:m?.score&&amp>.012?bands[T.file]??=Band(m):null,amp,T:q.at,said:!q.calm,names:NAMES(),quotes:quotes()});k='home'}
   if(T.file!==turn.f){if(turn.f&&id==='home'&&fade_>=1){Z.on.set(P_.on);Z.col.set(P_.col);fade_=0}turn.f=T.file}if(fade_<1&&(id!=='intro'||thanks)){fade_=Math.min(1,fade_+dt/.9);const e=film.sm(fade_);for(let i=0;i<351;i++){const a=Z.on[i]*(1-e),b=S.on[i]*e,s=a+b;if(s>.001)for(let j=i*3,n=j+3;j<n;j++)S.col[j]=(Z.col[j]*a+S.col[j]*b)/s;S.on[i]=s}}P_.on.set(S.on);P_.col.set(S.col);if(dive)S.view=dive.step(ms);
   const L=lights_.step(cue(h),dt,S,k);caption(!dive&&(mode==='show'||mode==='live')?S.said:null);const lit=!dive&&(mode==='show'||mode==='live')&&(S.tag||S.said?.id)||'';if(turn.tag!==lit){turn.tag=lit;for(const n of document.querySelectorAll('#tags a,#bells a'))n.classList.toggle('now_',!!lit&&n.hash==='#'+lit)}
@@ -2314,8 +2343,10 @@ const BAR=(()=>{
 })();
 /* ---------- the interview: two kind people and three questions. The last one is the one everybody asks, and this whole place is the answer to it ---------- */
 const INTER=(()=>{
-  const box=$('talk_'),say_=$('v_say'),deck_=$('v_cards'),show_=$('v_show'),flip_=$('v_flip'),ask_=$('ask_'),leap_=$('leap_'),blink_=$('blink_'),hello=$('hello'),FILE='city/office.js?bb4b45',few=innerWidth*devicePixelRatio<900||(navigator.deviceMemory||8)<4,touch=matchMedia('(pointer:coarse)').matches,SONG='Sunset',T0=23.45,LAST=86.35,END=93.1;
-  let P=null,busy=null,at=false,me=0,W={},sayT=0,fin=false,clock=()=>0,leap=()=>{},raf=0,wakeT=0;
+  const box=$('talk_'),say_=$('v_say'),deck_=$('v_cards'),show_=$('v_show'),flip_=$('v_flip'),ask_=$('ask_'),leap_=$('leap_'),blink_=$('blink_'),hello=$('hello'),hall=$('hall_'),root=document.documentElement,FILE='city/office.js?bb4b45',few=innerWidth*devicePixelRatio<900||(navigator.deviceMemory||8)<4,touch=matchMedia('(pointer:coarse)').matches,SONG='Emotions',T0=69.86,LAST=136.85,END=143.6,
+    CUT=[[87.36,112.84],[125.2,LAST]], // where this song opens up, and where it is calm again: that is when the city is on
+    REEL=[[87.36,41.6],[91.72,46],[96.11,50.6],[99.02,52.9],[101.92,55.2],[104.83,57.6],[107.73,60.1],[112.84,62.9],[125.2,75],[LAST,86.35]],reel=t=>{let i=0;while(i<REEL.length-2&&t>=REEL[i+1][0])i++;const[a,x]=REEL[i],[b,y]=REEL[i+1];return x+(t-a)/(b-a)*(y-x)}; // the flight has a clock of its own; every picture of it starts on a bar of the song
+  let P=null,busy=null,first=false,knocked=false,heard=null,aim_=null,at=false,me=0,W={},sayT=0,fin=false,clock=()=>0,leap=()=>{},raf=0,wakeT=0;
   /* who asks, what, and three ways to answer. Every answer is something I have written. Then who says something back */
   const Q=[{who:0,q:'Tell us about a time you got stuck.',a:[['I stayed. I usually get an idea about fifteen minutes in.',1,'Fifteen? I give up at ten.'],['The name you were trying to remember arrives the moment you stop trying.',1,'That happens to me in every meeting.'],['If a farmer needs water, be the one who makes the well.',1,'We could use one in here.']]},
     {who:1,q:'What do you do when the work is hard?',a:[['I write a bad first draft. Then I write it again.',0,'So does everyone. Nobody says it.'],['Think more. Believe more. Do more.',0,'In that order?'],['The perfect comeback arrives three hours after the argument.',0,'Mine takes a week.']]}];
@@ -2326,40 +2357,55 @@ const INTER=(()=>{
   /* three cards on the table. Whichever you play is the right one */
   function deal(L){const k=me;deck_.classList.remove('gone_');deck_.hidden=false;return new Promise((ok,no)=>{const B=L.map((t,i)=>{const b=el('button',{type:'button',textContent:t});b.style.setProperty('--r',[-2.2,.7,2.4][i]+'deg');b.style.setProperty('--w',i*.09+'s');b.addEventListener('click',()=>{if(k!==me)return no(new Gone());if(deal.done)return;deal.done=true;b.classList.add('mine_');b.style.setProperty('--tx',[25,0,-25][i]+'vw');deck_.classList.add('gone_');b.blur();ok([i,b])});return b});deal.done=false;deck_.replaceChildren(...B);if(!touch)B[0].focus?.({preventScroll:true,focusVisible:false})})}
   async function talk_(){
-    await nap(1500);await says(0,'Thanks for coming in. Take your time.',{hold:900,gaze:'you'});
+    await nap(600);await says(0,'Thanks for coming in. Take your time.',{hold:900,gaze:'you'});
     for(const[i,q]of Q.entries()){
       await says(q.who,q.q,{hold:350,gaze:'you'});rest(q.who);P.act(0,{gaze:'you'});P.act(1,{gaze:'you'});const[c,b]=await deal(q.a.map(a=>a[0])),[t,w,r]=q.a[c];
-      P.act(0,{gaze:'you',smile:.7});P.act(1,{gaze:'you',smile:.7});await nap(1100+t.length*22);b.classList.add('down_');await nap(520);P.light(i+1);P.act(w,{nod:1.1,smile:1});P.act(1-w,{clip:'write',gaze:'notes',smile:.7});await nap(1500);deck_.hidden=true;await says(w,r,{hold:900,other:'write'});if(!i)whole(MINE.find(t=>t.title===SONG)?.file).catch(()=>{});await nap(300)}
+      P.act(0,{gaze:'you',smile:.7});P.act(1,{gaze:'you',smile:.7});await nap(1100+t.length*22);b.classList.add('down_');await nap(520);P.light(i+1);P.act(w,{nod:1.1,smile:1});P.act(1-w,{clip:'write',gaze:'notes',smile:.7});await nap(1500);deck_.hidden=true;await says(w,r,{hold:900,other:'write'});await nap(300)}
     P.act(1,{clip:'idle',gaze:'other'});await nap(700);await says(0,'And what do you do outside of work?',{hold:300,gaze:'you'});P.focus(0);P.act(0,{gaze:'you',smile:.6});P.act(1,{clip:'lean',gaze:'you',smile:.6});song.leave(2600);
     await nap(2300);P.light('out');if(!touch)WORLD.ready(few).catch(()=>{});TOWER.raise();await nap(3000);show_.hidden=false;show_.focus({preventScroll:true});await tap(show_);show_.hidden=true;body.classList.add('dusk_');P.act(0,{gaze:'wall'});P.act(1,{gaze:'wall'});P.walk();
     await nap(3400);flip_.hidden=false;flip_.focus({preventScroll:true});await tap(flip_);try{navigator.vibrate?.(18)}catch(e){}finale().catch(e=>{if(!(e instanceof Gone))console.warn(e)})}
-  /* the song starts where the voice comes in. A browser wants the tap itself for that, so it starts right there */
-  flip_.addEventListener('click',()=>{if(!at||fin)return;P.flip();const k=me,i=MINE.findIndex(t=>t.title===SONG),f=MINE[i].file,fix=()=>{if(k===me&&tape.currentTime<T0-.6)try{tape.currentTime=T0}catch(e){}};song.soft=false;turnTo(MINE);cur=i;song.at('music');song.use(MINE[i],kept[f]||f+'#t='+T0);ready=true;for(const e of['loadedmetadata','playing'])tape.addEventListener(e,fix,{once:true});fix();start();paint()},true);
+  /* the song, from any moment on. It plays quietly in the room, leaves with the light, and comes back with the switch. A browser wants the tap itself for that, so this is called straight from it */
+  const its=()=>MINE.findIndex(t=>t.title===SONG),onIt=()=>!song.soft&&TRACKS[cur]?.title===SONG,there=()=>{const b=tape.buffered;for(let j=0;j<b.length;j++)if(aim_>=b.start(j)-.1&&aim_<b.end(j)-2)return true;return false},fix=()=>{if(aim_!==null&&onIt()&&Math.abs(tape.currentTime-aim_)>.6)try{tape.currentTime=aim_}catch(e){}};
+  tape.addEventListener('loadedmetadata',fix);tape.addEventListener('playing',()=>{fix();if(onIt())aim_=null});
+  function play_(from,place,cue){const i=its(),f=MINE[i].file,have=onIt()&&!!tape.src&&!tape.error;aim_=from;song.soft=false;turnTo(MINE);cur=i;song.at(place);if(!have||!there()&&kept[f]&&tape.src!==kept[f])song.use(MINE[i],kept[f]||(from?f+'#t='+from:f));ready=true;fix();if(!cue)start();paint()}
+  flip_.addEventListener('click',()=>{if(!at||fin)return;P.flip();play_(T0,'music')},true);
+  /* ---- the door. On a first visit it waits for a hand, and that tap is also what lets the music play. From inside the site it opens by itself */
+  const lit_=()=>{try{sessionStorage.setItem('otr.lit',1)}catch(e){}};
+  function knock(){if(knocked)return;knocked=true;lit_();try{navigator.vibrate?.(12)}catch(e){}if(!onIt()||song.paused)play_(0,'room');heard?.()}
+  hall.addEventListener('click',e=>{if(!root.classList.contains('hall_')||hall.matches('.ajar_,.open_,.gone_'))return;if(!e.target.closest('#past_')){knock();return}if(song.paused&&!song.left)ambient(0);if(at)skip_()});
+  const shut_=()=>{root.classList.remove('hall_');hall.classList.remove('ajar_','open_','gone_','soft_')},call_=t=>{back.lastChild.data=t};
+  async function come_(by){const k=me,room=load(),f=MINE[its()].file;TOWER.chart(f);
+    if(by){if(self.knock_==='past'){skip_();return}if(self.knock_==='in'&&!knocked)knock();if(!knocked){if(song.paused){tape.preload='auto';play_(0,'room',true)}hall.querySelector('#enter_').focus({preventScroll:true,focusVisible:false});await new Promise((ok,no)=>heard=()=>k===me?ok():no(new Gone()))}}else{await nap(1150);knock()}
+    hall.classList.add('ajar_');const a=await Promise.race([room,new Promise(r=>setTimeout(r,15000))]);if(k!==me)return;if(!a){skip_();return}
+    song.at('room');a.home();a.start();whole(f).catch(()=>{});const s=hall.querySelector('.near_').offsetWidth/1.24,cz=+getComputedStyle(hall).getPropertyValue('--cz');hall.style.setProperty('--k',(1.06*Math.max(innerWidth/2/s/.467,(innerHeight/2/s+Math.abs(cz-1.15))/1.03)).toFixed(2));hall.classList.add('open_');
+    await nap(calm.matches?200:1950);shut_();await talk_()}
+  /* not today: straight to the café */
+  function skip_(){if(!at||fin)return;hall.classList.add('gone_');lit_();history.replaceState(history.state,'',location.pathname+location.search);route()}
   /* and then you show them: the building writes it, the city lights up, and the song says the rest */
   async function finale(){
     fin=true;const k=me;BAR.sober();HEAD_.dawn=0;did_();
     /* the clock is the song's own, only smoother. It never runs backwards, it waits while the song has to wait, and if the music is not allowed to play the pictures go on without it */
-    let est=T0,last=performance.now(),own=0,was=-1,held=0,here=false;clock=()=>{const n=performance.now(),d=Math.min(1,(n-last)/1000);last=n;const c=TRACKS[cur]?.title===SONG?song.currentTime||0:0;here||=c>T0-.5&&c<T0+3&&est<T0+12&&!song.paused;if(here&&!song.paused&&c>T0-.5){own=0;held=c===was?held+d:0;was=c;const e=c-est;est=Math.abs(e)>1?c:Math.max(est,est+(held<.25?d:0)+e*Math.min(1,d*4))}else{own+=d;if(own>(song.paused||here?1.6:9))est+=d}return est};
-    leap=()=>{if(est>LAST-.4)return;est=LAST+.01;if(TRACKS[cur]?.title===SONG)try{tape.currentTime=est}catch(e){}};
+    let est=T0,last=performance.now(),own=0,was=-1,held=0,here=false;clock=()=>{const n=performance.now(),d=Math.min(1,(n-last)/1000);last=n;const c=onIt()?song.currentTime||0:0;here||=c>T0-.5&&c<T0+3&&est<T0+12&&!song.paused;if(here&&!song.paused&&c>T0-.5){own=0;held=c===was?held+d:0;was=c;const e=c-est;est=Math.abs(e)>1?c:Math.max(est,est+(held<.25?d:0)+e*Math.min(1,d*4))}else{own+=d;if(own>(song.paused||here?1.6:9))est+=d}return est};
+    leap=()=>{if(est>LAST-.4)return;est=LAST+.01;if(onIt())try{tape.currentTime=est}catch(e){}};
     blink_.classList.add('on');await nap(140);body.classList.add('finale_');TOWER.finale('on',()=>est);hello.classList.remove('under_');P.stop();if(touch){free();WORLD.ready(few).catch(()=>{})}box.hidden=true;let where='tower',city_=null,warm=false,gone_=false;const flat=few||WORLD.flat||calm.matches;await nap(60);blink_.classList.remove('on');
-    const CUT=[[41.6,62.9],[75.0,LAST]],see=(w,t)=>{if(w===where)return;where=w;hello.classList.toggle('under_',w==='city');if(w==='city'){WORLD.rest(false);TOWER.finale('hold')}else{TOWER.finale('go');if(t<CUT[1][0]-1)WORLD.rest(true)}};
+    const see=(w,t)=>{if(w===where)return;where=w;hello.classList.toggle('under_',w==='city');if(w==='city'){WORLD.rest(false);TOWER.finale('hold')}else{TOWER.finale('go');if(t<CUT[1][0]-1)WORLD.rest(true)}};
     await new Promise((ok,no)=>{const step=()=>{if(k!==me)return no(new Gone());const t=clock();raf=requestAnimationFrame(step);
-      if(!flat&&!warm&&t>40.4){warm=true;WORLD.tour(()=>est).then(r=>{city_=r;if(k!==me)WORLD.land()})}
+      if(!flat&&!warm&&t>CUT[0][0]-1.2){warm=true;WORLD.tour(()=>reel(est)).then(r=>{city_=r;if(k!==me)WORLD.land()})}
       const c=city_&&CUT.find(([a,z])=>t>=a&&t<z);if(c){see('city',t);if(t>c[1]-.35)TOWER.finale('go')}else see('tower',t);if(city_&&t>CUT[1][0]-.7&&t<CUT[1][0])WORLD.rest(false);
       if(t>LAST+.5&&!gone_){gone_=true;WORLD.land();history.replaceState(history.state,'',location.pathname+location.search);quiet_=true;route()}
       ask_.classList.toggle('on',t>END-3.1&&t<END-.5);if(t>=END){cancelAnimationFrame(raf);ok()}};step()});
     ask_.classList.remove('on');TOWER.finale('go');await TOWER.down();over()}
   let quiet_=false;const did_=()=>BAR.did('job');
-  function over(){cancelAnimationFrame(raf);fin=quiet_=false;me++;TOWER.finale('off');WORLD.land();body.classList.remove('finale_','meet_','awake2_','dusk_');hello.classList.remove('under_');ask_.classList.remove('on');blink_.classList.remove('on')}
+  function over(){cancelAnimationFrame(raf);fin=quiet_=first=knocked=false;aim_=null;me++;call_('Back');TOWER.finale('off');WORLD.land();body.classList.remove('finale_','meet_','awake2_','dusk_');hello.classList.remove('under_');ask_.classList.remove('on');blink_.classList.remove('on')}
   leap_.addEventListener('click',()=>{if(fin)leap()});
   const stir=()=>{if(!fin)return;body.classList.add('awake2_');clearTimeout(wakeT);wakeT=setTimeout(()=>body.classList.remove('awake2_'),2600)};for(const n of['pointermove','pointerdown'])addEventListener(n,stir,{passive:true});
   addEventListener('keydown',e=>{if(!fin)return;if(e.key==='Escape'){e.stopImmediatePropagation();leap()}else if(e.key==='Tab')stir();else if(/^( |Arrow)/.test(e.key)&&e.target!==leap_){e.preventDefault();e.stopImmediatePropagation()}},true);
   const load=()=>busy??=import('./'+FILE).then(m=>m.office(box.querySelector('.view_'),{base:'city/',calm:calm.matches,small:few})).then(a=>P=a).catch(e=>{console.warn('the interview was moved',e);busy=null;return null});
-  async function open(){box.hidden=false;body.classList.add('meet_');const a=await load();if(!a){box.hidden=true;body.classList.remove('meet_');return false}if(here_.id!=='interview')return true;at=true;me++;deck_.hidden=show_.hidden=flip_.hidden=true;say_.classList.remove('on');a.home();a.start();talk_().catch(e=>{if(!(e instanceof Gone))console.warn(e)});return true}
-  function close(){if(!at)return;at=false;if(fin&&quiet_){P?.stop();free();return}me++;clearTimeout(sayT);say_.classList.remove('on');deck_.hidden=show_.hidden=flip_.hidden=true;box.hidden=true;if(fin)over();body.classList.remove('meet_','dusk_');P?.stop();if(song.paused&&song.left)start();free()}
+  async function open(){const by=first=root.classList.contains('hall_');at=true;me++;body.classList.add('meet_');call_(by?'Skip':'Back');deck_.hidden=show_.hidden=flip_.hidden=true;say_.classList.remove('on');box.hidden=false;hall.classList.remove('ajar_','open_','gone_');hall.classList.toggle('soft_',!by);root.classList.add('hall_');come_(by).catch(e=>{if(!(e instanceof Gone))console.warn(e)});return true}
+  function close(){if(!at)return;at=false;if(fin&&quiet_){P?.stop();free();return}me++;aim_=heard=null;first=knocked=false;self.knock_='';call_('Back');shut_();clearTimeout(sayT);say_.classList.remove('on');deck_.hidden=show_.hidden=flip_.hidden=true;box.hidden=true;if(fin)over();body.classList.remove('meet_','dusk_');P?.stop();if(song.paused&&song.left)start();free()}
   const free=()=>{if(touch&&P){P.V.kill();P=null;busy=null}};
-  const key=e=>{if(!at)return false;const n='123'.indexOf(e.key);if(n>=0&&!deck_.hidden&&!deal.done){deck_.children[n]?.click();return true}return/^Arrow/.test(e.key)};
-  return{open,close,key,get on(){return at},get busy(){return at||fin},get P(){return P},get state(){return{at,fin,t:+clock().toFixed(2),cards:!deck_.hidden&&!deck_.classList.contains('gone_'),show:!show_.hidden,flip:!flip_.hidden,say:say_.classList.contains('on')?say_.textContent:''}},deck:deck_,finale,_:{over}};
+  const key=e=>{if(!at)return false;if(e.key==='Escape'&&first){skip_();return true}const n='123'.indexOf(e.key);if(n>=0&&!deck_.hidden&&!deal.done){deck_.children[n]?.click();return true}return/^Arrow/.test(e.key)};
+  return{open,close,key,skip:skip_,get first(){return first},get on(){return at},get busy(){return at||fin},get P(){return P},get state(){return{at,fin,first,door:root.classList.contains('hall_')?hall.className||'shut':'',t:+clock().toFixed(2),cards:!deck_.hidden&&!deck_.classList.contains('gone_'),show:!show_.hidden,flip:!flip_.hidden,say:say_.classList.contains('on')?say_.textContent:''}},deck:deck_,finale,_:{over}};
 })();
 /* ---------- the race track and the stadium: who drives, who plays, who watches, and everything written over the picture. Neither is loaded until somebody goes there ---------- */
 const ARENA=(()=>{
@@ -2600,9 +2646,9 @@ const WORLD=(()=>{
     if(id==='tapestry'){last=id;C?.at(id);was=!song.paused;if(was)song.pause();$('show_').hidden=false;await doors()}
   }
   async function go_(from,to_,inner){
-    const id=to_.id,word_=id==='race'?'Walking to the grid.':id==='stadium'?'Opening the gates.':id==='pub'?'Shaking the snow off your boots.':id==='interview'?'They’re ready for you.':'',soft=from.k==='city'&&/map|drive|rooftop/.test(from.id)&&/map|drive/.test(id)&&from.id!=='rooftop';
+    const id=to_.id,word_=id==='race'?'Walking to the grid.':id==='stadium'?'Opening the gates.':id==='pub'?'Shaking the snow off your boots.':'',door_=id==='interview'&&document.documentElement.classList.contains('hall_'),soft=from.k==='city'&&/map|drive|rooftop/.test(from.id)&&/map|drive/.test(id)&&from.id!=='rooftop';
     if(to_.k==='city'){
-      if(from.k!=='city'){if(from.k==='cafe'&&!calm.matches){street.classList.add('zoomed');world.style.transition='transform .75s cubic-bezier(.5,0,.75,.4)';world.style.transform=push($('ride'),id==='map'?2.4:1.6);await wait(300)}veil(true,CINEMA.open?'':/map|drive|rooftop/.test(id)&&!C?(id==='rooftop'?'Taking the lift up.':'Warming up the car.'):word_,id==='half-baked');await wait(380);if(from.k!=='cafe')await inner(from,CAFE);
+      if(from.k!=='city'){if(from.k==='cafe'&&!calm.matches&&!door_){street.classList.add('zoomed');world.style.transition='transform .75s cubic-bezier(.5,0,.75,.4)';world.style.transform=push($('ride'),id==='map'?2.4:1.6);await wait(300)}veil(true,CINEMA.open?'':/map|drive|rooftop/.test(id)&&!C?(id==='rooftop'?'Taking the lift up.':'Warming up the car.'):word_,id==='half-baked');if(!door_)await wait(380);if(from.k!=='cafe')await inner(from,CAFE);
         body.dataset.at='city';run(false);world.style.transition='none';world.style.transform='';clearTimeout(travel.t);street.classList.add('gone');street.classList.remove('zoomed');street.inert=true;body.classList.add('awake');back.classList.remove('off_');back.inert=false;plate_(false);song.at('home');hush();last='cafe';C?.at('cafe');city.hidden=false}
       else if(!soft){veil(true,word_,id==='half-baked');await wait(380);leave(from.id)}
       open=null;await enter(id,from);fill_plate();plate_(false);if(!soft||veil_.classList.contains('on')){await wait(60);veil(false)}
@@ -2644,7 +2690,7 @@ const encore_=()=>{const go=()=>here_.k==='show'&&!going_?TOWER.encore():setTime
 /* one way back: out of a room to wherever you came in from, and from anywhere else to the building */
 function mark(){let s=history.state;if(!s||s.d===undefined){const l=trail||{d:-1,o:-1,h:-1},k=place_at().k,d=l.d+1;s={d,o:k==='room'?l.o:d,h:k==='cafe'?d:l.h};history.replaceState(s,'')}trail=s}
 function goBack(){ // the browser knows where we have been: go to the last place outside, never off the site. Two quick taps are still one way back
-  if(goBack.sent)return;if(here_.k==='city'&&here_.id!=='map'){location.hash='map';return}const inside=here_.k==='room',N=self.navigation;let n=0;if(plate_.open&&here_.k!=='home')plate_(false);
+  if(goBack.sent)return;if(INTER.first){INTER.skip();return}if(here_.k==='city'&&here_.id!=='map'){location.hash='map';return}const inside=here_.k==='room',N=self.navigation;let n=0;if(plate_.open&&here_.k!=='home')plate_(false);
   if(N?.entries){const E=N.entries(),i=N.currentEntry?.index??0;for(let j=i-1;j>=0;j--){let u;try{u=new URL(E[j].url)}catch(e){break}if(u.pathname!==location.pathname)break;const k=place_at(u.hash).k;if(k==='cafe'||inside&&k!=='room'){n=j-i;break}}}
   else{const s=history.state||{},to=inside?s.o:s.h;if(to>=0&&to<s.d)n=to-s.d}
   if(n<0){goBack.sent=setTimeout(()=>goBack.sent=0,900);history.go(n);return}history.replaceState({d:0,o:0,h:0},'',location.pathname+location.search);trail=history.state;route();
@@ -2696,11 +2742,11 @@ if(document.fonts)document.fonts.load('40px "Reenie Beanie"','bored?').then(()=>
 addEventListener('load',()=>setTimeout(ahead,here_.k==='home'?3200:900));
 paint();
 { // where people come in
-  film_at(1);const vid=self.film_;if(vid)BAR.watch();let at=place_at(),lit=false;try{lit=!/^#say=/.test(location.hash)&&!!sessionStorage.getItem('otr.lit')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'}catch(e){}if(at.k==='cafe'&&!lit&&!vid)at={k:'home',id:''}; // the first time, it is dark
+  film_at(1);const vid=self.film_,porch=document.documentElement.classList.contains('hall_');if(vid)BAR.watch();if(porch)history.replaceState(history.state,'',location.pathname+location.search+'#interview');/* the first visit starts at the door of the interview */let at=place_at(),lit=false;try{lit=!/^#say=/.test(location.hash)&&!!sessionStorage.getItem('otr.lit')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'}catch(e){}if(at.k==='cafe'&&!lit&&!vid)at={k:'home',id:''}; // the first time, it is dark
   if(at.k==='city')at={k:'cafe',id:''}; // the café is behind everything; the city opens over it
   body.dataset.at=at.k;TOWER.meet.k=at.k;street.inert=at.k!=='cafe';back.classList.add('off_');drawer.inert=true;
   if(at.k==='home'||at.k==='show'||at.k==='write'){here_=at;TOWER.meet(at.k);mark();song.at('home');fill_plate();plate_(false);back.classList.toggle('off_',at.k==='home');back.inert=at.k==='home';TOWER.room()}
-  else{here_={k:'none',id:'-'};mark();body.classList.add('awake');TOWER.light();if(at.k==='cafe'){moveIn();TOWER.again()}travel_(at)}
+  else{here_={k:'none',id:'-'};mark();body.classList.add('awake');TOWER.light();if(at.k==='cafe'){moveIn();if(!porch)TOWER.again()}travel_(at)}
 }
 async function travel_(at){going_=true;here_=at;street.classList.toggle('gone',at.k!=='cafe');open=at.p?at.id:null;song.at(at.p?'room':'cafe');fill_plate();plate_(false);back.classList.toggle('off_',at.k==='cafe');back.inert=at.k==='cafe';$('leave').textContent='Back to the café';setTimeout(()=>TOWER.raise(),2600);if(at.p){const seen=enter_(at.p);room.classList.remove('away');settle_(at.p);document.title=name_(at.p)+' | Off the Record';await seen}else run(true);TOWER.chart(SCORE[0].file);going_=false;route()}
 }
