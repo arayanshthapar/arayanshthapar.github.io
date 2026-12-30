@@ -254,13 +254,14 @@ body:not(.awake) #hub{translate:0 40px}
 @media(hover:hover){#bells :is(a,button):hover .knob_::after{opacity:1}}
 #bells :is(a,button):active .knob_{transform:scale(.93)}
 #bells :is(a,button):active .knob_::after{opacity:1}
-#bells :is(a,button):focus-visible,#hub :is(#play,#card_,#next,#menu_):focus-visible,#back:focus-visible{outline:3px solid #241302;outline-offset:1px}
+#bells :is(a,button):focus-visible,#hub :is(#play,#card_,#keys_ button,#menu_):focus-visible,#back:focus-visible{outline:3px solid #241302;outline-offset:1px}
 #bells .gold_ .card_{background:linear-gradient(100deg,#e9b458,#ffeab0 45%,#efbf66)}
 #tease_{margin:5px 8px -1px;font-size:15px;line-height:1.3;font-weight:700;text-align:center;color:#1b0d02;text-shadow:0 1px 0 rgba(255,226,166,.75)}
 #tease_[hidden]{display:none}
 .open #player{padding-top:9px}
 /* what plays: the red record starts and stops it, the card opens all the songs */
-#player{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:7px}
+#player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px 7px}
+#play{grid-row:1/3}#keys_{grid-column:2/4;display:flex;gap:6px}
 #player button{border:0;cursor:pointer;color:inherit;font-family:var(--type);padding:0}
 #play{position:relative;width:56px;height:56px;margin:2px 5px 2px 4px;border-radius:50%;background:none;display:grid;place-items:center}
 #play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,0) 0 5%,rgba(255,255,255,.22) 11%,rgba(255,255,255,0) 18% 52%,rgba(255,255,255,.15) 60%,rgba(255,255,255,0) 68%),url(record.webp) center/100%;will-change:transform;animation:spin_ 1.8s linear infinite paused}
@@ -279,9 +280,10 @@ body:not(.awake) #hub{translate:0 40px}
 .playing .rolls #now span{animation-play-state:running}
 @keyframes roll_{0%,20%{transform:none}84%,100%{transform:translateX(var(--d,0))}}
 #by{font-size:15px;line-height:1.25;letter-spacing:-.03em;color:#4a3420}
-#next{width:42px;height:48px;background:none;display:grid;place-items:center}
-#next svg{width:25px;height:25px;fill:currentColor}
-@media(hover:hover){#next:hover{background:rgba(255,238,200,.34)}}
+#keys_ button{flex:1;height:40px;background:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(62,36,8,.4),0 1px 0 rgba(255,228,170,.4)}
+#keys_ [aria-pressed=true]{background:#a8261a;color:#fff3da;box-shadow:inset 0 2px 4px rgba(50,6,0,.55),0 0 10px rgba(255,60,30,.45)}
+#keys_ svg{width:25px;height:25px;fill:currentColor}
+@media(hover:hover){#keys_ button:not([aria-pressed=true]):hover{background:rgba(255,238,200,.34)}}
 #menu_{min-width:72px;height:48px;box-sizing:border-box;padding:4px 8px 0!important;background:#22160c;color:#f6e6c4!important;font-size:17px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,220,160,.25),0 1px 0 rgba(255,228,170,.5)}
 #menu_:hover{background:#a8261a}
 /* while the show runs, everything steps aside until you move */
@@ -304,18 +306,17 @@ body:has(.idling) :is(#hub,#back){opacity:0;pointer-events:none}
   .down #hub{translate:0 30px}
   .down #back{transform:translateY(-20px)}
 }
-@media(max-width:374px){#bells{column-gap:6px}#bells li:not(.wide_) :is(a,button){grid-template-columns:minmax(0,1fr) 30px;gap:4px;font-size:14.5px}#bells li:not(.wide_) .knob_{width:30px;height:30px}#next{display:none}#player{grid-template-columns:auto minmax(0,1fr) auto}}
+@media(max-width:374px){#bells{column-gap:6px}#bells li:not(.wide_) :is(a,button){grid-template-columns:minmax(0,1fr) 30px;gap:4px;font-size:14.5px}#bells li:not(.wide_) .knob_{width:30px;height:30px}}
 @media(max-width:340px){#tease_,.card_ i{display:none}}
-@media(max-height:560px){.card_,#bells li:not(.wide_) .card_{min-height:36px;padding-top:5px}.knob_{width:36px;height:36px}#bells :is(a,button){grid-template-columns:minmax(0,1fr) 36px}#tease_{display:none}#bells{max-height:calc(100dvh - 104px)}#switch{height:104px}#flip .fine{display:none}#hub{padding-block:7px}#play{width:48px;height:48px}}
+@media(max-height:560px){body:not(.open) #hub:not(.open) #keys_{display:none}#keys_ button{height:34px}.card_,#bells li:not(.wide_) .card_{min-height:36px;padding-top:5px}.knob_{width:36px;height:36px}#bells :is(a,button){grid-template-columns:minmax(0,1fr) 36px}#tease_{display:none}#bells{max-height:calc(100dvh - 142px)}#switch{height:104px}#flip .fine{display:none}#hub{padding-block:7px}#play{width:48px;height:48px}}
 @media(max-height:480px) and (min-aspect-ratio:5/4){ /* a phone on its side: a narrower plate, so the building fits next to it */
   #hub{width:304px;padding:7px 9px;right:max(10px,env(safe-area-inset-right));bottom:10px}
-  #bells{gap:4px 8px;max-height:calc(100dvh - 90px)}
-  #bells .wide_ i,#next{display:none}
+  #bells{gap:4px 8px;max-height:calc(100dvh - 130px)}
+  #bells .wide_ i{display:none}
   #bells :is(a,button),#bells li:not(.wide_) :is(a,button){grid-template-columns:minmax(0,1fr) 32px;gap:4px;font-size:14.5px;letter-spacing:-.03em}
   .knob_,#bells li:not(.wide_) .knob_{width:32px;height:32px}
   .card_,#bells li:not(.wide_) .card_{min-height:33px;padding:4px 4px 0}
   .open #player{padding-top:5px}
-  #player{grid-template-columns:auto minmax(0,1fr) auto}
   #scribe{left:max(10px,env(safe-area-inset-left));bottom:10px;width:min(480px,100% - 344px);padding:10px 12px}
   #back{top:10px;left:max(10px,env(safe-area-inset-left))}
 }
@@ -388,8 +389,12 @@ body:not([data-at=cafe]):not(.going) #street *{animation-play-state:paused!impor
   <div id="player" role="group" aria-label="Music">
     <button id="play" type="button"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L20 12z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
     <button id="card_" type="button" aria-label="All the songs"><b id="now"><span>Background Score</span></b><span id="by"></span></button>
-    <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h-2.6v14H19zM4 5v14l11-7z"/></svg></button>
     <button id="menu_" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
+    <div id="keys_">
+      <button id="mixall" type="button" aria-pressed="false" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg></button>
+      <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h-2.6v14H19zM4 5v14l11-7z"/></svg></button>
+      <button id="again" type="button" aria-pressed="false" aria-label="Repeat this song" title="Repeat this song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zM17 17H7v-3l-4 4 4 4v-3h12v-6h-2zM13 15V9h-1.1l-2 1v1.1h1.6V15z"/></svg></button>
+    </div>
   </div>
 </nav>
 <dialog id="crate" aria-label="Songs">
@@ -1115,19 +1120,21 @@ async function start(){
 function play(i,by){ // by: 'hand' when somebody has just put the record down
   song.soft=false;const same=ready&&TRACKS[(i+TRACKS.length)%TRACKS.length].rec===on;put(i);const id=TRACKS[cur].rec;if(id&&!same&&by!=='hand')fly(id);paint();start();
 }
-/* shuffle: the songs of one list in a random order, each of them once before any comes again. It belongs to that list, and goes off when another one is picked */
-let mix=null;const deal_=(L,first)=>{const o=L.map((_,i)=>i).filter(i=>i!==first);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}mix={of:L,o:[first,...o]}};
+/* shuffle and repeat, for whatever plays. Shuffle takes the songs of a list in a random order, each of them once before any comes again, and stays on from one list to the next. Repeat plays the same song again and again; without it, a list goes round by itself */
+let mix=null,mixing=false,again=false;const deal_=(L,first)=>{const o=L.map((_,i)=>i).filter(i=>i!==first);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}mix={of:L,o:[first,...o]}};
 const other_=(L,not)=>L.length<2?0:(not+1+Math.floor(Math.random()*(L.length-1)))%L.length;
-const step_=n=>{if(!mix)return cur+n;let p=mix.o.indexOf(cur)+n;if(p>=mix.o.length){deal_(mix.of,other_(mix.of,cur));p=0}return mix.o[Math.max(0,p)]},after_=()=>mix?mix.o[mix.o.indexOf(cur)+1]??cur:(cur+1)%TRACKS.length;
-const mixed_=L=>!!mix&&!!L&&mix.of===L&&TRACKS===L&&!song.soft;
-function shuffle_(L){if(!L?.length)return;if(mixed_(L)){mix=null;paint();return}const i=other_(L,TRACKS===L&&!song.soft?cur:L.length-1);deal_(L,i);pick(L,i)}
+const dealt_=()=>{if(!mixing)mix=null;else if(mix?.of!==TRACKS||!mix.o.includes(cur))deal_(TRACKS,cur);return mix};
+const step_=n=>{if(!dealt_())return cur+n;let p=mix.o.indexOf(cur)+n;if(p>=mix.o.length){deal_(mix.of,other_(mix.of,cur));p=0}return mix.o[Math.max(0,p)]},after_=()=>again?cur:dealt_()?mix.o[mix.o.indexOf(cur)+1]??cur:(cur+1)%TRACKS.length;
+const mixed_=L=>mixing&&!!L&&TRACKS===L&&!song.soft;
+function shuffle_(L){if(!L?.length)return;if(mixed_(L)){mixing=false;paint();return}mixing=true;const i=other_(L,TRACKS===L&&!song.soft?cur:L.length-1);deal_(L,i);pick(L,i)}
 const mixer_=(get,cls)=>{const b=el('button',{type:'button',className:cls||''});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg>';b.dataset.mix='';b.list_=get;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>shuffle_(get()));return b};
-const turnTo=L=>{if(mix&&mix.of!==L)mix=null;if(TRACKS===L)return;TRACKS=L;list=LISTS.findIndex(l=>l.tracks===L);cur=0;ready=false;tell_()},own=()=>turnTo(MINE),pick=(L,i,by)=>{turnTo(L);if(mix&&mix.o[0]!==i)deal_(L,i);play(i,by)},pickRec=(id,by)=>{const i=MINE.findIndex(t=>t.rec===id);i>=0?pick(MINE,i,by):pick(SCORE,Math.max(0,SCORE.findIndex(t=>t.rec===id)),by)};
+const turnTo=L=>{if(mix&&mix.of!==L)mix=null;if(TRACKS===L)return;TRACKS=L;list=LISTS.findIndex(l=>l.tracks===L);cur=0;ready=false;tell_()},own=()=>turnTo(MINE),pick=(L,i,by)=>{turnTo(L);if(mixing&&!(mix?.of===L&&mix.o[0]===i))deal_(L,i);play(i,by)},pickRec=(id,by)=>{const i=MINE.findIndex(t=>t.rec===id);i>=0?pick(MINE,i,by):pick(SCORE,Math.max(0,SCORE.findIndex(t=>t.rec===id)),by)};
 /* the background score: three pieces that go round, one into the next, until somebody picks a song */
 const LOOPS=SCORE.filter(t=>t.loop).length;
-function ambient(i=0){mix=null;turnTo(SCORE);song.soft=true;put((i+LOOPS)%LOOPS);paint();return start()}
-setInterval(()=>{if(!song.soft||song.paused||!TRACKS[cur].loop)return;const t=TRACKS[cur],n=song.laps;if(n>=t.laps-1)song.load(SCORE[(cur+1)%LOOPS].file).catch(()=>{});if(n>=t.laps)ambient(cur+1)},1000);
-const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),skip=n=>song.soft?ambient(cur+n):play(step_(n));
+let then_=null;const soft_=()=>{if(again)return cur;if(!mixing)return(cur+1)%LOOPS;if(then_?.of!==cur)then_={of:cur,i:other_(SCORE.slice(0,LOOPS),cur)};return then_.i}; // the piece that comes next
+function ambient(i=0){then_=null;turnTo(SCORE);song.soft=true;put((i+LOOPS)%LOOPS);paint();return start()}
+setInterval(()=>{if(!song.soft||song.paused||!TRACKS[cur].loop)return;const t=TRACKS[cur],n=song.laps;if(n>=t.laps-1)song.load(SCORE[soft_()].file).catch(()=>{});if(n>=t.laps&&!again)ambient(soft_())},1000);
+const still_=v=>{try{sessionStorage.setItem('otr.hush',v)}catch(e){}},toggle=()=>song.paused?start():(still_(1),song.pause()),skip=n=>song.soft?ambient(mixing&&!again?soft_():cur+n):play(step_(n));
 /* the name of what plays. When it is longer than its card, it rolls along slowly and back */
 const tune_=$('now'),roll_=()=>{const d=tune_.firstElementChild.offsetWidth-tune_.clientWidth;$('card_').classList.toggle('rolls',d>2);if(d>2){tune_.style.setProperty('--d',-d-12+'px');tune_.style.setProperty('--t',(2.6+d/24).toFixed(1)+'s')}};
 function named(t){const s=tune_.firstElementChild;if(s.textContent!==t){s.textContent=t;roll_()}}
@@ -1135,17 +1142,20 @@ new ResizeObserver(roll_).observe(tune_);if(document.fonts)document.fonts.ready.
 function platter(id){if(!id)return;on=id;dress(deck,id)}
 function paint(){
   const t=TRACKS[cur],yes=!song.paused,word=(yes?'Pause ':'Play ')+t.title;body.classList.toggle('playing',yes);named(t.title);$('by').textContent=t.clip?t.by:LISTS[list]?.name||'';for(const b of[$('play'),sign,deck])b.setAttribute('aria-label',word);$('card_').setAttribute('aria-label',t.title+', '+$('by').textContent+'. All the songs');sign.title=word;if(!song.soft&&navigator.mediaSession&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.by||'Off the Record'});
-  for(const b of document.querySelectorAll('[data-mix]'))b.setAttribute('aria-pressed',mixed_(b.list_()));
+  for(const b of document.querySelectorAll('[data-mix]'))b.setAttribute('aria-pressed',mixed_(b.list_()));$('mixall').setAttribute('aria-pressed',mixing);$('again').setAttribute('aria-pressed',again);
   const picked_=ready&&!song.soft;for(const n of room.querySelectorAll('.row[data-t]'))n.classList.toggle('on',picked_&&LISTS[+(n.dataset.l||0)].tracks===TRACKS&&+n.dataset.t===cur);for(const n of wall.querySelectorAll('.sleeve'))n.classList.toggle('on',picked_&&n.dataset.rec===t.rec);
   if(!calm.matches)for(const a of spins){if(yes&&!document.hidden)a.play();else a.pause()}sweep();
 }
 for(const e of['playing','pause'])song.addEventListener(e,paint);
 song.addEventListener('playing',()=>still_(0));
-song.addEventListener('ended',()=>mix?play(step_(1)):TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
+song.addEventListener('ended',()=>again?play(cur):mixing?play(step_(1)):TRACKS===SCORE?ambient(TRACKS[cur].loop?cur+1:0):play(cur+1)); // a list goes on to its next song. After a piece of the score, it is quiet background again
 if(navigator.mediaSession)try{navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1));navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>{still_(1);song.pause()})}catch(e){}
 song.addEventListener('timeupdate',()=>sweep(true));
 for(const b of[$('play'),sign])b.addEventListener('click',toggle);
 $('next').addEventListener('click',()=>skip(1));
+{let t;const say=w=>{paint();named(w);clearTimeout(t);t=setTimeout(paint,1500)}; // the card says what the button did
+$('mixall').addEventListener('click',()=>{mixing=!mixing;then_=null;if(mixing&&!song.soft)deal_(TRACKS,cur);say(mixing?'Shuffle on':'Shuffle off')});
+$('again').addEventListener('click',()=>{again=!again;say(again?'Repeating this song':'Repeat off')})}
 /* the arm: it swings over when a record starts, creeps inwards as the song goes on, and you can lift it and put it down anywhere */
 const AX=M.pivot[0],AY=M.pivot[1]*.625,CX=M.disc[0],CY=M.disc[1]*.625,RD=M.disc[2],AL=Math.hypot(M.tip[0]-AX,M.tip[1]*.625-AY),AD=Math.hypot(CX-AX,CY-AY),AC=Math.atan2(AX-CX,CY-AY),OUTER=RD*.93,INNER=RD*.43,deg=180/Math.PI,OFF=Math.atan2(AX-M.tip[0],M.tip[1]*.625-AY)*deg;
 const lean=r=>(AC-Math.acos(Math.max(-1,Math.min(1,(AL*AL+AD*AD-r*r)/(2*AL*AD)))))*deg;
@@ -1278,7 +1288,7 @@ function listen(ms){ // the song's own clock, smoothed
   if(!h.on)h.at=c;else{h.at=(h.at??c)+dt;const e=c-h.at;h.at=Math.abs(e)>.30?c:h.at+e*.08}return feel(h.at,maps[TRACKS[cur].file]?.ready);
 }
 const pulse=()=>{const m=maps[TRACKS[cur].file]?.ready;return m?feel(song.currentTime,m):null};
-song.addEventListener('playing',()=>{chart(TRACKS[cur].file).then(()=>{const n=song.soft?TRACKS[(cur+1)%LOOPS]:TRACKS[after_()];if(n&&!song.paused)setTimeout(()=>chart(n.file),1500)})}); // and the one after it, so it is ready in time
+song.addEventListener('playing',()=>{chart(TRACKS[cur].file).then(()=>{const n=song.soft?TRACKS[soft_()]:TRACKS[after_()];if(n&&!song.paused)setTimeout(()=>chart(n.file),1500)})}); // and the one after it, so it is ready in time
 
 /* ---------- the building, across the road ---------- */
 const hello=$('hello'),pic_=$('pic'),said=$('said'),tags=$('tags'),noteBox=$('scribe'),line_=$('line_'),lights_=Lights(),THEME=()=>thanks?MINE[0]:SCORE[0]; // the opening plays to the first piece of the score, the thank-you to a song of mine
@@ -1609,7 +1619,7 @@ async function choose(i){ // the list goes to the player that the whole site sha
   const c=CHOICES[i],L=LISTS[c.l];paid=false;picked=i;quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
   try{if(!L.tracks)await fetchLists()}catch(e){}if(picked!==i)return;if(!L.tracks){idle();speak('That list didn’t load',2800);return}
   tv.className='mine';tv.replaceChildren(el('h3',{},c.name,mx_(L),pp_()),...L.tracks.map((t,k)=>{const b=el('button',{type:'button',className:'cue',textContent:t.title});b.setAttribute('aria-label','Play '+t.title);const n=el('div',{className:'row here'},b);n.dataset.t=k;n.dataset.l=c.l;return n}),...c.link?[whole_(c)]:[]);tv.scrollTop=0;
-  pick(L.tracks,0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
+  pick(L.tracks,mixing?other_(L.tracks,L.tracks.length-1):0);setTimeout(()=>{if(picked===i&&!air)show('tv')},calm.matches?0:420);
 }
 function full_(i,a=0){ // Apple's or Spotify's own player, on the machine's screen. People sign in there with their own account
   const c=CHOICES[i],[k,f]=APPS[a];picked=i;song.pause();quiet();juke.classList.remove('paid','ask');juke.classList.add('on');room.classList.add('powered');body.classList.add('jukeon');swap(i);relabel();speak(c.name);
