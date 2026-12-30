@@ -7,7 +7,7 @@ if(d>.004){float z=1.-d*.035*(1.+.5*sin(t*.47));p=c*z;p=mat2(cos(d*.035*sin(t*.3
 vec2 k=c*(r*r)*(.0045+.026*d);vec3 a;
 if(d>.02){vec2 o=d*d*vec2(.020*sin(t*.43)+.004,.007*cos(t*.31))*(.55+.9*e);a=vec3(texture2D(f,p+o+k).r,texture2D(f,p+o).g,texture2D(f,p+o-k).b)*.54+vec3(texture2D(f,p-o+k).r,texture2D(f,p-o).g,texture2D(f,p-o-k).b)*.46;vec3 s=texture2D(g,p).rgb;float w=clamp(d*(.18+.72*e+.16*sin(t*.61)),0.,.86);a=mix(a,s,w);a=max(a,s*d*.80);}
 else a=vec3(texture2D(f,p+k).r,texture2D(f,p).g,texture2D(f,p-k).b);
-if(paint>.01){vec3 z=texture2D(kw,p).rgb;vec3 z1=texture2D(kw,p+px*3.).rgb,z2=texture2D(kw,p-px*3.).rgb;float ed=dot(abs(z1-z2),vec3(1.));z=mix(z,floor(z*11.+.5)/11.,.35);z*=1.-.55*smoothstep(.10,.55,ed);float cn=h(floor(gl_FragCoord.xy*.5)*.37);z+=(cn-.5)*.030;a=mix(a,z,paint);}vec3 l=texture2D(b,p).rgb*glow*(1.+1.5*d);l*=vec3(1.10,.97,.90);l=sqrt(l/(1.+l*.6));a=1.-(1.-clamp(a,0.,1.))*(1.-clamp(l*l*.92,0.,1.));
+if(paint>.01){vec3 z=texture2D(kw,p).rgb;vec3 z1=texture2D(kw,p+px*3.).rgb,z2=texture2D(kw,p-px*3.).rgb;float ed=dot(abs(z1-z2),vec3(1.));z=mix(z,floor(z*14.+.5)/14.,.10);z*=1.-.55*smoothstep(.10,.55,ed);float cn=h(floor(gl_FragCoord.xy*.5)*.37);z+=(cn-.5)*.030;a=mix(a,z,paint);}vec3 l=texture2D(b,p).rgb*glow*(1.+1.5*d);l*=vec3(1.10,.97,.90);l=sqrt(l/(1.+l*.6));a=1.-(1.-clamp(a,0.,1.))*(1.-clamp(l*l*.92,0.,1.));
 float y=dot(a,vec3(.2627,.678,.0593));a=mix(vec3(y),a,sat+d*.22);a=mix(a,a*a*(3.-2.*a),con);a*=mix(lo,hi,smoothstep(.02,.75,y));
 a*=1.-(vig+d*.42)*smoothstep(.22,.95,r*1.05);
 float n=h(gl_FragCoord.xy*.731+fract(t*7.13)*91.7)-.5;a+=n*noise*(.35+1.1*sqrt(max(0.,y))*(1.-y));
