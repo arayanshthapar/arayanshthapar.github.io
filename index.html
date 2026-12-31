@@ -2321,6 +2321,7 @@ const CINEMA=(()=>{
   async function play(back,keys){
     if(on)return;on=wait=true;held=false;done=back;stuck=dry=0;lids();go.hidden=true;document.body.classList.add('film_');
     try{if(v.currentTime)v.currentTime=0}catch(e){}v.play().catch(()=>{});
+    if(v.readyState<3)await new Promise(r=>setTimeout(r,80)); // for a moment after its files are named, a video says that it has none
     if(v.readyState<3&&!dead())await Promise.race([new Promise(r=>v.addEventListener('canplay',r,{once:true})),new Promise(r=>{const i=setInterval(()=>{if(dead()||!on){clearInterval(i);r()}},200);setTimeout(()=>{clearInterval(i);r()},6000)})]);
     if(!on)return;if(dead()){wait=false;close(true);return}
     song.at('music');pick(MINE,MINE.findIndex(t=>t.title===SONG),'film');if(ready&&song.currentTime>1)seek(0);C_.classList.add('run_');if(keys)hold.focus({preventScroll:true});clearInterval(tick);tick=setInterval(follow,160);setTimeout(()=>{wait=false},900);wake_();
