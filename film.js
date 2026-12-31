@@ -62,14 +62,11 @@ self.Film = function (B) {
   api.last = o => { const F = shape(o.W, o.H), pages = [], sc = [], put = (a, x) => sc.push({ a, kind: 'saver', cam: ['full'], glide: 1.7, e: 1, drift: .03, pal: 'gold', sv: 'lamps', f: [0, 0], ...x });
     const line = (a, step, z, text) => { const w = Typer.clean(text).split(/\s+/).filter(Boolean).map((x, i) => [a + i * step, x]), cols = Math.min(25, Math.max(F.cols, ...w.map(q => q[1].length))), P = Typer.pages(w, cols, F.rows + 2); let c = F.cols, r = F.rows; const M = P.map(g => { const q = Typer.rows(g, cols); c = Math.max(c, q[1]); r = Math.max(r, q[0]); return q }), top = r > 5 ? 8 : r > 3 ? 7 : 6; P.forEach((g, i) => pages.push({ a: g[0][0], z: P[i + 1] ? P[i + 1][0][0] - .1 : z, w: g, cols, rows: M[i][0], most: M[i][1], top: top - Math.floor((r - M[i][0]) / 2), plain: true })); return ['type', c, r, top] };
     const far = whole(o.W, o.H); put(0, { f: 'one', cam: F.tall ? ['near', 3] : ['near', 0], glide: 0, drift: .10 });
-    put(71.0, { kind: 'words', cam: line(71.35, .546, 77.0, 'I write songs at six in the morning.'), f: [.015, .10], glide: 2.4 });
-    put(77.0, { kind: 'words', cam: line(77.17, .728, 79.9, 'I write speeches.'), f: [.10, .22] });
-    put(79.95, { kind: 'words', cam: line(80.1, .364, 87.4, 'I write first drafts, and I raise a glass to them.'), f: [.22, .45] });
+    put(79.8, { kind: 'words', cam: line(80.1, .546, 87.2, 'I write songs at six in the morning.'), f: [.015, .30], glide: 2.0 });
     put(87.36, { kind: 'people', cam: far, sv: 'lava2', pal: 'sunset', seed: 3 }); put(91.72, { kind: 'people', cam: ['near', 1], sv: 'lava2', pal: 'gold', seed: 9 }); put(96.11, { kind: 'people', cam: ['near', 2], sv: 'lava2', pal: 'rose', seed: 14 }); put(101.92, { cam: far, sv: 'sun', pal: 'sunset' });
-    put(112.4, { kind: 'words', cam: line(113.57, .364, 119.2, 'I wanted to write more, and I wanted to share it.'), sv: 'silk', pal: 'sunset', e: .42 });
-    put(119.2, { kind: 'words', cam: line(119.39, .364, 125.4, 'So I built a city and left the lights on.'), f: [.55, 1.05] });
-    put(125.1, { cam: far, sv: 'sun', pal: 'sunset', drift: .05 });
-    put(136.5, { kind: 'words', both: true, cam: line(136.85, .364, 400, 'That\u2019s what I do outside of work.'), sv: 'lava2', pal: 'gold', e: .80, seed: 5, drift: .0 });
+    put(112.84, { kind: 'people', cam: ['near', 3], sv: 'lava2', pal: 'candy', seed: 21 }); put(118.6, { cam: far, sv: 'sun', pal: 'sunset' });
+    
+    put(124.9, { kind: 'words', both: true, cam: line(125.2, .364, 400, 'That\u2019s what I do outside of work.'), sv: 'lava2', pal: 'gold', e: .80, seed: 5, drift: .0 });
     sc.forEach((s, i) => s.z = sc[i + 1]?.a ?? 1e4); plan = { key: 'last', id: 'last', sc, pages, F, dur: o.dur, m: true, words: true }; k0 = -1; shown = null; side = 0; T.clear(); return plan };
   /* ---- the camera */
   const spec = (c, W, H) => { const [r, b] = api.inset, w = W - r, h = H - b, v = plain(c[0] === 'full' && (r || b) ? ['wide'] : c, w, h), vw = v[2] * W / w, m = .49 + Building.K.wide / Building.K.asp / 2 + (B.gl ? .45 : 0); return [r && v[0] + vw > m ? m - vw : v[0], v[1], vw, v[3] * H / h] }; api.inset = [0, 0];
