@@ -2294,12 +2294,13 @@ function runRoom(on){cancelAnimationFrame(rf);rf=0;if(on&&!calm.matches&&!docume
 addEventListener('visibilitychange',()=>{run(here_.k==='cafe');runRoom(!!open)});
 
 /* ---------- the music video of Afterglow. The room goes dark, the screen turns into a cinema screen, and there is nothing on it but the picture: no words. The song comes from the same player as everywhere else, and the picture follows it ---------- */
+const FILM_=false; /* the video is closed while it is being worked on. true, and the files back in film/, opens it everywhere */
 const CINEMA=(()=>{
   const C_=$('cinema_'),v=C_.querySelector('video'),go=$('c_go'),hold=$('c_hold'),SONG='Afterglow',END=227.3,V2='?2',touch=matchMedia('(pointer:coarse)').matches;
   let on=false,wait=false,done=null,idle=0,tick=0,asked=false,full=false,dry=0,held=false,stuck=0;
   const small=()=>navigator.connection?.saveData||Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)<1300||touch&&Math.min(innerWidth,innerHeight)<600,dead=()=>!!v.error||v.networkState===3;
   /* the picture is asked for early, while people are still drinking, so that it is there the moment they fall */
-  function load(){if(asked)return;asked=true;const f='film/afterglow'+(small()?'-s':''),src=(u,t)=>Object.assign(document.createElement('source'),{src:u,type:t});v.append(src(f+'.av1.mp4'+V2,'video/mp4; codecs="av01.0.08M.08"'),...(small()?[src(f+'.hevc.mp4'+V2,'video/mp4; codecs="hvc1.1.6.L93.B0"')]:[]),src(f+'.mp4'+V2,'video/mp4; codecs="avc1.640028"'));v.preload='auto';v.load()}
+  function load(){if(!FILM_||asked)return;asked=true;const f='film/afterglow'+(small()?'-s':''),src=(u,t)=>Object.assign(document.createElement('source'),{src:u,type:t});v.append(src(f+'.av1.mp4'+V2,'video/mp4; codecs="av01.0.08M.08"'),...(small()?[src(f+'.hevc.mp4'+V2,'video/mp4; codecs="hvc1.1.6.L93.B0"')]:[]),src(f+'.mp4'+V2,'video/mp4; codecs="avc1.640028"'));v.preload='auto';v.load()}
   /* a phone held upright gets the picture sideways, as large as the glass allows */
   function shape(){const W=innerWidth,H=innerHeight,up=touch&&Math.min(W,H)<600&&H>W*1.15,a=up?H:W,b=up?W:H,w=Math.min(a,b*2.3881),h=w/2.3881,s=C_.style;C_.classList.toggle('up_',up);s.setProperty('--w',w.toFixed(1)+'px');s.setProperty('--h',h.toFixed(1)+'px');s.setProperty('--lid',Math.max(0,(b-h)/2+.5).toFixed(1)+'px')}
   const mine_=()=>TRACKS[cur]?.title===SONG&&!song.soft;
@@ -2319,6 +2320,7 @@ const CINEMA=(()=>{
   }
   /* curtain up */
   async function play(back,keys){
+    if(!FILM_){lids();setTimeout(()=>{document.body.classList.remove('film_');narrow();back?.(true);setTimeout(away,900)},700);return}
     if(on)return;on=wait=true;held=false;done=back;stuck=dry=0;lids();go.hidden=true;document.body.classList.add('film_');
     try{if(v.currentTime)v.currentTime=0}catch(e){}v.play().catch(()=>{});
     if(v.readyState<3)await new Promise(r=>setTimeout(r,80)); // for a moment after its files are named, a video says that it has none
@@ -2333,7 +2335,7 @@ const CINEMA=(()=>{
   }
   function away(){C_.classList.remove('shut_');setTimeout(()=>{if(!on&&!C_.classList.contains('shut_')){C_.hidden=true;C_.classList.remove('dawn_','up_')}},950)}
   /* somebody followed a link straight to the video: a browser wants one tap before there may be sound */
-  function ask(back){v.poster='film/afterglow.jpg'+V2;lids();C_.classList.add('run_');go.hidden=false;done=back;document.body.classList.add('film_')}
+  function ask(back){if(!FILM_)return;v.poster='film/afterglow.jpg'+V2;lids();C_.classList.add('run_');go.hidden=false;done=back;document.body.classList.add('film_')}
   go.addEventListener('click',e=>{go.blur();go.hidden=true;if(on){v.play().catch(()=>{});if(song.paused)start();return}widen();play(done,!e.detail)});
   $('c_skip').addEventListener('click',()=>{if(on){close(true);return}const f=done;done=null;go.hidden=true;C_.classList.remove('run_');document.body.classList.remove('film_');away();f?.(false)});
   hold.addEventListener('click',()=>{if(held){held=false;dry=0}else toggle();wake_();follow()});
@@ -2350,14 +2352,14 @@ const BAR=(()=>{
   setInterval(()=>{if(want>HEAD_.drunk)HEAD_.drunk=Math.min(want,HEAD_.drunk+.02);else{want=0;if(!document.hidden&&!CINEMA.on&&HEAD_.drunk>0)HEAD_.drunk=Math.max(0,HEAD_.drunk-.1/ (at?260:150))}body_()},100);
   const speak=(who,t,ms=4200)=>{sayN.replaceChildren(...(who?[el('b',{textContent:who+' '})]:[]),t);sayN.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>sayN.classList.remove('on'),ms)};
   /* what friends say, a little later each time */
-  const TALK=[[['','You made it. We saved you the good spot.'],['','What are you having? First one’s on us.'],['','You wrote something new, didn’t you?']],[['','To first drafts.'],['','Nobody gets it right the first time. That’s why it’s called that.'],['','They’ve got one of your songs on the playlist.'],['You:','People keep asking what I do outside of work.']],[['','And what did you say?'],['You:','I said I’d show them.'],['','Good answer.'],['','Are the lights always this pretty in here?']],[['','Give me your keys. No, give me your keys.'],['','Listen. They’re about to play it.'],['','Look into your glass. Look closer.']]];
+  const TALK=[[['','You made it. We saved you the good spot.'],['','What are you having? First one’s on us.'],['','You wrote something new, didn’t you?']],[['','To first drafts.'],['','Nobody gets it right the first time. That’s why it’s called that.'],['','They’ve got one of your songs on the playlist.'],['You:','People keep asking what I do outside of work.']],[['','And what did you say?'],['You:','I said I’d show them.'],['','Good answer.'],['','Are the lights always this pretty in here?']],[['','Give me your keys. No, give me your keys.'],['','Listen. One of yours is on.'],['','Look into your glass. Look closer.']]];
   function chat(){clearTimeout(talkT);const L=TALK[Math.min(3,had)];talkT=setTimeout(()=>{if(!at||CINEMA.open||!P||P.st.fall)return;if(P.st.busy<=0){const q=L[li%L.length];li++;if(li<=L.length||Math.random()<.4)speak(...q)}chat()},li?6200:2600)}
   function order(){ // the board: five drinks. After three, there is only one thing left to look at
-    ticket?.remove();const deep=had>=3||rounds>=3,b=(d)=>{const n=el('button',{type:'button'},d.name,el('span',{textContent:d.line}));n.addEventListener('click',()=>{if(!P.drink(d.id))return;sayN.classList.remove('on');ticket.hidden=true;n.blur()});return n},L=P.DRINKS.filter(d=>had<3&&!deep||d.up<0).map(b);if(deep){const n=el('button',{type:'button',className:'go_'},'Look into the glass',el('span',{textContent:'There’s something at the bottom of it.'}));n.addEventListener('click',dive);L.unshift(n)}
-    ticket=el('div',{className:'ticket_'},el('h2',{textContent:'The Rough Draft',tabIndex:-1}),el('p',{textContent:had>=3?'That’s enough for tonight. Water from here on.':deep?'Shh. They’re about to play it.':had?['','The lights look warmer already.','Everybody’s funnier now.'][had]:'Your friends are here already. What are you having?'}),el('div',{className:'run_'},...L));ticket.setAttribute('role','group');ticket.setAttribute('aria-label','What to drink');if(W.save?.did?.film&&!deep){const r=el('button',{type:'button'},'Watch the video again',el('span',{textContent:'Afterglow.'}));r.addEventListener('click',dive);ticket.lastChild.append(r)}box.append(ticket);if(had)CINEMA.load()}
+    ticket?.remove();const deep=had>=3||rounds>=3,b=(d)=>{const n=el('button',{type:'button'},d.name,el('span',{textContent:d.line}));n.addEventListener('click',()=>{if(!P.drink(d.id))return;sayN.classList.remove('on');ticket.hidden=true;n.blur()});return n},L=P.DRINKS.filter(d=>had<3&&!deep||d.up<0).map(b);if(deep){const n=el('button',{type:'button',className:'go_'},'Look into the glass',el('span',{textContent:'Look closer.'}));n.addEventListener('click',dive);L.unshift(n)}
+    ticket=el('div',{className:'ticket_'},el('h2',{textContent:'The Rough Draft',tabIndex:-1}),el('p',{textContent:had>=3?'That’s enough for tonight. Water from here on.':deep?'One more thing before you go.':had?['','The lights look warmer already.','Everybody’s funnier now.'][had]:'Your friends are here already. What are you having?'}),el('div',{className:'run_'},...L));ticket.setAttribute('role','group');ticket.setAttribute('aria-label','What to drink');if(FILM_&&W.save?.did?.film&&!deep){const r=el('button',{type:'button'},'Watch the video again',el('span',{textContent:'Afterglow.'}));r.addEventListener('click',dive);ticket.lastChild.append(r)}box.append(ticket);if(had)CINEMA.load()}
   function heard(k,d){if(k==='drunk'){want=Math.max(0,Math.min(1,HEAD_.drunk+d.up));if(d.up<0){HEAD_.drunk=want;want=0;had=Math.max(0,had-1)}else had++}if(k==='done'){li=0;rounds++;chat();order()}if(k==='fell'){P?.stop();did('film');CINEMA.play(wake)}}
   /* into the glass: the room tips over, the screen turns into a cinema, and the video begins */
-  function dive(){if(!P||P.st.fall)return;ticket?.remove();clearTimeout(talkT);sayN.classList.remove('on');CINEMA.widen();CINEMA.lids();P.fall();document.body.classList.add('film_')}
+  function dive(){if(!P||P.st.fall)return;ticket?.remove();clearTimeout(talkT);sayN.classList.remove('on');FILM_&&CINEMA.widen();CINEMA.lids();P.fall();document.body.classList.add('film_')}
   /* and you wake up on the roof. The sun is just coming up */
   function wake(through){want=0;had=rounds=0;if(!through&&at){document.body.classList.remove('film_');P?.home();P?.start();order();chat();return}HEAD_.drunk=.30;HEAD_.dawn=1;if(here_.id==='rooftop'&&here_.k==='city')return;location.hash='rooftop'}
   /* a link that goes straight to the video. When it ends, you are where you were */
@@ -2564,9 +2566,9 @@ const ARENA=(()=>{
 })();
 /* ---------- the city: a map, a car, a shop and a concert. Nothing of it is loaded until somebody goes there ---------- */
 const WORLD=(()=>{
-  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?346be2',WEAR='city/wear.js?d8c7af',STAGE='city/stage.js?f83b50',CARS='city/cars.js?ca1c45',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
+  const city=$('city'),veil_=$('veil'),CAFE={k:'cafe',id:''},CITY='city/city.js?d7d514',WEAR='city/wear.js?d8c7af',STAGE='city/stage.js?f83b50',CARS='city/cars.js?ca1c45',V=document.createElement('canvas').getContext?1:0,touch=matchMedia('(pointer:coarse)').matches;
   const JOBS=[['roam','Lost pages','Ten pages of mine blew across the city. Find them'],['soundcheck','Soundcheck','Pick up the band and reach the stage in time'],['batch','Fresh batch','Four orders, still warm from the oven']],isJob=id=>JOBS.some(j=>j[0]===id);
-  const STOPS=[['cafe','The café','Off the Record, and everything I write'],['rooftop','Rooftop','Read above the city, with my album covers all around'],['half-baked','Half Baked','My clothes, fresh from the oven'],['showroom','Showroom','Four supercars, paid for by reading'],['tapestry','Live concert','My full live set, with a crowd'],['pub','The pub','Friends, a few drinks, and a music video after'],['race','Race track','Drive a formula car, or watch the race'],['stadium','Stadium','Watch the match, or play it yourself']],NAME=Object.fromEntries(STOPS.map(s=>[s[0],s[1]])),TITLE={interview:'The interview',rooftop:'Rooftop',showroom:'Showroom',map:'City map',drive:'On the road','half-baked':'Half Baked',tapestry:'Live concert',pub:'The pub',race:'Race track',stadium:'Stadium'},DOT={pub:'#ff5fa2',race:'#ff8a3a',stadium:'#7fe08a',rooftop:'#ffd27a',showroom:'#5fd0c0',cafe:'#ff3a2a','half-baked':'#e9a24a',tapestry:'#7f9bff'};
+  const STOPS=[['cafe','The café','Off the Record, and everything I write'],['rooftop','Rooftop','Read above the city, with my album covers all around'],['half-baked','Half Baked','My clothes, fresh from the oven'],['showroom','Showroom','Four supercars, paid for by reading'],['tapestry','Live concert','My full live set, with a crowd'],['pub','The pub','Friends, a few drinks, and a long night after'],['race','Race track','Drive a formula car, or watch the race'],['stadium','Stadium','Watch the match, or play it yourself']],NAME=Object.fromEntries(STOPS.map(s=>[s[0],s[1]])),TITLE={interview:'The interview',rooftop:'Rooftop',showroom:'Showroom',map:'City map',drive:'On the road','half-baked':'Half Baked',tapestry:'Live concert',pub:'The pub',race:'Race track',stadium:'Stadium'},DOT={pub:'#ff5fa2',race:'#ff8a3a',stadium:'#7fe08a',rooftop:'#ffd27a',showroom:'#5fd0c0',cafe:'#ff3a2a','half-baked':'#e9a24a',tapestry:'#7f9bff'};
   let C=null,making=null,broken=false,to='rooftop',last='cafe',was=false;const link_=id=>id==='cafe'?'#':'#'+id;
   const veil=(on,text='',light)=>{veil_.classList.toggle('light',!!light);veil_.firstElementChild.textContent=text;veil_.classList.toggle('on',on)};
   /* ---- fireworks over the rooftop: on New Year's Eve for everybody, and on any night for whoever has read all of it ---- */
@@ -2717,7 +2719,7 @@ function fill_plate(){
   if(here_.k!=='cafe')row('The café','the main page','#','wide_');
   head('Read');for(const p of few?all.slice(0,4):all)row(p.dataset.title,s[p.dataset.id]?'finished':mins(p),'#'+p.dataset.id,'wide_');
   if(few)row('Older pieces',all.length-4+' more',()=>{fill_plate.all=true;fill_plate();TOWER.room();TOWER.recam()},'wide_');row('About me','email, LinkedIn','#about','wide_');
-  head('Listen');row('My songs','in full','#music');row('Jukebox','my playlists','#jukebox');row('Music video','Afterglow','#video');
+  head('Listen');row('My songs','in full','#music');row('Jukebox','my playlists','#jukebox');FILM_&&row('Music video','Afterglow','#video');
   head('The city');if(WORLD.flat){row('Half Baked','my clothes','#half-baked','half_');row('Live concert','my full set','#tapestry','half_')}else{
     const d=new Date(),n=d.getMonth()*100+d.getDate();row('City map','drive around','#map');row('The pub','with friends','#pub');row('Rooftop',n===1131||n===1?'fireworks':'the view','#rooftop');
     row('Race track','drive it','#race');row('Stadium','football','#stadium');row('Live concert','my full set','#tapestry');row('Showroom','fast cars','#showroom');row('Half Baked','my clothes','#half-baked');row('Interview','3 questions','#interview')}
@@ -2775,7 +2777,7 @@ async function travel(from,to){
   if(to.k!=='cafe')travel.t=setTimeout(()=>street.classList.add('gone'),900); // out of sight, so nothing of it is painted
 }
 function settle_(p){if(!pages.scrollTop)p.querySelector('h2').focus({preventScroll:true})}
-const film_at=first=>{const h=location.hash;if(h!=='#video'&&h!=='#about')return;self[h==='#video'?'film_':'card__']=1;history.replaceState(history.state,'',location.pathname+location.search+(!first&&here_.id?'#'+here_.id:''))}; // the music video and the card about me open over whatever is there
+const film_at=first=>{const h=location.hash;if(h!=='#video'&&h!=='#about')return;if(h!=='#video')self.card__=1;else if(FILM_)self.film_=1;history.replaceState(history.state,'',location.pathname+location.search+(!first&&here_.id?'#'+here_.id:''))}; // the music video and the card about me open over whatever is there
 async function route(){clearTimeout(goBack.sent);goBack.sent=0;film_at();mark();if(going_)return;going_=true;body.classList.add('going');try{for(let to;!same_(to=place_at(),here_);){const from=here_;here_=to;if(from.k==='cafe'&&to.id!=='interview')plate_.fold?.();await travel(from,to)}}finally{going_=false;body.classList.remove('going')}if(self.film_)BAR.watch();if(self.card__){self.card__=0;about_()}}
 addEventListener('hashchange',()=>{if($('me_').open)$('me_').close()});addEventListener('hashchange',route);
 /* who writes all this. The address is put together here, so that machines which collect addresses don't find it */
